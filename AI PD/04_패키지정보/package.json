@@ -1,0 +1,29 @@
+{
+  "name": "ai-pd",
+  "version": "2.0.33",
+  "type": "module",
+  "description": "AI PD",
+  "main": "./out/main/index.js",
+  "author": "AI PD",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@google/genai": "^1.44.0",
+    "@huggingface/transformers": "^4.1.0",
+    "@remotion/bundler": "^4.0.451",
+    "@remotion/player": "^4.0.451",
+    "@remotion/renderer": "^4.0.451",
+    "@supabase/supabase-js": "^2.39.0",
+    "bytenode": "^1.5.7",
+    "electron-store": "^8.1.0",
+    "electron-updater": "^6.1.7",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "fluent-ffmpeg": "^2.1.3",
+    "isomorphic-dompurify": "^3.9.0",
+    "node-machine-id": "^1.1.12",
+    "remotion": "^4.0.451",
+    "sharp": "^0.34.5",
+    "wavefile": "^11.0.0",
+    "youtube-transcript": "^1.3.0"
+  }
+}

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍌 MUNCHI-OS</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ── 라이선스 오버레이 ── -->
+  {% if license_status not in ['ok', 'trial'] %}
+  <div class="license-overlay" id="license-overlay" data-status="{{ license_status }}">
+    <div class="license-box">
+      <div class="license-logo">🍌 MUNCHI-OS</div>
+
+      {% if license_status == 'expired' %}
+        <div class="license-icon">⏰</div>
+        <div class="license-title">체험판이 만료됐습니다</div>
+      {% elif license_status == 'blocked' %}
+        <div class="license-icon">🚫</div>
+        <div class="license-title">이용 기간이 만료됐습니다</div>
+      {% else %}
+        <div class="license-icon">⚠️</div>
+        <div class="license-title">라이선스 확인 실패</div>
+      {% endif %}
+
+      <div class="license-desc">
+        정식 구매 후 사용이 가능합니다.<br>
+        아래 코드를 관리자에게 전달해주세요.
+      </div>
+
+      <div class="license-hwid-wrap">
+        <div class="license-hwid-label">인증 코드</div>
+        <div class="license-hwid-value" id="hwid-overlay-value">{{ hwid }}</div>
+        <button class="license-copy-btn" onclick="copyHwidOverlay()">📋 복사</button>
+      </div>
+
+      <a href="https://smartstore.naver.com/pdyos" target="_blank" class="license-buy-btn">
+        구매하기 →
+      </a>
+      <a href="http://pf.kakao.com/_PTxjjX" target="_blank" class="license-kakao-btn">
+        💬 카카오톡 문의
+      </a>
+
+      {% if license_status == 'error' %}
+      <div class="license-error-note">
+        네트워크 연결을 확인하고 프로그램을 재시작해주세요.<br>
+        <small>{{ license_msg }}</small>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div id="license-overlay" data-status="{{ license_status }}" style="display:none"></div>
+  {% endif %}
+
+  <!-- 사이드바 -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🍌</span>
+      <span class="logo-text">MUNCHI-OS</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">📊</span><span>대시보드</span>
+      </button>
+      <button class="nav-item" data-page="history">
+        <span class="nav-icon">📁</span><span>작업 관리</span>
+      </button>
+      <button class="nav-item" data-page="prompts">
+        <span class="nav-icon">✏️</span><span>프롬프트 편집</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <span class="nav-icon">⚙️</span><span>설정</span>
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-version">v4.0</div>
+    </div>
+  </aside>
+
+  <!-- 메인 -->
+  <main class="main">
+
+    <!-- ── 대시보드 ── -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>대시보드</h1>
+        <button class="btn-icon" onclick="loadStatus()" title="새로고침">🔄</button>
+      </div>
+
+      <!-- API 상태 카드 -->
+      <div class="cards-row three">
+        <div class="card api-card" id="card-claude">
+          <div class="api-card-header">
+            <span class="api-icon">🤖</span>
+            <div>
+              <div class="api-name">Anthropic Claude</div>
+              <div class="api-role">대본 생성</div>
+            </div>
+            <span class="api-badge" id="badge-claude">확인 중</span>
+          </div>
+          <div class="api-desc" id="desc-claude">—</div>
+          <a href="https://console.anthropic.com" target="_blank" class="api-link">콘솔 바로가기 →</a>
+        </div>
+
+        <div class="card api-card" id="card-gemini">
+          <div class="api-card-header">
+            <span class="api-icon">🎨</span>
+            <div>
+              <div class="api-name">Google Gemini</div>
+              <div class="api-role">이미지 생성</div>
+            </div>
+            <span class="api-badge" id="badge-gemini">확인 중</span>
+          </div>
+          <div class="api-desc" id="desc-gemini">—</div>
+          <a href="https://aistudio.google.com" target="_blank" class="api-link">콘솔 바로가기 →</a>
+        </div>
+
+        <div class="card api-card" id="card-elevenlabs">
+          <div class="api-card-header">
+            <span class="api-icon">🎙️</span>
+            <div>
+              <div class="api-name">ElevenLabs</div>
+              <div class="api-role">음성 생성</div>
+            </div>
+            <span class="api-badge" id="badge-elevenlabs">확인 중</span>
+          </div>
+          <div class="api-desc" id="desc-elevenlabs">—</div>
+          <div class="credit-bar-wrap" id="el-bar-wrap" style="display:none">
+            <div class="credit-bar" id="el-bar"></div>
+          </div>
+          <a href="https://elevenlabs.io" target="_blank" class="api-link">ElevenLabs 바로가기 →</a>
+        </div>
+      </div>
+
+      <!-- Cloudflare Tunnel URL 카드 -->
+      <div class="card tunnel-card" id="tunnel-card" style="display:none">
+        <div class="tunnel-header">
+          <span>🌐 외부 접속 URL (모바일 접속 가능)</span>
+          <button class="btn-copy-sm" onclick="copyTunnelUrl()">📋 복사</button>
+        </div>
+        <div class="tunnel-url" id="tunnel-url-display">—</div>
+        <div class="tunnel-desc">이 URL로 어디서든 스마트폰으로 접속할 수 있습니다</div>
+      </div>
+
+      <!-- 파이프라인 상태 -->
+      <div class="card status-card">
+        <div class="status-row">
+          <div>
+            <div class="card-label">⚡ 파이프라인 상태</div>
+            <div class="status-text" id="status-text">대기 중</div>
+          </div>
+          <span class="status-badge idle" id="status-badge">대기</span>
+        </div>
+      </div>
+
+      <!-- 영상 생성 폼 -->
+      <div class="card run-card">
+        <div class="card-label">▶️ 영상 생성</div>
+        <div class="channel-tabs">
+          <button class="ch-tab active" data-type="역사">📜 역사</button>
+          <button class="ch-tab" data-type="건강">💪 건강</button>
+          <button class="ch-tab" data-type="동기부여">🔥 동기부여</button>
+          <button class="ch-tab" data-type="custom">🔮 커스텀</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>주제 <span class="req">*</span></label>
+            <input type="text" id="input-topic" class="form-input" placeholder="예: 이순신의 한산도대첩"/>
+          </div>
+          <div class="form-group">
+            <label>방향/톤 <span class="opt">(선택)</span></label>
+            <input type="text" id="input-direction" class="form-input" placeholder="예: 긴장감 넘치는 구어체"/>
+          </div>
+        </div>
+        <div class="gender-row">
+          <label>나레이터 성별</label>
+          <div class="gender-btns">
+            <button class="gender-btn active" data-gender="남">👨 남성</button>
+            <button class="gender-btn" data-gender="여">👩 여성</button>
+          </div>
+        </div>
+        <button class="btn-run" id="btn-run" onclick="startRun()">🍌 생성 시작</button>
+        <button class="btn-stop" id="btn-stop" onclick="stopRun()" style="display:none">⛔ 중단</button>
+      </div>
+
+      <!-- 진행 상황 -->
+      <div class="card progress-card" id="progress-card" style="display:none">
+        <div class="card-label">진행상황</div>
+        <div class="progress-steps">
+          <div class="progress-step idle" id="step-1">
+            <div class="ps-dot"></div>
+            <div class="ps-label">📝 대본</div>
+            <div class="step-status">대기</div>
+          </div>
+          <div class="ps-line"></div>
+          <div class="progress-step idle" id="step-2">
+            <div class="ps-dot"></div>
+            <div class="ps-label">🎨 이미지</div>
+            <div class="step-status">대기</div>
+          </div>
+          <div class="ps-line"></div>
+          <div class="progress-step idle" id="step-3">
+            <div class="ps-dot"></div>
+            <div class="ps-label">🎙️ TTS</div>
+            <div class="step-status">대기</div>
+          </div>
+          <div class="ps-line"></div>
+          <div class="progress-step idle" id="step-4">
+            <div class="ps-dot"></div>
+            <div class="ps-label">🎬 영상</div>
+            <div class="step-status">대기</div>
+          </div>
+          <div class="ps-line"></div>
+          <div class="progress-step idle" id="step-5">
+            <div class="ps-dot"></div>
+            <div class="ps-label">🎞️ 완성</div>
+            <div class="step-status">대기</div>
+          </div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+        <div class="progress-pct-text" id="progress-pct-text">0%</div>
+        <div class="progress-error-box" id="progress-error" style="display:none"></div>
+      </div>
+    </section>
+
+    <!-- ── 작업 관리 ── -->
+    <section class="page" id="page-history">
+      <div class="page-header">
+        <h1>작업 관리</h1>
+        <button class="btn-icon" onclick="loadStatus()">🔄</button>
+      </div>
+      <div class="card">
+        <div class="card-label">📁 최근 작업</div>
+        <div id="history-list"><div class="empty-msg">작업 내역이 없습니다</div></div>
+      </div>
+    </section>
+
+    <!-- ── 프롬프트 편집 ── -->
+    <section class="page" id="page-prompts">
+      <div class="page-header">
+        <h1>프롬프트 편집</h1>
+        <button class="btn-primary" onclick="savePrompts()">💾 저장</button>
+      </div>
+      <div class="notice-box">
+        <span class="notice-dot red"></span>
+        <b style="color:var(--red)">빨간 영역</b> = 수정 금지 (JSON 형식)&nbsp;&nbsp;&nbsp;
+        <span class="notice-dot black"></span>
+        <b>검정 영역</b> = 자유롭게 수정 가능
+      </div>
+      <div class="prompt-tabs">
+        <button class="ptab active" data-pt="역사">📜 역사</button>
+        <button class="ptab" data-pt="건강">💪 건강</button>
+        <button class="ptab" data-pt="동기부여">🔥 동기부여</button>
+        <button class="ptab" data-pt="custom">🔮 커스텀</button>
+      </div>
+      <div class="card prompt-card">
+        <div class="prompt-section">
+          <div class="prompt-label">
+            System 프롬프트
+            <button class="btn-edit-toggle" onclick="toggleEdit('system')">✏️ 편집</button>
+          </div>
+          <div class="prompt-display" id="pt-system-display"></div>
+          <div id="pt-system-wrap" style="display:none">
+            <div class="prompt-edit-notice">⚠️ 빨간 영역(JSON 출력 지시)은 수정하지 마세요.</div>
+            <textarea class="prompt-ta" id="pt-system" rows="12"></textarea>
+          </div>
+        </div>
+        <div class="prompt-section">
+          <div class="prompt-label">
+            User 프롬프트
+            <button class="btn-edit-toggle" onclick="toggleEdit('user')">✏️ 편집</button>
+          </div>
+          <div class="prompt-display" id="pt-user-display"></div>
+          <div id="pt-user-wrap" style="display:none">
+            <div class="prompt-edit-notice">⚠️ 빨간 영역(JSON 형식 부분)은 수정하지 마세요.</div>
+            <textarea class="prompt-ta" id="pt-user" rows="20"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 설정 ── -->
+    <section class="page" id="page-settings">
+      <div class="page-header">
+        <h1>설정</h1>
+        <button class="btn-primary" onclick="saveSettings()">💾 저장</button>
+      </div>
+      <div class="card settings-card">
+        <div class="card-label">🔑 API 키 관리</div>
+        <p class="settings-desc">변경하려는 키만 입력하세요. 비워두면 기존 키가 유지됩니다.</p>
+        <div class="api-key-grid">
+          <div class="form-group">
+            <label>Anthropic API Key <span class="api-badge-small">Claude 대본</span></label>
+            <input type="password" class="form-input" id="key-anthropic" placeholder="sk-ant-..." autocomplete="off"/>
+            <div class="key-status" id="kst-anthropic"></div>
+          </div>
+          <div class="form-group">
+            <label>Google Gemini API Key <span class="api-badge-small">이미지 생성</span></label>
+            <input type="password" class="form-input" id="key-gemini" placeholder="AIza..." autocomplete="off"/>
+            <div class="key-status" id="kst-gemini"></div>
+          </div>
+          <div class="form-group">
+            <label>ElevenLabs API Key <span class="api-badge-small">음성 생성</span></label>
+            <input type="password" class="form-input" id="key-elevenlabs" placeholder="sk_..." autocomplete="off"/>
+            <div class="key-status" id="kst-elevenlabs"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card settings-card">
+        <div class="card-label">🎙️ Voice ID 설정</div>
+        <div class="voice-notice">
+          <b>⚠️ 스타터 플랜 이상 가입 필수</b> (상업적 이용)<br>
+          <small>ElevenLabs 무료 플랜은 상업적 이용이 불가합니다.</small>
+        </div>
+        <p class="settings-desc" style="margin-top:12px">ElevenLabs Voice Library에서 Voice ID를 복사해 입력하세요.</p>
+        <div class="voice-grid voice-grid-4">
+          <div class="voice-section">
+            <div class="voice-title">📜 역사</div>
+            <div class="form-group"><label>남성</label><input type="text" class="form-input font-mono" id="v-역사-남" placeholder="Voice ID"/></div>
+            <div class="form-group"><label>여성</label><input type="text" class="form-input font-mono" id="v-역사-여" placeholder="Voice ID"/></div>
+          </div>
+          <div class="voice-section">
+            <div class="voice-title">💪 건강</div>
+            <div class="form-group"><label>남성</label><input type="text" class="form-input font-mono" id="v-건강-남" placeholder="Voice ID"/></div>
+            <div class="form-group"><label>여성</label><input type="text" class="form-input font-mono" id="v-건강-여" placeholder="Voice ID"/></div>
+          </div>
+          <div class="voice-section">
+            <div class="voice-title">🔥 동기부여</div>
+            <div class="form-group"><label>남성</label><input type="text" class="form-input font-mono" id="v-동기부여-남" placeholder="Voice ID"/></div>
+            <div class="form-group"><label>여성</label><input type="text" class="form-input font-mono" id="v-동기부여-여" placeholder="Voice ID"/></div>
+          </div>
+          <div class="voice-section">
+            <div class="voice-title">🔮 커스텀</div>
+            <div class="form-group"><label>남성</label><input type="text" class="form-input font-mono" id="v-custom-남" placeholder="Voice ID (없으면 동기부여 사용)"/></div>
+            <div class="form-group"><label>여성</label><input type="text" class="form-input font-mono" id="v-custom-여" placeholder="Voice ID (없으면 동기부여 사용)"/></div>
+          </div>
+        </div>
+      </div>
+      <div class="card settings-card">
+        <div class="card-label">📋 라이선스 정보</div>
+        {% if license_status == 'trial' %}
+        <div class="license-trial-badge">🕐 체험판 — {{ license_exp }}까지</div>
+        {% elif license_status == 'ok' %}
+        <div class="license-ok-badge">✅ 정식 사용자</div>
+        {% endif %}
+        <div class="hwid-box" style="margin-top:12px">
+          <div class="hwid-label">고유 인증 코드</div>
+          <div class="hwid-value" id="hwid-display">{{ hwid }}</div>
+          <button class="btn-copy" onclick="copyHwid()">📋 복사</button>
+        </div>
+        <p class="settings-desc" style="margin-top:8px">위 코드를 운영자에게 전달하면 라이선스가 활성화됩니다.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

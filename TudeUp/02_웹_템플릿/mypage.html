@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Tube-Up Pro Analytics</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="/static/theme.css">
+    <!-- Theme init (prevent flash) -->
+    <script>if (localStorage.getItem('theme') !== 'light') { document.documentElement.classList.add('dark') }</script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#FF0000",
+                        "primary-hover": "#CC0000",
+                        "primary-light": "#FF4444",
+                        "accent": "#FF0000",
+                        "background-light": "var(--bg-main)",
+                        "background-dark": "var(--bg-main)",
+                        "sidebar-dark": "var(--bg-sidebar)",
+                        "card-dark": "var(--bg-card)",
+                        "card-hover": "var(--bg-card-hover)",
+                        "text-main": "var(--text-main)",
+                        "text-muted": "var(--text-muted)",
+                        "border-dark": "var(--border-main)",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .shake-anim { animation: shake 0.5s ease; }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Select/Option Dark Styling */
+        select option {
+            background-color: var(--bg-card);
+            color: #ffffff;
+            padding: 8px 12px;
+        }
+
+        select option:checked {
+            background-color: #e53e3e;
+            color: #ffffff;
+        }
+
+        select option:hover {
+            background-color: #2d3348;
+        }
+
+        select {
+            color-scheme: dark;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f0f13;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Tailwind provides .hidden natively — do NOT override with !important */
+
+        /* Modal Utilities */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid #2d2d3b;
+            border-radius: 12px;
+            padding: 24px;
+            width: 90%;
+            max-width: 500px;
+            color: white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #FF0000;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+    <!-- /* [v5.1.8] ai-sidebar-magic */ -->
+    <!-- [v5.1.8] 사이드바 AI 영상 생성 강조 버튼 -->
+    <style>
+    .ai-sidebar-magic {
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+        background-size: 200% 200%;
+        animation: aiSidebarShine 4s ease-in-out infinite;
+        box-shadow: 0 0 18px rgba(168, 85, 247, 0.45), 0 4px 12px rgba(99, 102, 241, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .ai-sidebar-magic:hover {
+        transform: translateY(-1px) scale(1.02);
+        box-shadow: 0 0 28px rgba(236, 72, 153, 0.6), 0 6px 18px rgba(168, 85, 247, 0.4);
+        filter: brightness(1.08);
+    }
+    @keyframes aiSidebarShine {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+    .ai-sidebar-magic::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+        animation: aiSidebarSweep 3.5s ease-in-out infinite;
+    }
+    @keyframes aiSidebarSweep {
+        0%, 100% { left: -100%; }
+        50% { left: 100%; }
+    }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-text-main min-h-screen flex font-display overflow-hidden selection:bg-primary selection:text-white">
+
+    <!-- Sidebar -->
+    <aside
+        class="w-64 bg-sidebar-dark border-r border-border-dark hidden lg:flex flex-col h-screen fixed left-0 top-0 z-50 overflow-y-auto">
+        <div class="p-6 flex items-center gap-3">
+            <div
+                class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-hover text-white shadow-lg shadow-primary/20">
+                <span class="material-symbols-outlined text-[24px]">trending_up</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white leading-none">Tube-Up</h1>
+                <span class="text-xs text-text-muted font-medium block leading-tight mt-1">유튜브 떡상 영상 발굴<br>프로 분석
+                    도구</span>
+            </div>
+        </div>
+
+        <div class="px-4 py-2">
+            <!-- User Profile Card -->
+            <div class="bg-card-dark rounded-xl p-3 border border-border-dark flex items-center gap-3 mb-6">
+                <div class="h-10 w-10 rounded-full bg-slate-700 overflow-hidden ring-2 ring-primary/20">
+                    <img alt="User Avatar" class="h-full w-full object-cover"
+                        src="{{ user_info.picture if user_info else 'https://ui-avatars.com/api/?name=Guest&background=random' }}" />
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-white truncate">{{ community_nickname or (user_info.name if user_info else '게스트') }}
+                    </p>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <p class="text-xs text-text-muted truncate">
+                            {% if plan_info and plan_info.plan == 'creator' %}크리에이터 (D-{{ remaining_days }})
+                            {% elif plan_info and plan_info.plan == 'trial' %}크리에이터 체험 (D-{{ remaining_days }})
+                            {% elif plan_info and plan_info.plan == 'premium' %}프리미엄 (D-{{ remaining_days }})
+                            {% else %}무료 플랜{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="space-y-1">
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">search</span>
+                    검색 엔진
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-white bg-primary/10 rounded-lg border border-primary/20 transition-colors group"
+                    href="/mypage">
+                    <span class="material-symbols-outlined text-[20px] text-primary">folder_special</span>
+                    마이페이지
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/pricing">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">diamond</span>
+                    요금제 / 업그레이드
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/manual">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">menu_book</span>
+                    사용 가이드
+                </a>
+                {% if plan_info and plan_info.plan in ['premium', 'creator', 'trial'] %}
+                <a class="ai-sidebar-magic flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-white rounded-lg transition-all group relative overflow-hidden"
+                    href="/video_create">
+                    <span class="material-symbols-outlined text-[22px] text-white drop-shadow">auto_awesome_motion</span>
+                    <span class="relative z-10">AI 영상 생성</span> </a>
+                {% else %}
+                <a class="ai-sidebar-magic flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-white rounded-lg transition-all group relative overflow-hidden"
+                    href="javascript:void(0)" onclick="document.getElementById('premium-modal').classList.remove('hidden')">
+                    <span class="material-symbols-outlined text-[22px] text-white drop-shadow">auto_awesome_motion</span>
+                    <span class="relative z-10">AI 영상 생성</span> </a>
+                {% endif %}
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/benchmark">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">travel_explore</span>
+                    해외영상 벤치마킹 </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/manual#sec-5">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">key</span>
+                    API 키 발급 가이드
+                </a>
+                <!-- [community-v1] 튜브업 광장 메뉴 추가 -->
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/community">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">forum</span>
+                    튜브업 광장 </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/notices">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">campaign</span>
+                    공지사항
+                </a>
+                <div class="pt-4 mt-4 border-t border-border-dark">
+                    <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                        href="/logout">
+                        <span
+                            class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">logout</span>
+                        로그아웃
+                    </a>
+
+                    <div class="flex items-center gap-3 px-3 py-2.5 mt-2">
+                        <span class="material-symbols-outlined text-[20px] text-text-muted">dark_mode</span>
+                        <span class="text-sm font-medium text-text-muted" id="theme-label">다크 모드</span>
+                        <button class="theme-toggle ml-auto" onclick="toggleTheme()" title="테마 전환" aria-label="테마 전환">
+                            <div class="toggle-thumb">
+                                <span class="icon-sun">☀️</span>
+                                <span class="icon-moon">🌙</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <div class="mt-auto p-4 border-t border-border-dark">
+            <div class="bg-card-dark rounded-xl p-4 border border-border-dark">
+                <div class="flex justify-between items-end mb-2">
+                    <span class="text-xs font-semibold text-text-muted" id="usage-label-text">API 사용량</span>
+                    <span id="usage-text-percent" class="text-xs font-bold text-primary">0%</span>
+                </div>
+                <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden mb-2">
+                    <div id="usage-fill"
+                        class="h-full bg-gradient-to-r from-primary to-primary-light w-[0%] rounded-full transition-all duration-500">
+                    </div>
+                </div>
+                <div class="flex justify-between items-center text-[10px] text-text-muted mb-1">
+                    <span id="usage-text">0 / 0</span>
+                </div>
+                <p class="text-xs font-bold text-blue-400 mb-2 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">schedule</span>
+                    매일 오후 5시(KST) 리셋
+                </p>
+                <button onclick="openKeyWallet()"
+                    class="w-full py-2 text-xs font-medium text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[14px]">key</span> 키 지갑
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 lg:ml-64 flex flex-col h-screen overflow-hidden">
+
+        <!-- Top Header -->
+        <header
+            class="h-16 border-b border-border-dark bg-background-dark/80 backdrop-blur-md flex items-center justify-between px-6 lg:px-8 shrink-0 z-40">
+            <div class="flex items-center gap-3 text-text-muted text-sm">
+                <span class="text-white font-medium">마이페이지</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="plan-info-card"
+                    class="hidden flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/50 border border-slate-700 text-xs text-text-muted">
+                    <span class="text-green-400">●</span> <span id="plan-usage-text">무료 플랜</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Header Content -->
+        <div class="px-6 lg:px-8 py-6 shrink-0 relative bg-input-dark/50 border-b border-border-dark overflow-hidden">
+            <div class="absolute -right-40 -top-40 w-80 h-80 bg-primary/10 rounded-full blur-3xl opacity-50">
+            </div>
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white mb-1 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">folder_special</span>
+                        마이페이지
+                    </h2>
+                    <p class="text-sm text-text-muted">내가 저장한 떡상 유튜브 영상 목록</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    {% if plan_info and plan_info.next_billing_date and plan_info.plan in ['premium', 'creator'] %}
+                    {% set _plan_label = '크리에이터' if plan_info.plan == 'creator' else '프리미엄' %}
+                    {% set _amount = plan_info.last_payment_amount or plan_prices.get(plan_info.plan ~ '_monthly', 0) %}
+                    <div
+                        class="flex items-center gap-2 px-3 py-1.5 rounded-full {% if plan_info.auto_renew %}bg-primary/10 border border-primary/30 text-primary{% else %}bg-amber-500/10 border border-amber-500/30 text-amber-300{% endif %} text-xs font-medium"
+                        title="{{ _plan_label }} {{ '정기결제 자동갱신' if plan_info.auto_renew else '해지됨 (남은 기간 사용 가능)' }}">
+                        <span class="material-symbols-outlined text-[14px]">{% if plan_info.auto_renew %}autorenew{% else %}event_busy{% endif %}</span>
+                        {% if plan_info.auto_renew %}
+                        다음 결제일 <span class="text-white ml-1">{{ plan_info.next_billing_date }}</span>
+                        <span class="opacity-70 ml-1">· {{ "{:,}".format(_amount) }}원</span>
+                        {% else %}
+                        {{ plan_info.next_billing_date }}까지 이용 가능
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    <!-- Active API Key Display -->
+                    <div
+                        class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/50 border border-slate-700 text-xs font-medium text-text-muted">
+                        <span class="material-symbols-outlined text-[14px]">key</span>
+                        현재 키
+                        <input type="password" id="api-key" value="{{ saved_api_key }}"
+                            class="bg-transparent border-none text-white w-24 focus:ring-0 text-xs p-0 ml-2 font-mono"
+                            readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Grid Results -->
+        <main class="flex-1 overflow-y-auto custom-scrollbar p-6 lg:p-8" id="main-content">
+
+            <!-- API Keys Registration Section -->
+            {% if remaining_days > 0 %}
+            <div
+                class="mb-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-border-dark rounded-2xl overflow-hidden">
+                <!-- Header -->
+                <div class="flex items-center justify-between px-6 py-4 border-b border-border-dark bg-white/[0.03]">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-[20px]">key</span>
+                        <h3 class="text-sm font-bold text-white">API 키 설정</h3>
+                        <span
+                            class="text-[10px] bg-primary/20 text-primary border border-primary/30 rounded-full px-2 py-0.5 font-bold">필수</span>
+                    </div>
+                    <p class="text-xs text-text-muted">영상 분석 및 자막 추출 기능에 필요합니다</p>
+                </div>
+
+                <!-- Key Cards Grid -->
+                <div
+                    class="grid grid-cols-1 md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-border-dark">
+
+                    <!-- YouTube API Key Card -->
+                    <div class="p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <div class="w-6 h-6 rounded bg-red-500/20 flex items-center justify-center">
+                                        <svg class="w-3.5 h-3.5 text-red-400" viewBox="0 0 24 24" fill="currentColor">
+                                            <path
+                                                d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                                        </svg>
+                                    </div>
+                                    <span class="text-sm font-bold text-white">YouTube API Key</span>
+                                </div>
+                                <p class="text-xs text-text-muted">영상 검색 · 분석 · 자막 추출에 사용</p>
+                            </div>
+                            <a href="/manual#sec-5" target="_blank"
+                                class="flex items-center gap-1 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-[10px] font-medium text-text-muted hover:text-white transition-colors whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[12px]">menu_book</span>
+                                발급 가이드
+                            </a>
+                        </div>
+
+                        <!-- Status Badge -->
+                        <div id="yt-key-status" class="flex items-center gap-1.5 mb-3 text-xs">
+                            <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+                            <span class="text-text-muted">키 지갑에서 관리</span>
+                        </div>
+
+                        <p class="text-[11px] text-text-muted/70 mb-3 leading-relaxed">
+                            YouTube API Key는 하단 사이드바의 <span class="text-white font-medium">키 지갑</span>에서 여러 개 등록·관리할 수
+                            있습니다.
+                        </p>
+                        <button onclick="openKeyWallet()"
+                            class="w-full py-2.5 rounded-xl text-xs font-bold bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 hover:border-primary/40 transition-all flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-[14px]">account_balance_wallet</span>
+                            키 지갑 열기
+                        </button>
+                    </div>
+
+                    <!-- Gemini API Key Card -->
+                    <div class="p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <div class="w-6 h-6 rounded bg-amber-500/20 flex items-center justify-center">
+                                        <span
+                                            class="material-symbols-outlined text-amber-400 text-[14px]">auto_awesome</span>
+                                    </div>
+                                    <span class="text-sm font-bold text-white">Gemini API Key</span>
+                                </div>
+                                <p class="text-xs text-text-muted">AI 자막 추출 · 번역 · 이미지 생성에 사용</p>
+                            </div>
+                            <a href="/manual#gemini-api-key" target="_blank"
+                                class="flex items-center gap-1 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-[10px] font-medium text-text-muted hover:text-white transition-colors whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[12px]">menu_book</span>
+                                발급 가이드
+                            </a>
+                        </div>
+
+                        <!-- Status Badge -->
+                        <div id="gemini-key-status" class="flex items-center gap-1.5 mb-3 text-xs">
+                            <span class="w-2 h-2 rounded-full bg-slate-600 gemini-dot"></span>
+                            <span class="text-text-muted gemini-status-text">불러오는 중...</span>
+                        </div>
+
+                        <!-- Auto-save input -->
+                        <div class="relative mb-2">
+                            <input type="password" id="gemini-key-input" placeholder="AIzaSy... 입력하면 자동으로 저장됩니다"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white font-mono focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/30 transition-all placeholder-text-muted/50"
+                                oninput="onGeminiKeyInput()" />
+                            <button onclick="toggleGeminiKeyVisibility()"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-white transition-colors">
+                                <span id="gemini-eye-icon"
+                                    class="material-symbols-outlined text-[16px]">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- PC App Block (Premium & Creator) -->
+
+            {% if plan_info and plan_info.plan in ['premium', 'creator', 'trial'] %}
+            <div
+                class="mb-8 bg-gradient-to-br from-blue-900/40 to-slate-900/50 border border-blue-500/20 rounded-2xl overflow-hidden">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-blue-500/20 bg-white/[0.03]">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-blue-400 text-[20px]">computer</span>
+                        <h3 class="text-sm font-bold text-white">PC 전용 앱 설정 (유료 플랜 지원)</h3>
+                    </div>
+                </div>
+                <div class="p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-bold text-white mb-1">로컬 PC에서 AI 영상 생성</p>
+                        <p class="text-xs text-text-muted mb-3">내 PC 자원을 활용해 제한 없이 영상을 생성하는 전용 앱입니다.</p>
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="text-text-muted">현재 등록된 기기:</span>
+                            <span id="registered-device-info"
+                                class="font-medium text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">조회
+                                중...</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2 min-w-[200px] shrink-0">
+                        <button onclick="resetRegisteredDevice()" id="btn-reset-device"
+                            class="w-full py-2 text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-text-muted hover:text-white border border-slate-700 rounded-lg transition-colors flex items-center justify-center gap-1.5">
+                            <span class="material-symbols-outlined text-[14px]">devices_off</span>
+                            다른 PC에서 사용하기 (기기 초기화)
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+
+
+
+            <!-- [v5.2.0] 영상 / 채널 탭 — 저장 항목 종류별로 전환 -->
+            <div class="mb-6 flex gap-2 border-b border-border-dark">
+                <button onclick="switchSavedTab('videos')" id="tab-btn-videos"
+                    class="px-5 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 -mb-px"
+                    style="border-color: var(--primary); color: white;">
+                    <span class="material-symbols-outlined text-[18px]">movie</span> 저장된 영상
+                    <span id="saved-videos-count-badge" class="text-[10px] font-bold bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded-full hidden">0</span>
+                </button>
+                <button onclick="switchSavedTab('channels')" id="tab-btn-channels"
+                    class="px-5 py-3 text-sm font-medium border-b-2 border-transparent text-text-muted hover:text-white transition-colors flex items-center gap-2 -mb-px">
+                    <span class="material-symbols-outlined text-[18px]">groups</span> 저장된 채널
+                    <span id="saved-channels-count-badge" class="text-[10px] font-bold bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded-full hidden">0</span>
+                </button>
+            </div>
+
+            <!-- ▼ 영상 탭 콘텐츠 -->
+            <div id="saved-videos-section">
+            <!-- URL Input Form for Manual Save -->
+            <div class="mb-2 ml-1 text-sm text-text-muted flex items-center gap-1.5">
+
+                <span class="material-symbols-outlined text-[16px] text-primary">info</span>
+                유튜브 영상 링크(URL)를 입력해서 원하는 영상을 내 목록에 바로 저장하고 분석해보세요.
+            </div>
+            <div
+                class="mb-6 bg-slate-800/30 border border-slate-700 p-4 rounded-xl flex flex-col sm:flex-row gap-3 items-center">
+                <div class="flex-1 w-full relative">
+                    <span
+                        class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-text-muted">link</span>
+                    <input type="text" id="manual-url-input" placeholder="유튜브 영상 주소 (URL) 붙여넣기..."
+                        class="w-full bg-background-dark border border-border-dark rounded-lg py-2.5 pl-10 pr-4 text-sm text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all">
+                </div>
+                <!-- 💡 주제 추천 Button (New) -->
+                <button onclick="paidGate(recommendTopicsByUrl)" id="btn-recommend-url"
+                    class="w-full sm:w-auto px-6 py-2.5 border-2 border-emerald-500/50 hover:bg-emerald-500/10 text-emerald-400 text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">lightbulb</span>
+                    주제 추천
+                </button>
+                <button onclick="paidGate(saveVideoByUrl)" id="btn-save-url"
+                    class="w-full sm:w-auto px-6 py-2.5 bg-primary hover:bg-primary-hover text-white text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap">
+                    <span class="material-symbols-outlined text-[18px]">download</span>
+                    가져오기
+                </button>
+            </div>
+
+            <!-- Filter Row -->
+            <div class="flex gap-2 mb-6 border-b border-border-dark pb-4">
+                <button onclick="filterSavedVideos('all')" id="filter-all"
+                    class="px-4 py-2 rounded-full text-sm font-medium transition-colors bg-white/10 text-white border border-border-dark">
+                    전체
+                </button>
+                <button onclick="filterSavedVideos('Shopping')" id="filter-shopping"
+                    class="px-4 py-2 rounded-full text-sm font-medium transition-colors bg-transparent text-text-muted hover:text-white hover:bg-white/5 border border-transparent">
+                    쇼핑템
+                </button>
+                <button onclick="filterSavedVideos('Shorts')" id="filter-shorts"
+                    class="px-4 py-2 rounded-full text-sm font-medium transition-colors bg-transparent text-text-muted hover:text-white hover:bg-white/5 border border-transparent">
+                    쇼츠
+                </button>
+                <button onclick="filterSavedVideos('Long-form')" id="filter-long"
+                    class="px-4 py-2 rounded-full text-sm font-medium transition-colors bg-transparent text-text-muted hover:text-white hover:bg-white/5 border border-transparent">
+                    롱폼
+                </button>
+            </div>
+
+            <!-- Initial State (Loading or Empty) -->
+            <div id="initial-state" class="flex flex-col items-center justify-center h-full text-center fade-in">
+                <div
+                    class="w-16 h-16 bg-slate-800 rounded-2xl flex items-center justify-center mb-6 shadow-xl border border-slate-700 relative overflow-hidden group">
+                    <span
+                        class="material-symbols-outlined text-3xl text-primary animate-pulse relative z-10">folder_open</span>
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-primary/20 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-500">
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">저장된 영상을 불러오는 중...</h3>
+                <p class="text-text-muted mb-8 max-w-sm mx-auto leading-relaxed">내가 저장한 분석 영상들을 가져오고 있습니다.
+                </p>
+            </div>
+
+            <div id="results-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6 hidden">
+                <!-- Video cards will be dynamically injected here -->
+            </div>
+            </div><!-- /#saved-videos-section -->
+
+            <!-- ▼ [v5.2.0] 채널 탭 콘텐츠 -->
+            <div id="saved-channels-section" class="hidden">
+                <div class="mb-2 ml-1 text-sm text-text-muted flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px] text-primary">info</span>
+                    채널 URL · <code class="text-primary bg-slate-800 px-1.5 py-0.5 rounded text-xs">@핸들</code> · 영상 URL(쇼츠 포함) 모두 인식합니다. 영상 URL을 넣으면 그 영상의 채널이 저장됩니다.
+                </div>
+                <div class="mb-6 bg-slate-800/30 border border-slate-700 p-4 rounded-xl flex flex-col sm:flex-row gap-3 items-stretch">
+                    <div class="flex-1 w-full relative">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-text-muted">link</span>
+                        <input type="text" id="channel-url-input" placeholder="채널 URL · @핸들 · 영상 URL(쇼츠 포함) 모두 가능"
+                            class="w-full bg-background-dark border border-border-dark rounded-lg py-2.5 pl-10 pr-4 text-sm text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all">
+                    </div>
+                    <div class="relative w-full sm:w-48">
+                        <input type="text" id="channel-category-input" list="channel-category-suggestions" placeholder="카테고리 (예: 유머)"
+                            class="w-full bg-background-dark border border-border-dark rounded-lg py-2.5 px-3 text-sm text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all">
+                        <datalist id="channel-category-suggestions"></datalist>
+                    </div>
+                    <button onclick="paidGate(saveChannelByUrl)" id="btn-save-channel-url"
+                        class="w-full sm:w-auto px-6 py-2.5 bg-primary hover:bg-primary-hover text-white text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                        채널 저장
+                    </button>
+                </div>
+
+                <!-- 카테고리 필터 칩 -->
+                <div class="flex gap-2 mb-6 border-b border-border-dark pb-4 flex-wrap" id="channel-category-filter-row">
+                    <button onclick="filterChannelsByCategory('__all__')" data-cat="__all__"
+                        class="ch-cat-chip px-4 py-2 rounded-full text-sm font-medium transition-colors bg-white/10 text-white border border-border-dark">
+                        전체 <span class="ml-1 text-[10px] opacity-70" id="ch-count-all">0</span>
+                    </button>
+                </div>
+
+                <!-- 빈 상태 -->
+                <div id="channels-empty-state" class="flex flex-col items-center justify-center py-16 text-center hidden">
+                    <div class="w-16 h-16 bg-slate-800 rounded-2xl flex items-center justify-center mb-6 border border-slate-700">
+                        <span class="material-symbols-outlined text-3xl text-primary">groups</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">저장된 채널이 없습니다</h3>
+                    <p class="text-text-muted max-w-sm mx-auto leading-relaxed">관심 있는 채널을 카테고리별로 분류해 저장해보세요.<br>검색 결과 카드의 ⭐ 버튼이나 위 URL 입력창으로 추가할 수 있습니다.</p>
+                </div>
+
+                <!-- 로딩 상태 -->
+                <div id="channels-loading-state" class="flex flex-col items-center justify-center py-16 text-center">
+                    <span class="material-symbols-outlined text-4xl text-primary animate-pulse mb-3">groups</span>
+                    <p class="text-text-muted">저장된 채널을 불러오는 중...</p>
+                </div>
+
+                <!-- 채널 카드 그리드 -->
+                <div id="channels-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 hidden">
+                </div>
+            </div>
+
+            <!-- 채널 카테고리/메모 편집 모달 -->
+            <div id="channel-edit-modal" class="fixed inset-0 z-[10000] bg-black/70 hidden flex items-center justify-center p-4">
+                <div class="bg-card-dark border border-border-dark rounded-2xl max-w-md w-full p-6 shadow-2xl">
+                    <h3 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">edit</span>
+                        채널 정보 수정
+                    </h3>
+                    <p class="text-xs text-text-muted mb-5" id="channel-edit-target-name">-</p>
+                    <div class="mb-4">
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">카테고리</label>
+                        <input type="text" id="channel-edit-category" list="channel-category-suggestions"
+                            class="w-full bg-background-dark border border-border-dark rounded-lg py-2 px-3 text-sm text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                            placeholder="자유 입력 (예: 유머, 교육, 트렌드)">
+                    </div>
+                    <div class="mb-5">
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">메모 <span class="text-text-muted font-normal">(선택, 500자)</span></label>
+                        <textarea id="channel-edit-memo" rows="3" maxlength="500"
+                            class="w-full bg-background-dark border border-border-dark rounded-lg py-2 px-3 text-sm text-white focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
+                            placeholder="채널에 대한 메모를 자유롭게 적어주세요"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeChannelEditModal()"
+                            class="px-4 py-2 rounded-lg text-xs font-medium text-text-muted hover:text-white hover:bg-white/5 transition-colors">취소</button>
+                        <button onclick="submitChannelEdit()"
+                            class="px-4 py-2 rounded-lg text-xs font-bold bg-primary hover:bg-primary-hover text-white transition-colors">저장</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Management Section -->
+            <div class="mt-16 pt-8 border-t border-border-dark">
+                <h3 class="text-sm font-bold text-text-muted mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">settings</span> 계정 관리
+                </h3>
+                <div class="flex flex-wrap gap-3">
+                    {% if remaining_days > 0 %}
+                    <button onclick="showCancelSubscriptionModal()"
+                        class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 hover:border-amber-500/40 transition-all">
+                        <span class="material-symbols-outlined text-[18px]">cancel</span> 구독 해지
+                    </button>
+                    {% endif %}
+                    <button onclick="showDeleteAccountModal()"
+                        class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium text-red-400 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 transition-all">
+                        <span class="material-symbols-outlined text-[18px]">person_remove</span> 회원 탈퇴
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="mt-12 py-6 text-center">
+                <p class="text-xs text-text-muted/50 font-medium">
+                    Powered by <a href="https://developers.google.com/youtube/v3" target="_blank"
+                        class="hover:text-primary transition-colors">YouTube Data API</a>
+                </p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Key Wallet Modal -->
+    <div id="key-wallet-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-3xl">key</span> API 키 지갑
+            </h3>
+            <p class="text-sm text-slate-300 mb-4">여러 API 키를 등록하여 일일 한도를 넘어 사용하세요. <br>할당량 소진 시 자동으로 다음 키로
+                전환됩니다.</p>
+
+            <div id="key-list" class="flex flex-col gap-2 mb-4 max-h-60 overflow-y-auto pr-1">
+                <!-- Keys -->
+            </div>
+
+            <div class="flex px-1 mb-4">
+                <input type="text" id="new-api-key" placeholder="새 API 키 붙여넣기 (AIza...)"
+                    class="flex-1 bg-slate-800 border-none rounded-l-lg px-3 py-2 text-xs text-white focus:ring-1 focus:ring-primary placeholder-text-muted" />
+                <button onclick="addApiKey()"
+                    class="px-3 py-2 rounded-r-lg text-xs font-bold bg-primary hover:bg-primary-hover text-white transition-colors">추가</button>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-border-dark">
+                <button onclick="closeKeyWallet()"
+                    class="px-4 py-2 rounded-lg text-xs font-medium text-text-muted hover:text-white hover:bg-white/5 transition-colors">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spell Check Modal -->
+    <div id="spell-check-modal" class="modal-overlay hidden">
+        <div class="modal-content text-center">
+            <div
+                class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-4 text-yellow-500">
+                <span class="material-symbols-outlined text-2xl">spellcheck</span>
+            </div>
+            <h3 class="text-lg font-bold mb-2">오타 감지</h3>
+            <p class="text-sm text-text-muted mb-6">혹시 <span class="text-white font-bold"
+                    id="text-corrected"></span>(으)로 검색하시겠습니까?</p>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button id="btn-use-original"
+                    class="py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-text-muted hover:text-white transition-colors text-sm">
+                    원래대로 검색<br><span class="text-xs opacity-50" id="text-original"></span>
+                </button>
+                <button id="btn-use-corrected"
+                    class="py-3 rounded-lg bg-primary hover:bg-primary-hover text-white transition-colors text-sm font-bold">
+                    수정된 키워드 사용<br><span class="text-xs opacity-80">추천</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Topic Recommendation Modal (New) -->
+    <div id="topic-recommendation-modal" class="modal-overlay hidden z-[1000]">
+        <div class="modal-content !max-w-3xl flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between mb-4 border-b border-border-dark pb-3 shrink-0">
+                <h3 class="text-xl font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined text-emerald-400">lightbulb</span> 파생 주제 추천
+                </h3>
+                <button onclick="document.getElementById('topic-recommendation-modal').classList.add('hidden')"
+                    class="text-text-muted hover:text-white transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto custom-scrollbar p-2" id="topic-recommendation-content">
+                <div class="flex flex-col items-center justify-center h-48">
+                    <div class="spinner border-l-emerald-400 mb-4"></div>
+                    <p class="text-text-muted text-sm" id="topic-loading-text">Gemini 3.1 Pro가 영상을 시청하고 주제를 발굴하고 있습니다...</p>
+                </div>
+            </div>
+            <div class="flex justify-end pt-4 border-t border-border-dark shrink-0 mt-4">
+                <button onclick="copyTopicRecommendation()" id="btn-copy-topics"
+                    class="hidden px-4 py-2 mr-2 rounded-lg text-sm bg-slate-800 hover:bg-slate-700 text-white font-medium border border-border-dark transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">content_copy</span> 복사
+                </button>
+                <button onclick="document.getElementById('topic-recommendation-modal').classList.add('hidden')"
+                    class="px-4 py-2 rounded-lg text-sm bg-primary hover:bg-primary-hover text-white font-medium transition-colors">
+                    닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Translation Confirmation Modal -->
+    <div id="translation-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-blue-400">translate</span> 번역 확인
+            </h3>
+
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label class="text-xs text-text-muted block mb-1">원본 입력</label>
+                    <div id="trans-original" class="bg-slate-800 p-3 rounded-lg text-sm text-white"></div>
+                </div>
+                <div>
+                    <label class="text-xs text-text-muted block mb-1">번역된 키워드</label>
+                    <input type="text" id="trans-input"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-white focus:border-primary focus:ring-1 focus:ring-primary" />
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <button id="btn-trans-cancel"
+                    class="px-4 py-2 rounded-lg text-sm text-text-muted hover:text-white hover:bg-white/5">원본으로
+                    검색</button>
+                <button id="btn-trans-confirm"
+                    class="px-4 py-2 rounded-lg text-sm bg-primary hover:bg-primary-hover text-white font-medium">이
+                    키워드로
+                    검색</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis Modal -->
+    <div id="analysis-modal" class="modal-overlay hidden">
+        <div class="modal-content !max-w-5xl w-full flex flex-col max-h-[90vh]">
+            <h3 class="text-xl font-bold mb-4 flex items-center gap-2 shrink-0">
+                <span class="material-symbols-outlined text-primary">analytics</span> 영상 분석
+            </h3>
+
+            <div class="grid grid-cols-2 gap-4 mb-4 shrink-0">
+                <div class="bg-slate-900/50 p-3 rounded-lg border border-border-dark flex items-center justify-between">
+                    <span class="text-text-muted text-xs font-semibold">영상 길이</span>
+                    <span id="anl-duration" class="font-mono text-white text-sm font-bold">-</span>
+                </div>
+                <div class="bg-slate-900/50 p-3 rounded-lg border border-border-dark flex items-center justify-between">
+                    <span class="text-text-muted text-xs font-semibold">영상 형식</span>
+                    <span id="anl-form-factor" class="font-mono text-white text-sm font-bold">-</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4 flex-1 min-h-[420px]">
+
+                <!-- Transcript Section (Left) -->
+                <div class="flex flex-col h-full overflow-hidden">
+                    <div class="flex items-center justify-between mb-2 shrink-0">
+                        <label class="block text-xs font-bold text-slate-300">자막 / 콘텐츠</label>
+                        <div class="flex gap-2">
+                            <button onclick="translateTranscriptWithAI()" id="btn-ai-translate"
+                                class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-md border border-blue-500 transition-colors text-[11px] font-bold shadow-sm shadow-blue-500/20">
+                                <span class="material-symbols-outlined text-[14px]">translate</span> AI 대본 번역
+                            </button>
+                            <button onclick="copyToClipboard('anl-transcript')"
+                                class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md transition-colors text-[11px] font-medium border border-border-dark shadow-sm">
+                                <span class="material-symbols-outlined text-[14px]">content_copy</span> 자막 복사
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="anl-transcript"
+                        class="flex-1 bg-slate-900/40 rounded-xl p-4 overflow-y-auto text-sm text-slate-400 leading-relaxed border border-border-dark font-mono whitespace-pre-wrap selection:bg-primary/30 outline-none">
+                        자막 로딩 중...</div>
+                </div>
+
+                <!-- AI Analysis Section (Right) -->
+                <div class="flex flex-col h-full overflow-hidden">
+                    <div class="flex items-center justify-between mb-2 shrink-0">
+                        <label class="block text-xs font-bold text-slate-300">AI 대본 활용</label>
+                        <button onclick="analyzeTranscriptWithAI()" id="btn-ai-analyze"
+                            class="flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary-hover text-white rounded-md border border-primary transition-colors text-[11px] font-bold shadow-sm shadow-primary/20">
+                            <span class="material-symbols-outlined text-[14px]">auto_awesome</span> AI 영상 분석
+                        </button>
+                    </div>
+
+                    <div
+                        class="flex-1 bg-slate-900/40 rounded-xl border border-border-dark overflow-hidden relative group">
+                        <!-- Placeholder -->
+                        <div
+                            class="absolute inset-0 flex flex-col items-center justify-center text-text-muted p-6 text-center z-0">
+                            <span class="material-symbols-outlined text-4xl mb-3 opacity-30">auto_awesome</span>
+                            <p class="text-sm">버튼을 눌러<br>AI 대본 분석을 확인하세요.</p>
+                        </div>
+
+                        <!-- Result Box (Initially hidden) -->
+                        <div id="ai-analysis-result"
+                            class="hidden absolute inset-0 bg-[#0f1117]/95 backdrop-blur-md z-10 flex flex-col border border-blue-500/20 rounded-xl">
+                            <div
+                                class="flex items-center justify-between p-3 border-b border-blue-500/20 bg-blue-900/20 shrink-0">
+                                <div class="flex items-center gap-2">
+                                    <span
+                                        class="material-symbols-outlined text-blue-400 text-[18px]">auto_awesome</span>
+                                    <span class="font-bold text-blue-100 text-sm">분석 결과</span>
+                                </div>
+                                <button onclick="copyAIResult()" id="btn-copy-ai"
+                                    class="flex items-center gap-1.5 px-2.5 py-1 bg-blue-800/40 hover:bg-blue-600/60 text-blue-200 hover:text-white rounded border border-blue-500/30 transition-colors text-[10px] font-medium">
+                                    <span class="material-symbols-outlined text-[14px]">content_copy</span> 결과 복사
+                                </button>
+                            </div>
+
+                            <!-- Scrollable Content Areas -->
+                            <div
+                                class="p-4 space-y-4 text-sm text-slate-200 overflow-y-auto custom-scrollbar flex-1 pb-6">
+                                <div>
+                                    <span class="text-xs text-blue-400 block mb-1.5 font-bold">영상 스타일</span>
+                                    <span id="ai-style"
+                                        class="font-medium text-white bg-blue-900/30 px-2 py-0.5 rounded border border-blue-500/20">-</span>
+                                </div>
+                                <div class="bg-blue-900/10 p-3.5 rounded-lg border border-blue-500/10">
+                                    <span class="text-xs text-blue-400 block mb-2 font-bold">핵심 요약</span>
+                                    <p id="ai-summary" class="leading-relaxed text-slate-300">-</p>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-blue-400 block mb-2 font-bold">핵심 포인트</span>
+                                    <ul id="ai-points" class="list-disc list-inside space-y-2 ml-1 text-slate-300">-
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-3 border-t border-border-dark shrink-0">
+                <button onclick="document.getElementById('analysis-modal').classList.add('hidden')"
+                    class="px-5 py-2.5 rounded-lg text-sm font-bold bg-slate-800 hover:bg-slate-700 text-white transition-colors border border-border-dark flex items-center gap-1.5 shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">close</span> 닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel Subscription Confirmation Modal -->
+    <div id="cancel-sub-modal" class="modal-overlay hidden">
+        <div class="modal-content text-center">
+            <div class="w-14 h-14 bg-amber-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="material-symbols-outlined text-3xl text-amber-400">warning</span>
+            </div>
+            <h3 class="text-lg font-bold mb-2">구독을 해지하시겠습니까?</h3>
+            <p class="text-sm text-text-muted mb-3">해지 후에도 <strong class="text-white">남은 구독 기간까지</strong> 프리미엄 혜택은 정상 유지됩니다.<br>다음 결제일부터 자동 결제가 중단됩니다.</p>
+            <!-- 환불 안내 뱃지 -->
+            {% if refund_eligible %}
+            <div class="mb-4 flex items-start gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3 text-left">
+                <span class="material-symbols-outlined text-emerald-400 text-[18px] mt-0.5 shrink-0">payments</span>
+                <div>
+                    <p class="text-sm font-bold text-emerald-400">전액 환불 대상입니다 ✅</p>
+                    <p class="text-xs text-text-muted mt-0.5">결제일로부터 7일 이내이며, 유료 기능을 사용하지 않으셨습니다.<br>해지 시 <strong class="text-white">{{ "{:,}".format(refund_amount) }}원</strong>이 자동으로 환불됩니다.</p>
+                </div>
+            </div>
+            {% else %}
+            <div class="mb-4 flex items-start gap-2 bg-slate-800/60 border border-border-dark rounded-lg px-4 py-3 text-left">
+                <span class="material-symbols-outlined text-text-muted text-[18px] mt-0.5 shrink-0">info</span>
+                <p class="text-xs text-text-muted">환불 정책: 결제일로부터 <strong class="text-white">7일 이내 + 미사용</strong> 시 전액 환불 가능합니다.<br>현재는 환불 조건에 해당하지 않습니다.</p>
+            </div>
+            {% endif %}
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeCancelSubModal()"
+                    class="py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-text-muted hover:text-white transition-colors text-sm font-medium">
+                    돌아가기
+                </button>
+                <button onclick="confirmCancelSubscription()" id="btn-confirm-cancel-sub"
+                    class="py-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition-colors text-sm font-bold">
+                    구독 해지
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Account Confirmation Modal -->
+    <div id="delete-account-modal" class="modal-overlay hidden">
+        <div class="modal-content text-center">
+            <div class="w-14 h-14 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="material-symbols-outlined text-3xl text-red-400">person_remove</span>
+            </div>
+            <h3 class="text-lg font-bold mb-2 text-red-400">정말 탈퇴하시겠습니까?</h3>
+            <div
+                class="text-sm text-text-muted mb-4 text-left bg-slate-900/50 p-4 rounded-lg border border-red-500/20 space-y-2">
+                <p class="flex items-start gap-2"><span class="text-red-400 shrink-0">•</span> 저장된 모든 영상 데이터가 <strong
+                        class="text-red-400">영구 삭제</strong>됩니다.</p>
+                <p class="flex items-start gap-2"><span class="text-red-400 shrink-0">•</span> API 키 지갑 정보가 삭제됩니다.</p>
+                <p class="flex items-start gap-2"><span class="text-red-400 shrink-0">•</span> 구독 중이라면 자동으로 해지됩니다.</p>
+                <p class="flex items-start gap-2"><span class="text-red-400 shrink-0">•</span> 이 작업은 <strong
+                        class="text-red-400">되돌릴 수 없습니다.</strong></p>
+            </div>
+            <!-- 환불 안내 (구독 중 + 환불 조건 해당 시) -->
+            {% if refund_eligible %}
+            <div class="mb-4 flex items-start gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3 text-left">
+                <span class="material-symbols-outlined text-emerald-400 text-[18px] mt-0.5 shrink-0">payments</span>
+                <div>
+                    <p class="text-sm font-bold text-emerald-400">탈퇴 시 전액 환불됩니다 ✅</p>
+                    <p class="text-xs text-text-muted mt-0.5">결제일로부터 7일 이내이며, 미사용 상태입니다.<br>탈퇴와 동시에 <strong class="text-white">{{ "{:,}".format(refund_amount) }}원</strong>이 자동 환불 처리됩니다.</p>
+                </div>
+            </div>
+            {% endif %}
+            <p class="text-sm text-text-muted mb-4">탈퇴를 확인하려면 아래에 <strong class="text-white">"탈퇴합니다"</strong>를 입력하세요.
+            </p>
+
+            <input type="text" id="delete-confirm-input" placeholder=""
+                oninput="onDeleteInputChange(this)"
+                class="w-full bg-slate-900 border border-red-500/30 rounded-lg p-3 text-sm text-white focus:border-red-500 focus:ring-1 focus:ring-red-500 mb-4 text-center" />
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeDeleteAccountModal()"
+                    class="py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-text-muted hover:text-white transition-colors text-sm font-medium">
+                    취소
+                </button>
+                <button onclick="confirmDeleteAccount()" id="btn-confirm-delete"
+                    style="opacity:0.4;cursor:not-allowed"
+                    class="py-3 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-all text-sm font-bold">
+                    회원 탈퇴
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Use Global Vars
+        // === My Page Logic ===
+        let allSavedVideos = []; // Store all saved videos for filtering
+
+        function copyToClipboard(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const text = el.innerText || el.value || '';
+            if (!text || text.includes('\ub85c\ub529 \uc911') || text.includes('\ucd94\uc99d\ud558\ub294 \uc911') || text.includes('\uc18c\uc694')) return;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector(`button[onclick*="${elementId}"]`);
+                if (btn) {
+                    const orig = btn.innerHTML;
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span> \ubcf5\uc0ac\ub428';
+                    btn.classList.add('text-green-400', 'border-green-500/50');
+                    setTimeout(() => {
+                        btn.innerHTML = orig;
+                        btn.classList.remove('text-green-400', 'border-green-500/50');
+                    }, 2000);
+                }
+            }).catch(() => alert('\ubcf5\uc0ac\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4.'));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchSavedVideos();
+            updateUsage(); // Keep existing usage update
+            loadGeminiKeyStatus(); // Load Gemini key status
+            // [v5.2.0] 저장된 채널 — 페이지 진입 시 한번 로드 (탭 전환 즉시 반응)
+            fetchSavedChannels();
+        });
+
+        // [v5.2.2] 저장된 영상 탭 옆 개수 배지 갱신 (저장/삭제 후마다 호출)
+        function updateSavedVideosBadge() {
+            const b = document.getElementById('saved-videos-count-badge');
+            if (!b) return;
+            const n = (allSavedVideos || []).length;
+            if (n > 0) { b.textContent = n; b.classList.remove('hidden'); }
+            else { b.classList.add('hidden'); }
+        }
+
+        // ========================================================================
+        // [v5.2.0] 저장된 채널 — 카테고리 분류 + 자유입력 자동완성
+        // ========================================================================
+        let allSavedChannels = [];
+        let allChannelCategories = [];   // [{name, count}, ...]
+        let currentChannelCategory = '__all__';
+        let editingChannelId = null;
+
+        function switchSavedTab(tab) {
+            const vidBtn = document.getElementById('tab-btn-videos');
+            const chBtn  = document.getElementById('tab-btn-channels');
+            const vidSec = document.getElementById('saved-videos-section');
+            const chSec  = document.getElementById('saved-channels-section');
+            const ACTIVE_STYLE = 'border-color: var(--primary); color: white;';
+            if (tab === 'channels') {
+                chBtn.className  = 'px-5 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 -mb-px';
+                chBtn.setAttribute('style', ACTIVE_STYLE);
+                vidBtn.className = 'px-5 py-3 text-sm font-medium border-b-2 border-transparent text-text-muted hover:text-white transition-colors flex items-center gap-2 -mb-px';
+                vidBtn.removeAttribute('style');
+                chSec.classList.remove('hidden');
+                vidSec.classList.add('hidden');
+            } else {
+                vidBtn.className = 'px-5 py-3 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 -mb-px';
+                vidBtn.setAttribute('style', ACTIVE_STYLE);
+                chBtn.className  = 'px-5 py-3 text-sm font-medium border-b-2 border-transparent text-text-muted hover:text-white transition-colors flex items-center gap-2 -mb-px';
+                chBtn.removeAttribute('style');
+                vidSec.classList.remove('hidden');
+                chSec.classList.add('hidden');
+            }
+        }
+
+        async function fetchSavedChannels() {
+            const grid    = document.getElementById('channels-grid');
+            const empty   = document.getElementById('channels-empty-state');
+            const loading = document.getElementById('channels-loading-state');
+            const badge   = document.getElementById('saved-channels-count-badge');
+            grid.classList.add('hidden');
+            empty.classList.add('hidden');
+            loading.classList.remove('hidden');
+            try {
+                const res = await fetch('/api/saved_channels');
+                const j = await res.json();
+                if (!j.success) throw new Error(j.error || 'fail');
+                allSavedChannels    = j.channels || [];
+                allChannelCategories = j.categories || [];
+                refreshChannelCategorySuggestions();
+                renderChannelCategoryFilter();
+                renderChannelGrid();
+                if (allSavedChannels.length > 0) {
+                    badge.textContent = allSavedChannels.length;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            } catch (e) {
+                console.error('saved_channels load fail', e);
+                allSavedChannels = [];
+                renderChannelGrid();
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        function refreshChannelCategorySuggestions() {
+            // datalist 자동완성에 카테고리 빈도순으로 채움
+            const dl = document.getElementById('channel-category-suggestions');
+            if (!dl) return;
+            const opts = ['유머','교육','트렌드','음악','게임','Vlog','요리','뷰티','테크','영화/드라마','뉴스','스포츠','동물','키즈'];
+            const used = new Set(allChannelCategories.map(c => c.name));
+            // 사용중인 것 먼저, 그 뒤로 프리셋 (중복 제거)
+            const ordered = [];
+            allChannelCategories.forEach(c => { if (c.name && c.name !== '미분류') ordered.push(c.name); });
+            opts.forEach(o => { if (!used.has(o)) ordered.push(o); });
+            dl.innerHTML = ordered.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+        }
+
+        function renderChannelCategoryFilter() {
+            const row = document.getElementById('channel-category-filter-row');
+            const total = allSavedChannels.length;
+            // 첫 번째 "전체" 칩만 두고 나머지 제거 후 다시 렌더
+            row.innerHTML = `
+                <button onclick="filterChannelsByCategory('__all__')" data-cat="__all__"
+                    class="ch-cat-chip px-4 py-2 rounded-full text-sm font-medium transition-colors ${currentChannelCategory==='__all__' ? 'bg-white/10 text-white border border-border-dark' : 'bg-transparent text-text-muted hover:text-white hover:bg-white/5 border border-transparent'}">
+                    전체 <span class="ml-1 text-[10px] opacity-70">${total}</span>
+                </button>
+            `;
+            allChannelCategories.forEach(c => {
+                const active = currentChannelCategory === c.name;
+                const btn = document.createElement('button');
+                btn.dataset.cat = c.name;
+                btn.className = 'ch-cat-chip px-4 py-2 rounded-full text-sm font-medium transition-colors ' +
+                    (active ? 'bg-primary/20 text-primary border border-primary/40' : 'bg-transparent text-text-muted hover:text-white hover:bg-white/5 border border-transparent');
+                btn.innerHTML = `${escapeHtml(c.name)} <span class="ml-1 text-[10px] opacity-70">${c.count}</span>`;
+                btn.onclick = () => filterChannelsByCategory(c.name);
+                row.appendChild(btn);
+            });
+        }
+
+        function filterChannelsByCategory(cat) {
+            currentChannelCategory = cat;
+            renderChannelCategoryFilter();
+            renderChannelGrid();
+        }
+
+        function renderChannelGrid() {
+            const grid  = document.getElementById('channels-grid');
+            const empty = document.getElementById('channels-empty-state');
+            const list  = currentChannelCategory === '__all__'
+                ? allSavedChannels
+                : allSavedChannels.filter(c => (c.category || '미분류') === currentChannelCategory);
+
+            if (list.length === 0) {
+                grid.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            grid.innerHTML = list.map(c => {
+                const subs = (c.subscriber_count_at_save || 0).toLocaleString();
+                const vids = (c.video_count_at_save || 0).toLocaleString();
+                const savedDate = c.saved_at ? new Date(c.saved_at).toLocaleDateString() : '';
+                const cat = c.category || '미분류';
+                const memo = c.memo ? `<p class="text-xs text-slate-300 mt-2 line-clamp-2 leading-relaxed bg-slate-900/40 rounded p-2 border border-slate-800">${escapeHtml(c.memo)}</p>` : '';
+                const handle = c.handle ? escapeHtml(c.handle) : '';
+                const channelUrl = `https://www.youtube.com/channel/${c.channel_id}`;
+                const safeId = c.channel_id.replace(/'/g, "\\'");
+                return `
+                <div class="bg-card-dark rounded-xl border border-border-dark hover:border-primary/40 transition-all overflow-hidden flex flex-col group">
+                    <div class="p-4 flex items-start gap-3">
+                        <a href="${channelUrl}" target="_blank" rel="noopener" class="shrink-0">
+                            <img src="${escapeHtml(c.thumbnail || '')}" alt="" class="w-14 h-14 rounded-full object-cover bg-slate-800 border border-slate-700"
+                                onerror="this.style.background='#334155'; this.removeAttribute('src');">
+                        </a>
+                        <div class="flex-1 min-w-0">
+                            <a href="${channelUrl}" target="_blank" rel="noopener" class="block">
+                                <h4 class="text-sm font-bold text-white truncate group-hover:text-primary transition-colors">${escapeHtml(c.name || 'Unknown')}</h4>
+                            </a>
+                            ${handle ? `<p class="text-[11px] text-text-muted truncate">${handle}</p>` : ''}
+                            <div class="flex items-center gap-3 mt-1.5 text-[11px] text-text-muted">
+                                <span title="저장 시점 구독자"><span class="material-symbols-outlined text-[12px] align-middle">group</span> ${subs}</span>
+                                <span title="저장 시점 영상 수"><span class="material-symbols-outlined text-[12px] align-middle">videocam</span> ${vids}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-3">
+                        <button onclick="openChannelEditModal('${safeId}')"
+                            class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-full bg-primary/15 text-primary border border-primary/30 hover:bg-primary/25 transition-colors"
+                            title="카테고리·메모 수정">
+                            <span class="material-symbols-outlined text-[12px]">label</span> ${escapeHtml(cat)}
+                            <span class="material-symbols-outlined text-[11px] opacity-60">edit</span>
+                        </button>
+                        ${memo}
+                    </div>
+                    <div class="mt-auto flex border-t border-border-dark divide-x divide-border-dark text-xs">
+                        <a href="${channelUrl}" target="_blank" rel="noopener"
+                            class="flex-1 py-2.5 flex items-center justify-center gap-1 text-text-muted hover:text-white hover:bg-white/5 transition-colors">
+                            <span class="material-symbols-outlined text-[14px]">open_in_new</span> 채널
+                        </a>
+                        <button onclick="openChannelEditModal('${safeId}')"
+                            class="flex-1 py-2.5 flex items-center justify-center gap-1 text-text-muted hover:text-white hover:bg-white/5 transition-colors">
+                            <span class="material-symbols-outlined text-[14px]">edit</span> 수정
+                        </button>
+                        <button onclick="deleteSavedChannel('${safeId}')"
+                            class="flex-1 py-2.5 flex items-center justify-center gap-1 text-rose-400 hover:text-rose-300 hover:bg-rose-500/5 transition-colors">
+                            <span class="material-symbols-outlined text-[14px]">delete</span> 삭제
+                        </button>
+                    </div>
+                    ${savedDate ? `<p class="text-[10px] text-text-muted/60 px-4 pb-2">저장일 · ${savedDate}</p>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        async function saveChannelByUrl() {
+            const url = (document.getElementById('channel-url-input').value || '').trim();
+            const cat = (document.getElementById('channel-category-input').value || '').trim() || '미분류';
+            if (!url) { alert('채널 URL 또는 @핸들을 입력해주세요.'); return; }
+            const btn = document.getElementById('btn-save-channel-url');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">progress_activity</span> 저장 중...';
+            try {
+                const res = await fetch('/api/save_channel_by_url', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ url: url, category: cat })
+                });
+                const j = await res.json();
+                if (j.success) {
+                    document.getElementById('channel-url-input').value = '';
+                    document.getElementById('channel-category-input').value = '';
+                    await fetchSavedChannels();
+                    alert('채널이 저장되었습니다: ' + (j.channel?.name || ''));
+                } else if (j.error === 'DUPLICATE') {
+                    alert('이미 저장된 채널입니다.');
+                } else {
+                    alert(j.message || j.error || '저장 실패');
+                }
+            } catch (e) {
+                alert('네트워크 오류 — ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        async function deleteSavedChannel(channelId) {
+            if (!confirm('이 채널을 저장 목록에서 삭제하시겠습니까?')) return;
+            try {
+                const res = await fetch('/api/saved_channel/' + encodeURIComponent(channelId), { method: 'DELETE' });
+                const j = await res.json();
+                if (j.success) {
+                    fetchSavedChannels();
+                } else {
+                    alert(j.error || '삭제 실패');
+                }
+            } catch (e) {
+                alert('네트워크 오류 — ' + e.message);
+            }
+        }
+
+        function openChannelEditModal(channelId) {
+            const ch = allSavedChannels.find(c => c.channel_id === channelId);
+            if (!ch) return;
+            editingChannelId = channelId;
+            document.getElementById('channel-edit-target-name').textContent = ch.name || '-';
+            document.getElementById('channel-edit-category').value = ch.category || '';
+            document.getElementById('channel-edit-memo').value = ch.memo || '';
+            document.getElementById('channel-edit-modal').classList.remove('hidden');
+        }
+        function closeChannelEditModal() {
+            editingChannelId = null;
+            document.getElementById('channel-edit-modal').classList.add('hidden');
+        }
+        async function submitChannelEdit() {
+            if (!editingChannelId) return;
+            const cat = (document.getElementById('channel-edit-category').value || '').trim();
+            const memo = (document.getElementById('channel-edit-memo').value || '').trim();
+            try {
+                const res = await fetch('/api/saved_channel/' + encodeURIComponent(editingChannelId), {
+                    method: 'PATCH',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ category: cat, memo: memo })
+                });
+                const j = await res.json();
+                if (j.success) {
+                    closeChannelEditModal();
+                    fetchSavedChannels();
+                } else {
+                    alert(j.error || '수정 실패');
+                }
+            } catch (e) {
+                alert('네트워크 오류 — ' + e.message);
+            }
+        }
+
+        // 모달 바깥 클릭 시 닫기
+        document.addEventListener('click', (e) => {
+            const m = document.getElementById('channel-edit-modal');
+            if (!m || m.classList.contains('hidden')) return;
+            if (e.target === m) closeChannelEditModal();
+        });
+
+        function escapeHtml(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        }
+
+        // === Gemini Key Management ===
+        let _geminiSaveTimeout = null;
+
+        async function loadGeminiKeyStatus() {
+            try {
+                const res = await fetch('/api/gemini_key');
+                const data = await res.json();
+                const dot = document.querySelector('.gemini-dot');
+                const text = document.querySelector('.gemini-status-text');
+                const input = document.getElementById('gemini-key-input');
+                if (!dot || !text) return;
+
+                if (data.gemini_api_key) {
+                    dot.className = 'w-2 h-2 rounded-full bg-green-500 gemini-dot';
+                    text.className = 'text-green-400 gemini-status-text font-medium';
+                    // [v4.5.10] API \ud0a4 \ubcf4\uc548 \uac15\ud654 - \ub9c8\uc9c0\ub9c9 4\uc790\ub9ac\ub9cc \ub178\ucd9c
+                    const _gk = data.gemini_api_key;
+                    const _gkMasked = '*'.repeat(Math.max(4, _gk.length - 4)) + _gk.slice(-4);
+                    text.textContent = '\u2713 \ub4f1\ub85d\ub428 (' + _gkMasked + ')';
+                    if (input) input.placeholder = _gkMasked + ' (\ubcc0\uacbd\ud558\ub824\uba74 \uc0c8 \ud0a4 \uc785\ub825)';
+                } else {
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse gemini-dot';
+                    text.className = 'text-amber-400 gemini-status-text';
+                    text.textContent = '\u26a0 \ubbf8\ub4f1\ub85d \u2014 \uc544\ub798\uc5d0 \ud0a4\ub97c \uc785\ub825\ud574\uc8fc\uc138\uc694';
+                }
+            } catch (e) {
+                console.error('Gemini key load error:', e);
+            }
+        }
+
+        function onGeminiKeyInput() {
+            const input = document.getElementById('gemini-key-input');
+            const key = input ? input.value.trim() : '';
+            const dot = document.querySelector('.gemini-dot');
+            const text = document.querySelector('.gemini-status-text');
+
+            if (key.length > 5) {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-blue-400 animate-pulse gemini-dot';
+                if (text) { text.className = 'text-blue-400 gemini-status-text'; text.textContent = '확인 중...'; }
+
+                clearTimeout(_geminiSaveTimeout);
+                _geminiSaveTimeout = setTimeout(async () => {
+                    if (!key.startsWith('AIza')) {
+                        if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-400 gemini-dot';
+                        if (text) { text.className = 'text-red-400 gemini-status-text'; text.textContent = '\u26a0 \uc62c\ubc14\ub974\uc9c0 \uc54a\uc740 \ud0a4 \ud615\uc2dd (AIzaSy...\ub85c \uc2dc\uc791)'; }
+                        return;
+                    }
+                    try {
+                        // Step 1: validate
+                        if (dot) dot.className = 'w-2 h-2 rounded-full bg-blue-400 animate-pulse gemini-dot';
+                        if (text) { text.className = 'text-blue-400 gemini-status-text'; text.textContent = '키 유효성 확인 중...'; }
+                        const vRes = await fetch('/api/validate_gemini_key', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ gemini_api_key: key })
+                        });
+                        const vData = await vRes.json();
+                        if (!vData.valid) {
+                            if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500 gemini-dot';
+                            if (text) { text.className = 'text-red-400 gemini-status-text'; text.textContent = '✗ ' + (vData.error || '유효하지 않은 키'); }
+                            return;
+                        }
+                        // Step 2: save
+                        const res = await fetch('/api/gemini_key', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ gemini_api_key: key })
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            if (dot) dot.className = 'w-2 h-2 rounded-full bg-green-500 gemini-dot';
+                            // [v4.5.10] API 키 보안 강화 - 마지막 4자리만 노출
+                            const _kMasked = '*'.repeat(Math.max(4, key.length - 4)) + key.slice(-4);
+                            const msg = vData.warning
+                                ? '✓ 저장됨 (' + _kMasked + ') ⚠ ' + vData.warning
+                                : '✓ 저장됨 (' + _kMasked + ') — 유효한 키';
+                            if (text) { text.className = 'text-green-400 gemini-status-text font-medium'; text.textContent = msg; }
+                            if (input) { input.value = ''; input.placeholder = _kMasked + ' (변경하려면 새 키 입력)'; }
+                        }
+                    } catch (e) {
+                        if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-400 gemini-dot';
+                        if (text) { text.className = 'text-red-400 gemini-status-text'; text.textContent = '저장 실패'; }
+                    }
+                }, 1000);
+            } else if (key.length === 0) {
+                clearTimeout(_geminiSaveTimeout);
+                loadGeminiKeyStatus();
+            }
+        }
+
+        function toggleGeminiKeyVisibility() {
+            const input = document.getElementById('gemini-key-input');
+            const icon = document.getElementById('gemini-eye-icon');
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = 'visibility_off';
+            } else {
+                input.type = 'password';
+                icon.textContent = 'visibility';
+            }
+        }
+
+        async function fetchSavedVideos() {
+            const grid = document.getElementById('results-grid');
+            const initialState = document.getElementById('initial-state');
+
+            try {
+                const response = await fetch('/api/saved_videos');
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to fetch saved videos');
+                }
+
+                initialState.classList.add('hidden');
+
+                if (data.videos && data.videos.length > 0) {
+                    allSavedVideos = data.videos;
+                    updateSavedVideosBadge();  // [v5.2.2] 탭 옆 개수 배지 갱신
+                    filterSavedVideos('all'); // Initially show all
+                } else {
+                    allSavedVideos = [];
+                    updateSavedVideosBadge();
+                    grid.classList.add('hidden');
+                    initialState.innerHTML = `
+                        <div class="w-16 h-16 bg-slate-800 rounded-2xl flex items-center justify-center mb-6 shadow-xl border border-slate-700">
+                             <span class="material-symbols-outlined text-3xl text-text-muted">folder_off</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">저장된 영상이 없습니다</h3>
+                        <p class="text-text-muted mb-8 max-w-sm mx-auto leading-relaxed">검색 엔진에서 마음에 드는 영상을 저장해보세요.</p>
+                        <a href="/" class="px-6 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-white font-medium transition-colors">검색하러 가기</a>
+                    `;
+                    initialState.classList.remove('hidden');
+                }
+
+            } catch (err) {
+                console.error(err);
+                initialState.innerHTML = `<p class="text-red-400">데이터를 불러오는 중 오류가 발생했습니다: ${err.message}</p>`;
+            }
+        }
+
+        function filterSavedVideos(format) {
+            const grid = document.getElementById('results-grid');
+            const initialState = document.getElementById('initial-state');
+
+            // Update button styles
+            const buttons = ['all', 'shopping', 'shorts', 'long'];
+            buttons.forEach(btnId => {
+                const btn = document.getElementById(`filter-${btnId}`);
+                if (btn) {
+                    btn.classList.remove('bg-white/10', 'text-white', 'border-border-dark');
+                    btn.classList.add('bg-transparent', 'text-text-muted', 'border-transparent');
+                }
+            });
+
+            // Set active button style
+            let activeId = 'filter-all';
+            if (format === 'Shopping') activeId = 'filter-shopping';
+            if (format === 'Shorts') activeId = 'filter-shorts';
+            if (format === 'Long-form') activeId = 'filter-long';
+
+            const activeBtn = document.getElementById(activeId);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-transparent', 'text-text-muted', 'border-transparent');
+                activeBtn.classList.add('bg-white/10', 'text-white', 'border-border-dark');
+            }
+
+            // Filter videos
+            let filteredVideos = allSavedVideos;
+            if (format === 'Shopping') {
+                filteredVideos = allSavedVideos.filter(video => video.category === 'Shopping');
+            } else if (format !== 'all') {
+                filteredVideos = allSavedVideos.filter(video => video.form_factor === format);
+            }
+
+            // Render
+            if (filteredVideos.length > 0) {
+                grid.innerHTML = '';
+                grid.classList.remove('hidden');
+                initialState.classList.add('hidden');
+
+                filteredVideos.forEach(video => {
+                    grid.appendChild(createSavedVideoCard(video));
+                });
+            } else {
+                grid.classList.add('hidden');
+                grid.innerHTML = '';
+
+                // Keep the same empty state but update text slightly if it's a filter result
+                const emptyTitle = format === 'all' ? '저장된 영상이 없습니다' : '조건에 맞는 영상이 없습니다';
+                initialState.innerHTML = `
+                    <div class="w-16 h-16 bg-slate-800 rounded-2xl flex items-center justify-center mb-6 shadow-xl border border-slate-700">
+                         <span class="material-symbols-outlined text-3xl text-text-muted">folder_off</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">${emptyTitle}</h3>
+                    <p class="text-text-muted mb-8 max-w-sm mx-auto leading-relaxed">검색 엔진에서 마음에 드는 영상을 저장해보세요.</p>
+                    <a href="/" class="px-6 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-white font-medium transition-colors">검색하러 가기</a>
+                `;
+                initialState.classList.remove('hidden');
+            }
+        }
+
+        async function removeSavedVideo(videoId) {
+            if (!confirm('정말 이 영상을 저장 목록에서 삭제하시겠습니까?')) return;
+
+            try {
+                const response = await fetch('/api/remove_video', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ video_id: videoId })
+                });
+
+                if (response.ok) {
+                    fetchSavedVideos(); // Reload
+                } else {
+                    const data = await response.json();
+                    alert('삭제 실패: ' + (data.error || '알 수 없는 오류'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('삭제 중 오류가 발생했습니다.');
+            }
+        }
+
+
+        function createSavedVideoCard(video) {
+            const div = document.createElement('div');
+            div.className = "bg-card-dark rounded-xl overflow-hidden border border-border-dark group hover:border-primary/50 transition-all hover:shadow-lg hover:shadow-primary/10 flex flex-col h-full fade-in";
+
+            // Format numbers safely
+            const views = typeof video.view_count === 'number' ? video.view_count.toLocaleString() : video.view_count;
+            const channelAvg = typeof video.channel_avg_views === 'number' ? video.channel_avg_views.toLocaleString() : video.channel_avg_views;
+            const sf = typeof video.surge_factor === 'number' ? video.surge_factor : parseFloat(video.surge_factor || 0);
+
+            let badgeHtml = '';
+            if (video.form_factor === 'Shorts') {
+                badgeHtml = `<span class="bg-red-600/90 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm flex items-center gap-1 backdrop-blur-sm"><span class="material-symbols-outlined text-[12px]">bolt</span> 쇼츠</span>`;
+            } else if (video.form_factor === 'Long-form') {
+                badgeHtml = `<span class="bg-slate-900/90 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm flex items-center gap-1 border border-slate-700 backdrop-blur-sm"><span class="material-symbols-outlined text-[12px]">play_circle</span> 롱폼</span>`;
+            }
+
+            const uniqueId = Math.random().toString(36).substr(2, 9);
+            const badgeId = `badge-mypage-${uniqueId}`;
+
+            div.innerHTML = `
+                <div class="relative w-full pt-[56.25%] bg-slate-800 overflow-hidden">
+                    <img src="${video.thumbnail_url || video.thumbnail}" loading="lazy" alt="Thumbnail" class="absolute top-0 left-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div id="${badgeId}" class="absolute top-2 right-2">
+                        ${badgeHtml}
+                    </div>
+                    <!-- Saved At Badge and Shopping Badge -->
+                    <div class="absolute top-2 left-2 flex flex-col gap-1 items-start">
+                        <div class="bg-black/70 backdrop-blur text-white text-[10px] px-2 py-0.5 rounded border border-white/10 shadow-sm">
+                            ${video.saved_at ? new Date(video.saved_at).toLocaleDateString() : '저장됨'}
+                        </div>
+                        ${video.category === 'Shopping'
+                    ? `<div class="bg-emerald-600/90 text-white text-[10px] font-bold px-2 py-0.5 rounded border border-emerald-500 shadow-sm flex items-center gap-1 backdrop-blur-sm"><span class="material-symbols-outlined text-[12px]">shopping_cart</span> 쇼핑템</div>`
+                    : ''}
+                    </div>
+                </div>
+
+                <div class="p-4 flex flex-col flex-1">
+                    <div class="flex items-start gap-3 mb-3">
+                        <div class="min-w-0 flex-1">
+                            <h3 class="text-sm font-bold text-white leading-tight mb-1 line-clamp-2 title-hover" title="${video.title}" onclick="window.open('https://www.youtube.com/watch?v=${video.video_id}', '_blank')">${video.title}</h3>
+                            <p class="text-xs text-text-muted truncate">${video.channel_title || ''}</p>
+                            <p class="text-[10px] text-text-muted/70 mt-0.5">${video.published_at ? video.published_at.substring(0, 10) : ''}</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-3 border-t border-border-dark">
+                        <div class="flex items-center justify-between mb-3 px-1">
+                             <div class="flex flex-col">
+                                <span class="text-[10px] text-text-muted">조회수</span>
+                                <span class="text-sm font-bold text-white">${views}</span>
+                             </div>
+                             <div class="flex flex-col text-right">
+                                <span class="text-[10px] text-text-muted">저장일</span>
+                                <span class="text-sm font-bold text-white">${video.saved_at ? new Date(video.saved_at).toLocaleDateString() : '알 수 없음'}</span>
+                             </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 mt-2">
+                            <a href="https://www.youtube.com/watch?v=${video.video_id}" target="_blank"
+                                class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white transition-colors border border-border-dark">
+                                <span class="material-symbols-outlined text-[14px]">play_circle</span> 시청
+                            </a>
+                            <button onclick="analyzeVideo('${video.video_id}')"
+                                class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors border border-blue-500/20 hover:border-blue-500/40">
+                                <span class="material-symbols-outlined text-[14px]">analytics</span> 분석
+                            </button>
+                            <button onclick="removeSavedVideo('${video.video_id}')"
+                                class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-800 hover:bg-red-500/20 text-xs font-medium text-text-muted hover:text-red-400 transition-colors border border-border-dark hover:border-red-500/50">
+                                <span class="material-symbols-outlined text-[14px]">delete</span> 삭제
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+        // Use Global Vars
+        let currentMode = 'keyword';
+        let nextPageToken = null;
+        let allVideos = [];
+        let globalTotalCollected = 0;
+        let globalTotalFiltered = 0;
+        let globalStats = { duplicate: 0, date_filtered: 0, language_filtered: 0, duration_filtered: 0, subscriber_filtered: 0, published_after_filtered: 0, low_efficiency_filtered: 0 };
+
+        async function loadMore() {
+            const btn = document.getElementById('load-more-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-sm">refresh</span> 로딩 중...';
+            btn.disabled = true;
+            // analyze(nextPageToken); // Removed analyze call
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
+        let loadingTimerInterval;
+
+        // The analyze function was removed as per instructions.
+
+        function handleSuccess(data, token) {
+            // 1. Accumulate Totals
+            if (data.total_candidates) globalTotalCollected += data.total_candidates;
+
+            // 2. Process Videos (Update allVideos first)
+            if (data.videos && data.videos.length > 0) {
+                const newVideos = data.videos.filter(nv => !allVideos.some(ov => ov.video_id === nv.video_id));
+                allVideos = [...allVideos, ...newVideos];
+                allVideos.sort((a, b) => parseFloat(b.surge_factor) - parseFloat(a.surge_factor));
+
+                const videoList = document.getElementById('video-list');
+                videoList.innerHTML = '';
+                allVideos.forEach((v, i) => {
+                    videoList.appendChild(createVideoCard(v, i + 1));
+                });
+                document.getElementById('outliers-found').innerText = allVideos.length.toLocaleString();
+            }
+
+            // 3. Update Stats Display (Using updated counts)
+            document.getElementById('total-collected').innerText = globalTotalCollected.toLocaleString();
+
+            if (data.stats) {
+                const s = data.stats;
+                // Accumulate Global Stats
+                if (s.subscriber_filtered) globalStats.subscriber_filtered += s.subscriber_filtered;
+                if (s.language_filtered) globalStats.language_filtered += s.language_filtered;
+                if (s.duration_filtered) globalStats.duration_filtered += s.duration_filtered;
+                if (s.date_filtered) globalStats.date_filtered += s.date_filtered;
+                if (s.published_after_filtered) globalStats.published_after_filtered += s.published_after_filtered;
+                if (s.duplicate) globalStats.duplicate += s.duplicate;
+                if (s.low_efficiency_filtered) globalStats.low_efficiency_filtered += s.low_efficiency_filtered;
+
+                const breakdown = document.getElementById('filter-breakdown');
+                const items = [];
+                // Use Global Stats for Display
+                if (globalStats.subscriber_filtered > 0) items.push(`구독자 조건: ${globalStats.subscriber_filtered.toLocaleString()}개`);
+                if (globalStats.language_filtered > 0) items.push(`언어 필터: ${globalStats.language_filtered.toLocaleString()}개`);
+                if (globalStats.duration_filtered > 0) items.push(`길이 필터: ${globalStats.duration_filtered.toLocaleString()}개`);
+                if (globalStats.date_filtered > 0) items.push(`날짜 필터: ${globalStats.date_filtered.toLocaleString()}개`);
+                if (globalStats.published_after_filtered > 0) items.push(`업로드일 필터: ${globalStats.published_after_filtered.toLocaleString()}개`);
+                if (globalStats.duplicate > 0) items.push(`중복 제거: ${globalStats.duplicate.toLocaleString()}개`);
+                if (globalStats.low_efficiency_filtered > 0) items.push(`저성과영상 필터: ${globalStats.low_efficiency_filtered.toLocaleString()}개`);
+
+                // Calculate total filtered out: Total Collected - Valid Outliers
+                const currentOutliers = allVideos.length;
+                const currentFiltered = Math.max(0, globalTotalCollected - currentOutliers);
+
+                document.getElementById('filtered-out').innerText = currentFiltered.toLocaleString();
+
+                if (items.length > 0) {
+                    breakdown.innerHTML = items.map(item => `<p class="flex items-center gap-1.5"><span class="text-text-muted/40">·</span> ${item}</p>`).join('');
+                    breakdown.classList.remove('hidden');
+                } else {
+                    breakdown.classList.add('hidden');
+                }
+            }
+
+            // Pagination
+            nextPageToken = data.next_page_token || null;
+            if (nextPageToken) document.getElementById('load-more-container').classList.remove('hidden');
+            else document.getElementById('load-more-container').classList.add('hidden');
+
+            // Key Update
+            if (data.active_api_key) {
+                const ky = document.getElementById('api-key');
+                if (ky.value !== data.active_api_key) ky.value = data.active_api_key;
+            }
+
+            // Plan Info Update
+            if (data.plan_info && data.plan_info.plan === 'free') {
+                document.getElementById('plan-info-card').classList.remove('hidden');
+                document.getElementById('plan-usage-text').innerText = `무료 플랜 (${data.plan_info.daily_searches_used}/${data.plan_info.daily_searches_limit})`;
+            } else {
+                document.getElementById('plan-info-card').classList.add('hidden');
+            }
+        }
+
+        function createVideoCard(video, rank) {
+            const div = document.createElement('div');
+            div.className = "bg-card-dark rounded-xl overflow-hidden border border-border-dark group hover:border-primary/50 transition-all hover:shadow-lg hover:shadow-primary/10 flex flex-col h-full";
+
+            const sf = parseFloat(video.surge_factor) || 0;
+            const channelAvg = video.channel_average_views ? video.channel_average_views.toLocaleString() : '0';
+
+            div.innerHTML = `
+                <!-- Thumbnail -->
+                <div class="relative aspect-video bg-slate-800 overflow-hidden cursor-pointer" onclick="window.open('https://www.youtube.com/watch?v=${video.video_id}', '_blank')">
+                    <img src="${video.thumbnail}" alt="Thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute top-2 left-2 bg-black/80 backdrop-blur-sm text-white text-xs font-bold px-2 py-1 rounded-md border border-white/10">
+                        #${rank}
+                    </div>
+                    <div class="absolute bottom-2 right-2 bg-black/80 backdrop-blur-sm text-white text-[10px] font-medium px-1.5 py-0.5 rounded flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[12px]">schedule</span> ${new Date(video.published_at).toLocaleDateString()}
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="p-4 flex flex-col flex-1">
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                        <h3 class="text-sm font-bold text-white line-clamp-2 leading-snug group-hover:text-primary transition-colors cursor-pointer" onclick="window.open('https://www.youtube.com/watch?v=${video.video_id}', '_blank')">
+                            ${video.title}
+                        </h3>
+                    </div>
+
+                    <div class="flex items-center gap-2 mb-3">
+
+                        <span class="text-[10px] items-center px-1.5 py-0.5 rounded bg-slate-800 text-text-muted border border-border-dark" title="Format">
+                                ${isShort ? '쇼츠' : '일반 영상'}
+                        </span>
+                    </div>
+
+                    <div class="mt-auto pt-3 border-t border-border-dark">
+                        <div class="grid grid-cols-3 items-center mb-2 divide-x divide-border-dark">
+                                <div class="text-center px-1">
+                                <p class="text-[10px] text-text-muted">조회수</p>
+                                <p class="text-sm font-bold text-white">${video.view_count.toLocaleString()}</p>
+                                </div>
+                                <div class="text-center px-1">
+                                <p class="text-[10px] text-text-muted">구독자</p>
+                                <p class="text-sm font-bold text-text-muted">${channelAvg}</p>
+                                </div>
+                                <div class="text-center px-1">
+                                <p class="text-[10px] text-primary font-bold">성과지표</p>
+                                <p class="text-sm font-black text-primary">x${sf.toFixed(1)}</p>
+                                </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 mt-2">
+                            <a href="https://www.youtube.com/watch?v=${video.video_id}" target="_blank"
+                                class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white transition-colors border border-border-dark">
+                                <span class="material-symbols-outlined text-[14px]">play_circle</span> 시청
+                            </a>
+                            <button onclick="analyzeVideo('${video.video_id}')"
+                                class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors border border-blue-500/20 hover:border-blue-500/40">
+                                <span class="material-symbols-outlined text-[14px]">analytics</span> 분석
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+
+        // --- Helpers ---
+        function updateTranslationInfo() {
+            const code = document.getElementById('country-filter').value;
+            const auto = document.getElementById('auto-translate').checked;
+            const el = document.getElementById('translation-info');
+            if (!auto) { el.innerText = ""; return; }
+            if (code === 'US' || code === 'foreign') el.innerText = "영어로 자동 번역 검색";
+            else if (code === 'JP') el.innerText = "일본어로 자동 번역 검색";
+            else el.innerText = "";
+        }
+
+        async function updateUsage() {
+            const apiKey = document.getElementById('api-key').value;
+            // Prevent spamming if no key
+            if (!apiKey) return;
+
+            try {
+                const res = await fetch('/get_usage?api_key=' + encodeURIComponent(apiKey) + '&_t=' + Date.now());
+                const data = await res.json();
+
+                if (data.current_usage !== undefined) {
+                    const limit = data.limit || 2500;
+                    const percent = Math.min((data.current_usage / limit) * 100, 100).toFixed(1);
+
+                    const fill = document.getElementById('usage-fill');
+                    fill.style.width = percent + '%';
+
+                    // Color Logic
+                    fill.classList.remove('bg-green-500', 'bg-yellow-500', 'bg-red-500', 'from-primary');
+                    if (percent > 90) fill.style.backgroundColor = '#e74c3c';
+                    else if (percent > 50) fill.style.backgroundColor = '#f39c12';
+                    else fill.style.backgroundColor = '#2ecc71';
+
+                    document.getElementById('usage-text').innerText = `${data.current_usage.toLocaleString()} / ${limit.toLocaleString()}`;
+                    document.getElementById('usage-text-percent').innerText = `${percent}%`;
+
+                    // Update header label
+                    const label = document.getElementById('usage-label-text');
+                    label.innerText = (data.type === 'system') ? "시스템 할당량" : "API 키 사용량";
+
+                    if (data.active_api_key && document.getElementById('api-key').value !== data.active_api_key) {
+                        document.getElementById('api-key').value = data.active_api_key;
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function analyzeVideo(videoId) {
+            const modal = document.getElementById('analysis-modal');
+            modal.classList.remove('hidden');
+            const transcriptBox = document.getElementById('anl-transcript');
+
+            // reset
+            document.getElementById('anl-duration').innerText = '-';
+            document.getElementById('anl-form-factor').innerText = '-';
+
+            // Reset AI box
+            document.getElementById('ai-analysis-result').classList.add('hidden');
+
+            const aiBtn = document.getElementById('btn-ai-analyze');
+            if (aiBtn) {
+                aiBtn.style.display = 'flex';
+                aiBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]">auto_awesome</span> AI 영상 분석';
+                aiBtn.disabled = false;
+            }
+            const trBtn = document.getElementById('btn-ai-translate');
+            if (trBtn) {
+                trBtn.style.display = 'flex';
+                trBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]">translate</span> AI 대본 번역';
+                trBtn.disabled = false;
+            }
+
+            // ── Animated loading helper ──
+            let _loadingInterval = null;
+            function setLoadingText(msg) {
+                clearInterval(_loadingInterval);
+                let dots = 0;
+                transcriptBox.innerText = msg;
+                _loadingInterval = setInterval(() => {
+                    dots = (dots + 1) % 4;
+                    transcriptBox.innerText = msg + '.'.repeat(dots);
+                }, 500);
+            }
+            function clearLoading() { clearInterval(_loadingInterval); _loadingInterval = null; }
+
+            // ── Progressive status while Gemini works ──
+            setLoadingText('🤖 Gemini AI가 영상에서 자막을 추출하는 중');
+            const timers = [
+                setTimeout(() => setLoadingText('🤖 AI 자막 추출 중 (10~30초 소요)'), 6000),
+                setTimeout(() => setLoadingText('⏳ Gemini가 영상을 분석하고 있어요'), 15000),
+                setTimeout(() => setLoadingText('🤖 거의 다 됐어요! 잠시만 기다려주세요'), 25000),
+            ];
+
+            try {
+                const res = await fetch('/analyze_video', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ video_id: videoId })
+                });
+                timers.forEach(t => clearTimeout(t));
+                clearLoading();
+
+                const data = await res.json();
+                if (data.status === 'success') {
+                    const d = data.details;
+                    document.getElementById('anl-duration').innerText = d.duration || '-';
+                    document.getElementById('anl-form-factor').innerText = d.form_factor || '-';
+                    const serverTranscript = d.transcript || '';
+                    const isFailed = !serverTranscript || serverTranscript.includes('가져올 수 없습니다') || serverTranscript.length < 20;
+                    transcriptBox.innerText = isFailed ? (serverTranscript || '자막을 가져올 수 없습니다.') : serverTranscript;
+                    updateUsage();
+                } else {
+                    transcriptBox.innerText = '오류: ' + data.message;
+                }
+            } catch (e) {
+                timers.forEach(t => clearTimeout(t));
+                clearLoading();
+                transcriptBox.innerText = '네트워크 오류';
+            }
+        }
+
+        // free 플랜 차단용 게이트: paid(premium/creator/trial)면 통과, 아니면 /pricing 안내
+        // 이전에는 /mypage 진입 자체가 paid only 였지만 free 도 회원 탈퇴 위해 진입 허용 → 영상 저장/주제 추천 버튼은 여기서 차단
+        const __isPaidPlan = {{ 'true' if plan_info and plan_info.plan in ['premium', 'creator', 'trial'] else 'false' }};
+        function paidGate(fn) {
+            if (__isPaidPlan) { fn(); return; }
+            if (confirm('영상 저장·주제 추천은 유료 플랜 전용 기능입니다.\n요금제 페이지로 이동할까요?')) {
+                window.location.href = '/pricing';
+            }
+        }
+
+        async function recommendTopicsByUrl() {
+            const urlInput = document.getElementById('manual-url-input').value.trim();
+            if(!urlInput) return alert("유튜브 영상 주소(URL)를 먼저 입력해주세요.");
+            
+            let match = urlInput.match(/(?:v=|youtu\.be\/|\/shorts\/)([0-9A-Za-z_-]{11})/);
+            if (!match) return alert("올바른 유튜브 영상 URL이 아닙니다.");
+
+            const modal = document.getElementById('topic-recommendation-modal');
+            const contentBox = document.getElementById('topic-recommendation-content');
+            const copyBtn = document.getElementById('btn-copy-topics');
+            
+            modal.classList.remove('hidden');
+            copyBtn.classList.add('hidden');
+            contentBox.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-48">
+                    <div class="spinner border-l-emerald-400 mb-4"></div>
+                    <p class="text-text-muted text-sm font-bold text-emerald-400 mb-2">파생 주제 분석 중...</p>
+                    <p class="text-text-muted text-xs">주제를 분석하고 있습니다. 잠시만 기다려주세요.</p>
+                </div>
+            `;
+
+            try {
+                const res = await fetch('/api/recommend_topics', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: urlInput })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const htmlResult = data.recommendation.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong class="text-emerald-400">$1</strong>');
+                    contentBox.innerHTML = `<div class="bg-slate-900/50 p-6 rounded-xl border border-border-dark text-slate-300 text-sm leading-relaxed whitespace-pre-wrap">${htmlResult}</div>`;
+                    copyBtn.classList.remove('hidden');
+                    contentBox.setAttribute('data-raw', data.recommendation);
+                } else {
+                    let errHtml = `<div class="bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-lg flex gap-3 text-sm">
+                        <span class="material-symbols-outlined">error</span>
+                        <div><p class="font-bold mb-1">분석 실패</p><p>${data.error || '알 수 없는 오류가 발생했습니다.'}</p></div>
+                    </div>`;
+                    if(data.error && data.error.includes('Gemini API Key')) {
+                        errHtml += `<div class="mt-4 text-center"><button onclick="document.getElementById('key-wallet-modal').classList.remove('hidden')" class="inline-block px-4 py-2 bg-emerald-500 text-white font-bold rounded-lg hover:bg-emerald-600 transition-colors">API 키 등록하기</button></div>`;
+                    }
+                    contentBox.innerHTML = errHtml;
+                }
+            } catch(err) {
+                contentBox.innerHTML = `<div class="bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-lg flex gap-3 text-sm">
+                    <span class="material-symbols-outlined">error</span>
+                    <div><p class="font-bold mb-1">통신 오류</p><p>서버와 연결할 수 없습니다.</p></div>
+                </div>`;
+            }
+        }
+
+        function copyTopicRecommendation() {
+            const contentBox = document.getElementById('topic-recommendation-content');
+            const rawText = contentBox.getAttribute('data-raw');
+            if(rawText) {
+                navigator.clipboard.writeText(rawText).then(() => {
+                    const btn = document.getElementById('btn-copy-topics');
+                    const origHtml = btn.innerHTML;
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span> 복사됨';
+                    btn.classList.add('bg-emerald-600', 'border-emerald-500');
+                    setTimeout(() => {
+                        btn.innerHTML = origHtml;
+                        btn.classList.remove('bg-emerald-600', 'border-emerald-500');
+                    }, 2000);
+                });
+            }
+        }
+
+
+        // ─── Extension detection via PING (no timing issue) ───
+        function checkExtensionReady(timeoutMs = 500) {
+            return new Promise((resolve) => {
+                const id = 'ping-' + Date.now();
+                const timer = setTimeout(() => {
+                    window.removeEventListener('message', onMsg);
+                    console.log('[TubeUp] Extension PING timeout — not installed or bridge not injected');
+                    resolve(false);
+                }, timeoutMs);
+                const onMsg = (e) => {
+                    if (e.data && e.data.target === 'tube-up-page' && e.data.type === 'PONG' && e.data.id === id) {
+                        clearTimeout(timer);
+                        window.removeEventListener('message', onMsg);
+                        console.log('[TubeUp] Extension PONG received ✅');
+                        resolve(true);
+                    }
+                };
+                window.addEventListener('message', onMsg);
+                console.log('[TubeUp] Sending PING to extension...');
+                window.postMessage({ target: 'tube-up-extension', type: 'PING', id }, '*');
+            });
+        }
+
+        // Fetch YouTube transcript via extension (background.js, no CORS)
+        async function fetchSubtitleFromBrowser(videoId) {
+            const extReady = await checkExtensionReady(1000);
+            console.log('[TubeUp] extReady:', extReady);
+            if (!extReady) return null;
+            return new Promise((resolve) => {
+                const id = 'yt-tr-' + Date.now();
+                const onMsg = (e) => {
+                    if (e.data && e.data.target === 'tube-up-page' && e.data.id === id) {
+                        window.removeEventListener('message', onMsg);
+                        const r = e.data.response;
+                        console.log('[TubeUp] Transcript response:', r);
+                        resolve(r && r.success ? r.transcript : null);
+                    }
+                };
+                window.addEventListener('message', onMsg);
+                window.postMessage({ target: 'tube-up-extension', id, message: { type: 'FETCH_YT_TRANSCRIPT', videoId } }, '*');
+                setTimeout(() => { window.removeEventListener('message', onMsg); resolve(null); }, 15000);
+            });
+        }
+
+
+        async function translateTranscriptWithAI() {
+            const transcriptBox = document.getElementById('anl-transcript');
+            const transcriptText = transcriptBox.innerText;
+            const btn = document.getElementById('btn-ai-translate');
+
+            const isTranslateErr = transcriptText.includes('자막을 가져올 수 없습니다') || transcriptText.includes('자막 기능이 비활성화');
+            if (!transcriptText || transcriptText.includes('로딩 중') || isTranslateErr || transcriptText.length < 50) {
+                alert('번역할 유효한 자막 내용이 부족합니다. (최소 50자 필요)');
+                return;
+            }
+
+            // Loading state
+            btn.innerHTML = '<span class="material-symbols-outlined text-[14px] animate-spin">sync</span> 번역 중...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/translate_transcript', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ transcript: transcriptText })
+                });
+
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    const translation = data.translation;
+                    transcriptBox.innerText = "[AI 한국어 번역본]\n\n" + translation;
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span> 번역 완료';
+                } else {
+                    alert('AI 번역 실패: ' + data.message);
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">translate</span> AI 대본 번역 다시 시도';
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                console.error("AI Translation Error:", e);
+                alert('AI 번역 중 네트워크 오류가 발생했습니다.');
+                btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">translate</span> AI 대본 번역 다시 시도';
+                btn.disabled = false;
+            }
+        }
+
+        async function analyzeTranscriptWithAI() {
+            const transcriptText = document.getElementById('anl-transcript').innerText;
+            const btn = document.getElementById('btn-ai-analyze');
+            const resultBox = document.getElementById('ai-analysis-result');
+
+            // Check for empty or known error messages (not random Korean words like '없습니다')
+            const isErrorMsg = transcriptText.includes('자막을 가져올 수 없습니다') || transcriptText.includes('자막 기능이 비활성화');
+            if (!transcriptText || transcriptText.includes('로딩 중') || isErrorMsg || transcriptText.length < 50) {
+                alert('분석할 유효한 자막 내용이 부족합니다.');
+                return;
+            }
+
+
+            // Loading state
+            btn.innerHTML = '<span class="material-symbols-outlined text-[14px] animate-spin">sync</span> 분석 중...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/analyze_transcript', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ transcript: transcriptText })
+                });
+
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    const analysis = data.analysis;
+
+                    document.getElementById('ai-style').innerText = analysis.style_format || "분석 불가";
+                    document.getElementById('ai-summary').innerText = analysis.summary_ko || "요약 불가";
+
+                    const pointsHtml = (analysis.key_points || []).map(p => `<li>${p}</li>`).join('');
+                    document.getElementById('ai-points').innerHTML = pointsHtml;
+
+                    resultBox.classList.remove('hidden');
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span> 분석 완료';
+                } else {
+                    alert('AI 분석 실패: ' + data.message);
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">auto_awesome</span> AI 영상 분석 다시 시도';
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                console.error("AI Analysis Error:", e);
+                alert('AI 분석 중 네트워크 오류가 발생했습니다.');
+                btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">auto_awesome</span> AI 영상 분석 다시 시도';
+                btn.disabled = false;
+            }
+        }
+
+        function copyAIResult() {
+            const style = document.getElementById('ai-style').innerText;
+            const summary = document.getElementById('ai-summary').innerText;
+            const pointsList = document.getElementById('ai-points');
+            const points = Array.from(pointsList.getElementsByTagName('li')).map(li => "- " + li.innerText).join('\n');
+
+            const textToCopy = `[AI 영상 분석 결과]\n\n■ 영상 스타일\n${style}\n\n■ 핵심 요약\n${summary}\n\n■ 핵심 포인트\n${points}`;
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const btn = document.getElementById('btn-copy-ai');
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span> 복사됨';
+                btn.classList.add('text-green-400', 'border-green-500/50');
+                btn.classList.remove('text-blue-300', 'border-blue-500/30');
+
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.classList.add('text-blue-300', 'border-blue-500/30');
+                    btn.classList.remove('text-green-400', 'border-green-500/50');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                alert('AI 결과 복사에 실패했습니다.');
+            });
+        }
+
+        // Key Wallet
+        function openKeyWallet() {
+            document.getElementById('key-wallet-modal').classList.remove('hidden');
+            loadKeys();
+        }
+        function closeKeyWallet() {
+            document.getElementById('key-wallet-modal').classList.add('hidden');
+        }
+
+        async function loadKeys() {
+            const list = document.getElementById('key-list');
+            list.innerHTML = '<p class="text-xs text-text-muted text-center py-4">로딩 중...</p>';
+            try {
+                const res = await fetch('/api/keys');
+                const data = await res.json();
+                const details = data.key_details || [];
+                const sysKey = data.system_key;
+
+                let html = '';
+
+                // System Key card
+                if (sysKey) {
+                    const sysPercent = Math.min((sysKey.usage / sysKey.limit) * 100, 100).toFixed(1);
+                    let sysBadgeColor = 'bg-green-500/20 text-green-400';
+                    let sysBadgeText = '활성';
+                    let sysBarColor = 'bg-purple-500';
+                    if (sysKey.is_exhausted) {
+                        sysBadgeColor = 'bg-red-500/20 text-red-400';
+                        sysBadgeText = '소진';
+                        sysBarColor = 'bg-red-500';
+                    }
+                    html += `
+                    <div class="bg-gradient-to-r from-purple-900/30 to-slate-800/50 p-3 rounded-xl border border-purple-500/30 flex flex-col gap-2 relative overflow-hidden shrink-0 mb-2">
+                        <div class="flex justify-between items-center z-10 w-full">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-purple-400 text-[18px]">shield</span>
+                                <span class="font-bold text-sm text-white">시스템 키</span>
+                            </div>
+                            <span class="text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-wider ${sysBadgeColor}">${sysBadgeText}</span>
+                        </div>
+                        <div class="flex items-center gap-2 z-10">
+                             <div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                                  <div class="h-full rounded-full ${sysBarColor}" style="width: ${sysPercent}%"></div>
+                             </div>
+                             <span class="text-xs text-slate-400 font-mono whitespace-nowrap">${sysKey.usage.toLocaleString()} / ${sysKey.limit.toLocaleString()}</span>
+                        </div>
+                    </div>`;
+                }
+
+                if (details.length === 0 && !sysKey) {
+                    list.innerHTML = '<p class="text-xs text-text-muted text-center py-4">저장된 키가 없습니다.</p>';
+                    return;
+                }
+
+                list.innerHTML = html + details.map(k => {
+                    // [v4.5.10] API 키 보안 강화 - 마지막 4자리만 노출
+                    const masked = k.key ? '*'.repeat(Math.max(4, k.key.length - 4)) + k.key.substring(k.key.length - 4) : '***';
+                    let badgeColor = 'bg-slate-700 text-slate-300';
+                    let badgeText = '대기';
+                    let barColor = 'bg-slate-500';
+
+                    if (k.is_active) { badgeColor = 'bg-green-500/20 text-green-400'; badgeText = '활성'; barColor = 'bg-green-500'; }
+                    else if (k.is_exhausted) { badgeColor = 'bg-red-500/20 text-red-400'; badgeText = '소진'; barColor = 'bg-red-500'; }
+
+                    const percent = Math.min((k.usage / 10000) * 100, 100);
+
+                    return `
+                    <div class="bg-slate-800/50 p-2 rounded-lg border border-border-dark flex flex-col gap-1.5 relative overflow-hidden group hover:border-border-dark/80 shrink-0">
+                        <div class="flex justify-between items-center z-10 w-full">
+                            <span class="font-mono text-sm text-white font-bold truncate pr-2">${masked}</span>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <span class="text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-wider ${badgeColor} mr-1">${badgeText}</span>
+                                ${!k.is_active ? `<button onclick="selectApiKey('${k.key}')" class="p-1 px-2 text-[10px] bg-primary/20 hover:bg-primary/40 text-primary border border-primary/30 rounded font-bold transition-colors" title="이 키 사용">사용</button>` : ''}
+                                <button onclick="removeApiKey('${k.key}')" class="p-1.5 bg-slate-900/80 rounded hover:text-red-400 text-text-muted hover:bg-slate-800 transition-all border border-border-dark flex items-center justify-center" title="삭제">
+                                    <span class="material-symbols-outlined text-[14px]">delete</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 z-10">
+                             <div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                                  <div class="h-full rounded-full ${barColor}" style="width: ${percent}%"></div>
+                             </div>
+                             <span class="text-xs text-slate-400 font-mono">${k.usage.toLocaleString()}</span>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (e) { list.innerHTML = '<p class="text-xs text-red-400 text-center">키 로드 실패</p>'; }
+        }
+
+        async function addApiKey() {
+            const input = document.getElementById('new-api-key');
+            const key = input.value.trim();
+            if (!key) return;
+
+            const addBtn = document.querySelector('button[onclick="addApiKey()"]');
+            const origText = addBtn ? addBtn.textContent : '';
+            let statusEl = document.getElementById('yt-key-validate-status');
+            if (!statusEl) {
+                statusEl = document.createElement('p');
+                statusEl.id = 'yt-key-validate-status';
+                statusEl.className = 'text-xs mt-1 px-1';
+                input.parentElement.parentElement.appendChild(statusEl);
+            }
+
+            // Step 1: validate
+            if (addBtn) { addBtn.textContent = '확인 중...'; addBtn.disabled = true; }
+            statusEl.textContent = '';
+            try {
+                const vRes = await fetch('/api/validate_youtube_key', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_key: key })
+                });
+                const vData = await vRes.json();
+                if (!vData.valid) {
+                    statusEl.className = 'text-xs mt-1 px-1 text-red-400';
+                    statusEl.textContent = '✗ ' + (vData.error || '유효하지 않은 키');
+                    if (addBtn) { addBtn.textContent = origText; addBtn.disabled = false; }
+                    return;
+                }
+                // Step 2: save
+                const res = await fetch('/api/keys', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ api_key: key }) });
+                const d = await res.json();
+                if (d.status === 'success') {
+                    input.value = '';
+                    statusEl.className = 'text-xs mt-1 px-1 text-green-400';
+                    statusEl.textContent = '✓ 유효한 키가 등록되었습니다!';
+                    loadKeys();
+                    updateUsage();
+                    setTimeout(() => { statusEl.textContent = ''; }, 4000);
+                } else {
+                    statusEl.className = 'text-xs mt-1 px-1 text-red-400';
+                    statusEl.textContent = '✗ ' + (d.error || '빌 저장 실패');
+                }
+            } catch (e) {
+                statusEl.className = 'text-xs mt-1 px-1 text-red-400';
+                statusEl.textContent = '키 추가 오류';
+            }
+            if (addBtn) { addBtn.textContent = origText; addBtn.disabled = false; }
+        }
+
+        async function removeApiKey(key) {
+            if (!confirm("이 키를 삭제하시겠습니까?")) return;
+            try {
+                const res = await fetch('/api/keys', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ api_key: key }) });
+                const d = await res.json();
+                if (d.status === 'success') {
+                    loadKeys();
+                    updateUsage(); // Refresh usage string if active key was deleted
+                }
+                else alert(d.error);
+            } catch (e) { alert("키 삭제 오류"); }
+        }
+
+        async function selectApiKey(key) {
+            try {
+                const res = await fetch('/api/keys/select', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_key: key })
+                });
+                const d = await res.json();
+                if (d.status === 'success') {
+                    // Update key wallet UI
+                    loadKeys();
+                    // Force update the main usage bar and current key input
+                    document.getElementById('api-key').value = key;
+                    updateUsage();
+                } else {
+                    alert(d.error || "키 선택 오류");
+                }
+            } catch (e) { alert("키 선택 중 통신 오류가 발생했습니다."); }
+        }
+
+        async function saveVideoByUrl() {
+            const inputEl = document.getElementById('manual-url-input');
+            const btnEl = document.getElementById('btn-save-url');
+            const url = inputEl.value.trim();
+
+            if (!url) {
+                alert('유튜브 URL을 입력해주세요.');
+                return;
+            }
+
+            const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/);
+            if (!match) {
+                alert('올바른 유튜브 영상 주소가 아닙니다.');
+                return;
+            }
+            const videoId = match[1];
+
+            btnEl.innerHTML = `<span class="material-symbols-outlined animate-spin text-[18px]">autorenew</span> 처리 중...`;
+            btnEl.disabled = true;
+
+            try {
+                const response = await fetch('/api/add_video_by_url', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ video_id: videoId })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    inputEl.value = '';
+                    alert('성공적으로 영상을 가져와 저장했습니다!');
+                    fetchSavedVideos();
+                } else if (data.error === 'NO_API_KEY') {
+                    // API 키 미등록 → 키 지갑 모달로 안내
+                    if (confirm('YouTube API 키가 등록되어 있지 않습니다.\n\n키 지갑에서 API 키를 등록하면 이 기능을 사용할 수 있습니다.\n\n키 등록 화면으로 이동할까요?')) {
+                        openKeyWallet();
+                    }
+                } else if (data.error === 'QUOTA_EXCEEDED') {
+                    if (confirm('등록된 API 키의 할당량이 소진됐습니다.\n\n새 키를 추가하시겠습니까?')) {
+                        openKeyWallet();
+                    }
+                } else {
+                    alert(data.message || data.error || '영상 저장에 실패했습니다.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('서버통신 중 오류가 발생했습니다.');
+            } finally {
+                btnEl.innerHTML = `<span class="material-symbols-outlined text-[18px]">download</span> 가져오기`;
+                btnEl.disabled = false;
+            }
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUsage();
+            updateTranslationInfo();
+        });
+
+        function onDeleteInputChange(el) {
+            var btn = document.getElementById('btn-confirm-delete');
+            if (!btn) return;
+            var ok = el.value.trim() === '탈퇴합니다';
+            btn.style.opacity = ok ? '1' : '0.4';
+            btn.style.cursor = ok ? 'pointer' : 'not-allowed';
+        }
+
+        // === Cancel Subscription ===
+        function showCancelSubscriptionModal() {
+            document.getElementById('cancel-sub-modal').classList.remove('hidden');
+        }
+        function closeCancelSubModal() {
+            document.getElementById('cancel-sub-modal').classList.add('hidden');
+        }
+        async function confirmCancelSubscription() {
+            const btn = document.getElementById('btn-confirm-cancel-sub');
+            btn.disabled = true;
+            btn.textContent = '처리 중...';
+            try {
+                const res = await fetch('/api/cancel_subscription', { method: 'POST' });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    closeCancelSubModal();
+                    if (data.refund_issued) {
+                        alert(`✅ 구독이 해지되었습니다.\n\n💰 ${data.refund_amount.toLocaleString()}원이 전액 환불 처리되었습니다.\n(카드사에 따라 3~5 영업일 내 반영)`);
+                    } else {
+                        alert('구독이 해지되었습니다. 남은 기간 동안 프리미엄 혜택은 유지됩니다.');
+                    }
+                    location.reload();
+                } else {
+                    alert(data.message || '구독 해지에 실패했습니다.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('서버 통신 중 오류가 발생했습니다.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '구독 해지';
+            }
+        }
+
+        // === Delete Account ===
+        function showDeleteAccountModal() {
+            document.getElementById('delete-account-modal').classList.remove('hidden');
+            const inp = document.getElementById('delete-confirm-input');
+            const btn = document.getElementById('btn-confirm-delete');
+            if (inp) inp.value = '';
+            if (btn) {
+                btn.classList.add('opacity-40', 'cursor-not-allowed');
+                btn.classList.remove('cursor-pointer');
+            }
+        }
+        function closeDeleteAccountModal() {
+            document.getElementById('delete-account-modal').classList.add('hidden');
+        }
+        async function confirmDeleteAccount() {
+            const input = document.getElementById('delete-confirm-input');
+            if (input.value.trim() !== '탈퇴합니다') {
+                input.classList.add('border-red-500', 'ring-1', 'ring-red-500', 'shake-anim');
+                input.focus();
+                setTimeout(() => input.classList.remove('shake-anim'), 600);
+                return;
+            }
+            const btn = document.getElementById('btn-confirm-delete');
+            btn.disabled = true;
+            btn.textContent = '처리 중...';
+            try {
+                const res = await fetch('/api/delete_account', { method: 'POST' });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    alert('회원 탈퇴가 완료되었습니다. 이용해 주셔서 감사합니다.');
+                    window.location.href = '/logout';
+                } else {
+                    alert(data.message || '회원 탈퇴에 실패했습니다.');
+                    btn.disabled = false;
+                    btn.textContent = '회원 탈퇴';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('서버 통신 중 오류가 발생했습니다.');
+                btn.disabled = false;
+                btn.textContent = '회원 탈퇴';
+            }
+        }
+
+        // === PC App Device Management ===
+        async function loadRegisteredDevice() {
+            try {
+                const res = await fetch('/api/get-registered-device');
+                if (!res.ok) return;
+                const data = await res.json();
+                const infoEl = document.getElementById('registered-device-info');
+                if (!infoEl) return;
+
+                if (data.device) {
+                    infoEl.className = 'font-medium text-green-400 bg-green-500/10 px-2 py-0.5 rounded border border-green-500/20';
+                    infoEl.innerHTML = `<span class="material-symbols-outlined text-[12px] align-middle mr-1">computer</span> ` +
+                        `${data.device.hostname || '알 수 없는 기기'} <span class="text-[10px] text-text-muted">(${data.device.registered_at})</span>`;
+                } else {
+                    infoEl.className = 'font-medium text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20';
+                    infoEl.textContent = '등록된 기기 없음';
+                }
+            } catch (err) {
+                console.error('Failed to load registered device:', err);
+            }
+        }
+
+        async function resetRegisteredDevice() {
+            if (!confirm('정말 등록된 기기를 초기화하시겠습니까?\n초기화 후에는 새로운 기기에서 PC 앱을 실행할 때 자동으로 다시 등록됩니다.')) return;
+            try {
+                const btn = document.getElementById('btn-reset-device');
+                if (btn) btn.disabled = true;
+
+                const res = await fetch('/api/reset-device', { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    alert(data.message);
+                    loadRegisteredDevice();
+                } else {
+                    alert('초기화 실패: ' + (data.error || '알 수 없는 오류'));
+                }
+            } catch (err) {
+                console.error('Failed to reset device:', err);
+                alert('서버 오류가 발생했습니다.');
+            } finally {
+                const btn = document.getElementById('btn-reset-device');
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        // 페이지 로드 시 기기 정보 가져오기
+        document.addEventListener('DOMContentLoaded', () => {
+            if (document.getElementById('registered-device-info')) loadRegisteredDevice();
+        });
+    </script>
+
+    <!-- Premium Upgrade Modal (for free users clicking AI 영상 생성) -->
+    <div id="premium-modal"
+        class="hidden fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div
+            class="bg-[#1a1d2e] border border-[#2a2d3e] rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8 text-center relative">
+            <button onclick="closePremiumModal()"
+                class="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+            <div
+                class="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center mb-5 shadow-lg shadow-amber-500/20">
+                <span class="material-symbols-outlined text-3xl text-white">workspace_premium</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">프리미엄 전용 기능</h3>
+            <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                AI 영상 생성 기능은 <span class="text-amber-400 font-semibold">프리미엄/크리에이터 요금제</span> 전용 기능입니다.<br>
+                업그레이드하고 AI 영상 자동 생성을 경험해 보세요!
+            </p>
+            <div class="flex flex-col gap-3">
+                <a href="/pricing"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-bold text-sm transition-all shadow-lg shadow-amber-500/20 hover:shadow-amber-500/40 flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">rocket_launch</span> 요금제 업그레이드
+                </a>
+                <button onclick="closePremiumModal()"
+                    class="w-full py-2.5 rounded-xl bg-[#2a2d3e] hover:bg-[#353849] text-slate-300 text-sm transition-colors border border-[#3a3d4e]">
+                    다음에 할게요
+                </button>
+            </div>
+        </div>
+    </div>
+    <script>
+        function closePremiumModal() {
+            document.getElementById('premium-modal').classList.add('hidden');
+        }
+    </script>
+
+    {% include 'chatbot_widget.html' %}
+    <!-- [v3.3.0] 무료이용권 확인 모달 -->
+    <div id="trial-activate-modal" class="modal-overlay hidden" style="z-index:200;">
+        <div class="modal-content text-center" style="max-width:400px;">
+            <div class="w-14 h-14 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="material-symbols-outlined text-emerald-400 text-3xl">card_giftcard</span>
+            </div>
+            <h3 class="text-lg font-bold mb-2 text-white">🎁 크리에이터 3일 체험권</h3>
+            <p class="text-sm text-slate-300 mb-1">크리에이터 플랜의 모든 기능을 <strong class="text-emerald-400">3일간 무료</strong>로 사용할 수 있습니다.</p>
+            <p class="text-sm text-slate-300 mb-4"><strong class="text-amber-400">1개 PC에서만</strong> 사용 가능합니다.<br>
+            <span class="text-xs text-slate-500">다른 PC에서 재사용은 불가합니다.</span></p>
+            <p class="text-xs text-slate-400 mb-6">확인을 누르면 지금 이 순간부터 3일 카운트가 시작됩니다.</p>
+            <div class="flex gap-3">
+                <button onclick="document.getElementById('trial-activate-modal').classList.add('hidden')"
+                    class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-text-muted hover:text-white border border-slate-700 transition-colors">
+                    취소
+                </button>
+                <button onclick="activateTrial()" id="btn-trial-confirm"
+                    class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-white transition-colors flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                    확인
+                </button>
+            </div>
+            <div id="trial-result-msg" class="hidden mt-3 text-xs font-medium p-2 rounded-lg"></div>
+        </div>
+    </div>
+
+    <script>
+        // ── [v3.3.0] 무료이용권 활성화 ────────────────────────────────
+        function showTrialActivateModal() {
+            document.getElementById('trial-result-msg').classList.add('hidden');
+            document.getElementById('trial-activate-modal').classList.remove('hidden');
+        }
+
+        async function activateTrial() {
+            const btn = document.getElementById('btn-trial-confirm');
+            const msg = document.getElementById('trial-result-msg');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">sync</span> 처리 중...';
+
+            // machine_id: 로컬앱은 config.json의 값, 웹에서는 'web_trial' 사용
+            // 서버에서 이메일 중복 체크를 함께 수행
+            const machineId = 'web_trial_' + Date.now();
+
+            try {
+                const resp = await fetch('/api/activate-trial', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ machine_id: machineId }),
+                });
+                const data = await resp.json();
+
+                if (data.success) {
+                    msg.className = 'mt-3 text-xs font-medium p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                    msg.textContent = '✅ ' + data.message;
+                    msg.classList.remove('hidden');
+                    btn.textContent = '완료!';
+                    // 2초 후 페이지 새로고침
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    throw new Error(data.error || '알 수 없는 오류');
+                }
+            } catch (e) {
+                msg.className = 'mt-3 text-xs font-medium p-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20';
+                msg.textContent = '❌ ' + e.message;
+                msg.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">check_circle</span> 다시 시도';
+            }
+        }
+    </script>
+
+    <script>
+        // Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.add('theme-transition');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateThemeLabel();
+            setTimeout(() => html.classList.remove('theme-transition'), 400);
+        }
+        function updateThemeLabel() {
+            const label = document.getElementById('theme-label');
+            const icon = document.querySelector('.theme-toggle')?.parentElement?.querySelector('.material-symbols-outlined');
+            if (label) label.textContent = document.documentElement.classList.contains('dark') ? '다크 모드' : '라이트 모드';
+            if (icon) icon.textContent = document.documentElement.classList.contains('dark') ? 'dark_mode' : 'light_mode';
+        }
+        document.addEventListener('DOMContentLoaded', updateThemeLabel);
+    </script>
+<script>
+    fetch('/api/ping', {method:'POST'});
+    setInterval(() => fetch('/api/ping', {method:'POST'}), 300000);
+</script>
+</body>
+
+
+</html>

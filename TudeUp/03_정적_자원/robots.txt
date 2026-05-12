@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /admin_chat
+Disallow: /admin_users
+Disallow: /admin_login
+Disallow: /debug_login
+Disallow: /logout
+Disallow: /oauth2callback
+Disallow: /billing/
+Disallow: /static/outputs/
+Disallow: /mypage
+
+Sitemap: https://tubeup.kr/sitemap.xml

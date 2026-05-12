@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TubeUp — 유튜브 떡상영상 발굴 &amp; AI 영상 자동 생성 플랫폼</title>
+<meta name="description" content="떡상 영상을 AI로 자동 발굴하고, 대본부터 TTS, 자막, 렌더링까지 원클릭. 유튜브 크리에이터를 위한 올인원 AI 도구.">
+<link rel="canonical" href="https://tubeup.kr/">
+<meta name="naver-site-verification" content="c42262fca0a7e034fa30629ecd21daeabbd41e56"/>
+<meta property="og:title" content="TubeUp — 유튜브 떡상영상 발굴 &amp; AI 영상 자동 생성">
+<meta property="og:description" content="유튜브 크리에이터를 위한 올인원 AI 플랫폼">
+<meta property="og:image" content="https://tubeup.kr/static/og_thumbnail.png?v=2">
+<meta property="og:type" content="website"><meta property="og:url" content="https://tubeup.kr/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TubeUp","applicationCategory":"MultimediaApplication","operatingSystem":"Windows, Web","description":"유튜브 떡상영상 발굴 & AI 영상 자동 생성 올인원 크리에이터 플랫폼","url":"https://tubeup.kr","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:'#FF0000','primary-hover':'#CC0000',secondary:'#3b82f6'},fontFamily:{sans:['Inter','sans-serif']}}}}</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#ffffff;--bg-card:#f5f5f7;--text:#111;--text-muted:#6b7280;--border:rgba(0,0,0,.1);--card-bg:rgba(0,0,0,.03);--card-border:rgba(0,0,0,.1);--glass-bg:rgba(255,255,255,.85);--glass-border:rgba(0,0,0,.1);--nav-bg:rgba(255,255,255,.85)}
+.dark{--bg:#09090b;--bg-card:#111113;--text:#fff;--text-muted:#a1a1aa;--border:rgba(255,255,255,.06);--card-bg:rgba(255,255,255,.02);--card-border:rgba(255,255,255,.06);--glass-bg:rgba(18,18,20,.6);--glass-border:rgba(255,255,255,.08);--nav-bg:rgba(9,9,11,.85)}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;transition:background .3s,color .3s}
+.bg-grid{position:fixed;top:0;left:0;width:100%;height:100%;background-image:linear-gradient(rgba(128,128,128,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(128,128,128,.04) 1px,transparent 1px);background-size:50px 50px;z-index:0;pointer-events:none;mask-image:radial-gradient(circle at center,black 40%,transparent 100%)}
+.orb{position:fixed;border-radius:50%;filter:blur(100px);opacity:.08;animation:fl 20s ease-in-out infinite alternate;z-index:0;pointer-events:none}
+.dark .orb{opacity:.25}
+.orb-1{width:600px;height:600px;background:radial-gradient(circle,#FF0000,transparent 70%);top:-10%;left:-5%}
+.orb-2{width:700px;height:700px;background:radial-gradient(circle,#ff6b35,transparent 70%);bottom:-15%;right:-5%;animation-delay:-7s}
+.orb-3{width:400px;height:400px;background:radial-gradient(circle,#ec4899,transparent 70%);top:50%;left:40%;animation-delay:-12s;opacity:.12}
+@keyframes fl{0%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-30px) scale(1.08)}100%{transform:translate(-30px,30px) scale(.92)}}
+.reveal{opacity:0;transform:translateY(40px);transition:all .8s cubic-bezier(.16,1,.3,1)}.reveal.visible{opacity:1;transform:none}
+.nav-blur{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.feature-card{background:var(--card-bg);border:1px solid var(--card-border);backdrop-filter:blur(12px);transition:all .4s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;border-radius:1rem}
+.feature-card::before{content:'';position:absolute;inset:0;background:radial-gradient(600px circle at var(--mx,50%) var(--my,50%),rgba(255,0,0,.06),transparent 40%);opacity:0;transition:opacity .4s;pointer-events:none}
+.feature-card:hover{border-color:rgba(255,0,0,.2);transform:translateY(-4px);box-shadow:0 20px 40px -10px rgba(0,0,0,.2)}.dark .feature-card:hover{box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}.feature-card:hover::before{opacity:1}
+.glass{background:var(--glass-bg);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border:1px solid var(--glass-border);box-shadow:0 30px 60px -12px rgba(0,0,0,.15)}.dark .glass{box-shadow:0 30px 60px -12px rgba(0,0,0,.8)}
+.text-gradient{background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tab-btn{transition:all .3s;color:var(--text-muted);border-bottom:2px solid transparent;padding-bottom:12px;position:relative}.tab-btn:hover{color:var(--text)}.tab-btn.active{color:var(--text)}.tab-btn.active::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px;background:linear-gradient(90deg,#FF0000,#ff6b35);box-shadow:0 -2px 10px rgba(255,0,0,.4)}
+.email-input{background:rgba(128,128,128,.08);border:1px solid var(--border);color:var(--text);border-radius:.75rem;padding:.875rem 1rem;font-size:.875rem;width:100%;outline:none;transition:all .3s}.email-input:focus{border-color:#FF0000;box-shadow:0 0 0 4px rgba(255,0,0,.1)}.email-input::placeholder{color:var(--text-muted)}
+.btn-primary{background:linear-gradient(135deg,#FF0000,#ff6b35);color:#fff;border-radius:.75rem;padding:.875rem 1.5rem;font-size:.875rem;font-weight:600;width:100%;border:none;cursor:pointer;transition:all .3s;box-shadow:0 8px 20px -6px rgba(255,0,0,.4);position:relative;overflow:hidden}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 24px -6px rgba(255,0,0,.6)}.btn-primary:disabled{background:rgba(128,128,128,.2);color:rgba(128,128,128,.5);box-shadow:none;cursor:not-allowed;transform:none}
+.btn-google{background:rgba(128,128,128,.05);border:1px solid var(--border);color:var(--text);transition:all .3s;border-radius:.75rem}.btn-google:hover{background:rgba(128,128,128,.1);border-color:rgba(128,128,128,.2);transform:translateY(-2px);box-shadow:0 8px 16px -6px rgba(0,0,0,.15)}
+.msg-success{color:#4ade80;font-size:.8rem}.msg-error{color:#f87171;font-size:.8rem}
+.counter{font-size:3rem;font-weight:800;background:linear-gradient(135deg,#FF0000,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+section{position:relative;z-index:10}
+.scroll-mt{scroll-margin-top:80px}
+.theme-toggle{width:48px;height:26px;border-radius:13px;background:rgba(128,128,128,.2);border:1px solid var(--border);cursor:pointer;position:relative;transition:all .3s;display:flex;align-items:center;padding:2px}
+.theme-toggle .thumb{width:22px;height:22px;border-radius:50%;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .3s;display:flex;align-items:center;justify-content:center;font-size:12px}
+.dark .theme-toggle .thumb{transform:translateX(22px)}
+/* [v4.7.1] 모바일 전용 UI 정리 — section 여백 축소 / 히어로 타이틀 축소 / CTA 풀폭 / nav 압축 / 텍스트 줄바꿈 keep-all */
+@media (max-width:640px){
+  section{padding-top:3.5rem!important;padding-bottom:3.5rem!important;padding-left:1.25rem!important;padding-right:1.25rem!important}
+  section[aria-label="히어로"]{padding-top:5.5rem!important;padding-bottom:3rem!important;min-height:auto!important}
+  section[aria-label="히어로"] h1{font-size:2.4rem!important;line-height:1.2!important;word-break:keep-all}
+  section[aria-label="히어로"] .max-w-4xl > p{font-size:.95rem!important;line-height:1.65!important}
+  section[aria-label="히어로"] .flex.flex-col{gap:.625rem!important}
+  section[aria-label="히어로"] a[href]{width:100%;max-width:320px;padding:.85rem 1.25rem!important;font-size:.9rem!important}
+  section h2{font-size:1.85rem!important;line-height:1.3!important;word-break:keep-all}
+  /* h3(카드 제목)만 어절 단위 유지, 본문 p/li는 자연스러운 줄바꿈 */
+  section h3,.feature-card h3{word-break:keep-all}
+  section p,section li{word-break:normal;overflow-wrap:break-word}
+  /* 히어로 서브타이틀의 데스크톱용 <br>는 이미 hidden md:block로 모바일에서 숨겨져 있음 */
+  /* 단락 양끝 정렬 끄기(들쭉날쭉 완화) */
+  section p{text-align:left}
+  section .text-center > p,section .text-center p{text-align:center}
+  #top-nav .max-w-7xl{padding-left:1rem!important;padding-right:1rem!important}
+  #top-nav .gap-3{gap:.45rem!important}
+  #top-nav a[href="#login-section"]{padding:.4rem .7rem!important;font-size:.75rem!important}
+  #top-nav .theme-toggle{width:42px;height:24px}
+  #top-nav .theme-toggle .thumb{width:20px;height:20px}
+  .dark #top-nav .theme-toggle .thumb{transform:translateX(18px)}
+  #login-section .glass{padding:1.5rem!important;border-radius:1.25rem!important}
+  #login-section .tab-btn{font-size:.8rem!important}
+  /* 폼 내부 h2(환영합니다 등)는 section h2 룰의 영향에서 제외 */
+  #login-section .glass h2{font-size:1.35rem!important;line-height:1.3!important}
+  #login-section .glass .text-center > p{font-size:.8rem!important}
+  #pricing-section .feature-card,#pricing-section .rounded-2xl{padding:1.5rem!important}
+  #pricing-section h2{font-size:1.65rem!important}
+  /* 소셜 프루프 - 카운터 잘림 방지: 폰트 축소 + gap 축소 + nowrap */
+  section[aria-label="소셜 프루프"] .grid{gap:.4rem!important}
+  section[aria-label="소셜 프루프"] .grid > div{min-width:0;text-align:center}
+  section[aria-label="소셜 프루프"] h2{margin-bottom:2.5rem!important}
+  .counter{font-size:1.4rem!important;white-space:nowrap;letter-spacing:-.02em}
+  section[aria-label="소셜 프루프"] .text-sm{font-size:.7rem!important;margin-top:.25rem!important}
+  footer{padding-top:2rem!important;padding-bottom:2rem!important}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+
+<!-- Sticky Nav -->
+<nav id="top-nav" class="fixed top-0 left-0 right-0 z-50 nav-blur border-b border-[var(--border)] transition-all duration-300 -translate-y-full" style="background:var(--nav-bg)">
+<div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+<div class="flex items-center gap-2"><div class="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center"><span class="material-symbols-outlined text-white text-lg">trending_up</span></div><span class="font-bold text-lg" style="color:var(--text)">TubeUp</span></div>
+<div class="hidden md:flex items-center gap-6 text-sm" style="color:var(--text-muted)">
+<a href="#features" class="hover:text-red-500 transition-colors">기능</a>
+<a href="#ai-video" class="hover:text-red-500 transition-colors">AI 영상</a>
+<a href="#new-features" class="hover:text-red-500 transition-colors">신기능</a>
+<a href="#pricing-section" class="hover:text-red-500 transition-colors">요금제</a>
+</div>
+<div class="flex items-center gap-3">
+<button onclick="toggleTheme()" class="theme-toggle" title="테마 전환"><div class="thumb"><span class="dark:hidden">☀️</span><span class="hidden dark:inline">🌙</span></div></button>
+<a href="#login-section" onclick="showTab('google')" class="px-4 py-2 text-sm font-semibold rounded-lg border border-[var(--border)] hover:border-red-500/40 hover:text-red-500 transition-colors" style="color:var(--text)">로그인</a>
+<a href="#login-section" class="px-5 py-2 text-sm font-semibold rounded-lg bg-gradient-to-r from-red-500 to-red-600 text-white hover:opacity-90 transition-opacity">시작하기</a>
+</div>
+</div>
+</nav>
+
+<!-- Section 1: Hero -->
+<section class="min-h-screen flex items-center justify-center px-6 py-20" aria-label="히어로">
+<div class="max-w-4xl mx-auto text-center reveal">
+<div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--border)] mb-8 backdrop-blur-md" style="background:var(--card-bg)">
+<span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+<span class="text-xs font-semibold tracking-widest" style="color:var(--text-muted)">TUBE-UP AI PLATFORM</span>
+</div>
+<h1 class="text-5xl md:text-7xl font-black tracking-tight mb-6 leading-[1.1]" style="color:var(--text)">유튜브 성장을 위한<br><span class="text-gradient bg-gradient-to-r from-red-500 via-orange-400 to-amber-400">올인원 AI 플랫폼</span></h1>
+<p class="text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed" style="color:var(--text-muted)">떡상 영상 발굴부터 AI 대본 작성, TTS 나레이션, 자막 싱크, 영상 렌더링까지.<br class="hidden md:block">유튜브 크리에이터에게 필요한 모든 것을 하나의 플랫폼에서.</p>
+<div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+<a href="#login-section" class="px-8 py-4 rounded-xl bg-gradient-to-r from-red-500 to-red-600 text-white font-bold text-base hover:opacity-90 transition-opacity shadow-lg shadow-red-500/25">무료로 시작하기</a>
+<a href="#features" class="px-8 py-4 rounded-xl border border-[var(--border)] font-semibold text-base hover:bg-[var(--card-bg)] transition-all" style="color:var(--text-muted)">기능 살펴보기 ↓</a>
+<a href="#login-section" onclick="showTab('google')" class="px-8 py-4 rounded-xl border border-[var(--border)] font-semibold text-base hover:border-red-500/40 hover:text-red-500 transition-all" style="color:var(--text)">로그인</a>
+</div>
+<div class="mt-6 flex items-center justify-center gap-3">
+<button onclick="toggleTheme()" class="theme-toggle" title="테마 전환"><div class="thumb"><span class="dark:hidden">☀️</span><span class="hidden dark:inline">🌙</span></div></button>
+<span class="text-xs" style="color:var(--text-muted)">다크/라이트 모드 전환</span>
+</div>
+<p class="mt-4 text-xs" style="color:var(--text-muted)">✦ 1,300+ 크리에이터가 사용 중 · 무료 플랜으로 바로 시작</p>
+</div>
+</section>
+<!-- Section 2: Feature Overview Bento Grid -->
+<section id="features" class="py-24 px-6 scroll-mt" aria-label="핵심 기능">
+<div class="max-w-6xl mx-auto">
+<div class="text-center mb-16 reveal">
+<h2 class="text-3xl md:text-5xl font-extrabold mb-4" style="color:var(--text)">크리에이터를 위한 <span class="text-gradient bg-gradient-to-r from-red-500 to-orange-400 whitespace-nowrap">올인원 AI 도구</span></h2>
+<p class="text-lg max-w-xl mx-auto" style="color:var(--text-muted)">영상 제작의 모든 단계를 AI가 자동화합니다</p>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 reveal">
+<div class="feature-card p-5 group"><div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-red-500">bolt</span></div><h3 class="font-bold text-sm mb-1" style="color:var(--text)">떡상 영상 발굴</h3><p class="text-xs" style="color:var(--text-muted)">구독자 대비 조회수 폭발 영상 AI 필터링</p></div>
+<div class="feature-card p-5 group"><div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-blue-500">search_insights</span></div><h3 class="font-bold text-sm mb-1" style="color:var(--text)">영상 분석</h3><p class="text-xs" style="color:var(--text-muted)">AI 심층 분석으로 영상 성과 인사이트 제공</p></div>
+<div class="feature-card p-5 group"><div class="w-10 h-10 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-pink-500">translate</span></div><h3 class="font-bold text-sm mb-1" style="color:var(--text)">글로벌 영상 탐색</h3><p class="text-xs" style="color:var(--text-muted)">키워드 자동 번역으로 해외 블루오션 선점</p></div>
+<div class="feature-card p-5 group"><div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-amber-500">local_fire_department</span></div><h3 class="font-bold text-sm mb-1" style="color:var(--text)">트렌드 키워드</h3><p class="text-xs" style="color:var(--text-muted)">한국·미국·일본·해외 떡상 기반 키워드 발굴</p></div>
+<div class="feature-card p-5 group"><div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-purple-500">movie_creation</span></div><h3 class="font-bold text-sm mb-1" style="color:var(--text)">AI 영상 생성</h3><p class="text-xs" style="color:var(--text-muted)">대본→TTS→자막→렌더링 원클릭</p></div>
+<div class="feature-card p-5 group"><div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-cyan-500">edit_note</span></div><h3 class="font-bold text-sm mb-1" style="color:var(--text)">Script Studio</h3><p class="text-xs" style="color:var(--text-muted)">5단계 팩트체크 고품질 대본 + 번역</p></div>
+<div class="feature-card p-5 group"><div class="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-orange-500">slow_motion_video</span></div><h3 class="font-bold text-sm mb-1" style="color:var(--text)">AI 영상 변환</h3><p class="text-xs" style="color:var(--text-muted)">이미지→영상 자동 변환</p></div>
+<div class="feature-card p-5 group"><div class="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-violet-500">content_cut</span></div><h3 class="font-bold text-sm mb-1" style="color:var(--text)">롱폼→숏폼 변환</h3><p class="text-xs" style="color:var(--text-muted)">AI 하이라이트 추출 + 쿠팡 파트너스 자동 링크</p></div>
+<div class="feature-card p-5 group"><div class="w-10 h-10 rounded-xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-yellow-500">school</span></div><h3 class="font-bold text-sm mb-1" style="color:var(--text)">어학 교육용 숏츠</h3><p class="text-xs" style="color:var(--text-muted)">어학/교육 특화 쇼츠 자동 생성</p></div>
+<div class="feature-card p-5 group"><div class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-teal-500">folder_special</span></div><h3 class="font-bold text-sm mb-1" style="color:var(--text)">마이페이지 영상 저장</h3><p class="text-xs" style="color:var(--text-muted)">나만의 영상 라이브러리에 즐겨찾기</p></div>
+<div class="feature-card p-5 group"><div class="w-10 h-10 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-green-500">download</span></div><h3 class="font-bold text-sm mb-1" style="color:var(--text)">영상 다운로드</h3><p class="text-xs" style="color:var(--text-muted)">유튜브 영상 원클릭 다운로드</p></div>
+<div class="feature-card p-5 group"><div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-indigo-500">import_export</span></div><h3 class="font-bold text-sm mb-1" style="color:var(--text)">영상 수입/수출</h3><p class="text-xs" style="color:var(--text-muted)">CapCut 연동 프로젝트 가져오기/내보내기</p></div>
+</div>
+</div>
+</section>
+<!-- Section 3: Search Engine & Trends -->
+<section class="py-24 px-6" aria-label="검색엔진과 트렌드">
+<div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+<div class="reveal">
+<span class="inline-block px-3 py-1 text-xs font-bold rounded-full bg-red-500/10 text-red-500 border border-red-500/20 mb-6">DISCOVERY ENGINE</span>
+<h2 class="text-3xl md:text-4xl font-extrabold mb-6 leading-tight" style="color:var(--text)">진짜 떡상 영상만<br><span class="text-gradient bg-gradient-to-r from-red-500 to-orange-400">AI가 골라드립니다</span></h2>
+<p class="mb-8 leading-relaxed" style="color:var(--text-muted)">구독자 수 대비 조회수가 비정상적으로 높은 '숨겨진 보석' 같은 떡상 영상을 자동으로 발굴합니다. 키워드 기반 검색, 트렌드 키워드 발굴, 글로벌 쇼핑템 발굴까지 3가지 강력한 엔진을 제공합니다.</p>
+<div class="space-y-4">
+<div class="flex items-start gap-3"><div class="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="material-symbols-outlined text-red-500 text-lg">search</span></div><div><p class="font-semibold text-sm" style="color:var(--text)">키워드 검색 엔진</p><p class="text-xs" style="color:var(--text-muted)">키워드만으로 떡상 영상을 구독자 대비 성과순으로 정렬</p></div></div>
+<div class="flex items-start gap-3"><div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="material-symbols-outlined text-amber-500 text-lg">local_fire_department</span></div><div><p class="font-semibold text-sm" style="color:var(--text)">트렌드 키워드 발굴</p><p class="text-xs" style="color:var(--text-muted)">한국·미국·일본·해외 떡상 영상에서 최적의 키워드를 자동 수집</p></div></div>
+<div class="flex items-start gap-3"><div class="w-8 h-8 rounded-lg bg-green-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="material-symbols-outlined text-green-500 text-lg">shopping_cart</span></div><div><p class="font-semibold text-sm" style="color:var(--text)">글로벌 쇼핑템 발굴</p><p class="text-xs" style="color:var(--text-muted)">해외에서 인기 있는 쇼핑 트렌드를 자동으로 분석하고 발굴</p></div></div>
+<div class="flex items-start gap-3"><div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><span class="material-symbols-outlined text-blue-500 text-lg">search_insights</span></div><div><p class="font-semibold text-sm" style="color:var(--text)">AI 영상 분석</p><p class="text-xs" style="color:var(--text-muted)">발굴된 떡상 영상의 성공 요인과 패턴을 AI가 심층 분석</p></div></div>
+</div>
+</div>
+<div class="reveal">
+<div class="feature-card p-6 space-y-3">
+<div class="flex items-center gap-2 text-xs mb-2" style="color:var(--text-muted)"><span class="material-symbols-outlined text-sm">monitor</span> TubeUp 대시보드 미리보기</div>
+<div class="rounded-xl p-4 border border-[var(--border)]" style="background:var(--card-bg)">
+<div class="flex gap-2 mb-3"><span class="px-3 py-1 text-xs rounded-full bg-red-500/20 text-red-500 font-bold">🔍 키워드 검색</span><span class="px-3 py-1 text-xs rounded-full text-[var(--text-muted)]" style="background:var(--card-bg)">🔥 트렌드</span><span class="px-3 py-1 text-xs rounded-full text-[var(--text-muted)]" style="background:var(--card-bg)">🛒 쇼핑템</span></div>
+<div class="flex gap-2 mb-4"><div class="flex-1 h-10 rounded-lg border border-[var(--border)] flex items-center px-3 text-xs" style="background:var(--card-bg);color:var(--text-muted)">키워드를 입력하세요...</div><div class="px-4 h-10 rounded-lg bg-red-500/80 flex items-center text-xs text-white font-bold">발굴</div></div>
+<div class="space-y-2">
+<div class="rounded-lg p-3 border border-[var(--border)] flex items-center gap-3" style="background:var(--card-bg)"><div class="w-16 h-10 rounded bg-gradient-to-br from-purple-600/30 to-blue-600/30 flex-shrink-0"></div><div class="flex-1"><p class="text-xs font-medium" style="color:var(--text)">투자 초보 필수 시청 영상</p><p class="text-[10px]" style="color:var(--text-muted)">구독자 2.1K · 조회수 847K · <span class="text-red-500">급상승 ↑403x</span></p></div></div>
+<div class="rounded-lg p-3 border border-[var(--border)] flex items-center gap-3" style="background:var(--card-bg)"><div class="w-16 h-10 rounded bg-gradient-to-br from-pink-600/30 to-red-600/30 flex-shrink-0"></div><div class="flex-1"><p class="text-xs font-medium" style="color:var(--text)">이 먹방이 터진 이유</p><p class="text-[10px]" style="color:var(--text-muted)">구독자 850 · 조회수 312K · <span class="text-red-500">급상승 ↑367x</span></p></div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: AI Video Pipeline -->
+<section id="ai-video" class="py-24 px-6 scroll-mt" aria-label="AI 영상 생성">
+<div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+<div class="reveal order-2 lg:order-1">
+<div class="feature-card p-6">
+<div class="text-xs mb-4 flex items-center gap-2" style="color:var(--text-muted)"><span class="material-symbols-outlined text-sm">account_tree</span> AI 영상 생성 파이프라인</div>
+<div class="space-y-3">
+<div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center text-xs font-bold text-red-500">1</div><div class="flex-1 bg-red-500/5 border border-red-500/20 rounded-lg px-4 py-2.5"><p class="text-xs font-medium" style="color:var(--text)">대본 입력 / Script Studio 생성 + 번역</p></div></div>
+<div class="flex justify-center"><span class="material-symbols-outlined text-sm" style="color:var(--text-muted)">arrow_downward</span></div>
+<div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-orange-500/20 flex items-center justify-center text-xs font-bold text-orange-500">2</div><div class="flex-1 bg-orange-500/5 border border-orange-500/20 rounded-lg px-4 py-2.5"><p class="text-xs font-medium" style="color:var(--text)">TTS 나레이션 (AWS Polly 무료 / ElevenLabs)</p></div></div>
+<div class="flex justify-center"><span class="material-symbols-outlined text-sm" style="color:var(--text-muted)">arrow_downward</span></div>
+<div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-xs font-bold text-blue-500">3</div><div class="flex-1 bg-blue-500/5 border border-blue-500/20 rounded-lg px-4 py-2.5"><p class="text-xs font-medium" style="color:var(--text)">AI 이미지 생성 + AI 영상 변환</p></div></div>
+<div class="flex justify-center"><span class="material-symbols-outlined text-sm" style="color:var(--text-muted)">arrow_downward</span></div>
+<div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs font-bold text-emerald-500">4</div><div class="flex-1 bg-emerald-500/5 border border-emerald-500/20 rounded-lg px-4 py-2.5"><p class="text-xs font-medium" style="color:var(--text)">초정밀 자막 싱크 + FFmpeg 렌더링 → 완성!</p></div></div>
+</div>
+</div>
+</div>
+<div class="reveal order-1 lg:order-2">
+<span class="inline-block px-3 py-1 text-xs font-bold rounded-full bg-red-500/10 text-red-500 border border-red-500/20 mb-6">AI VIDEO ENGINE</span>
+<h2 class="text-3xl md:text-4xl font-extrabold mb-6 leading-tight" style="color:var(--text)">대본 하나로<br><span class="text-gradient bg-gradient-to-r from-red-500 to-amber-400">완성된 영상까지</span></h2>
+<p class="mb-8 leading-relaxed" style="color:var(--text-muted)">대본만 입력하면 TTS 나레이션, AI 이미지, 초정밀 자막 싱크, 영상 렌더링까지 전 과정을 AI가 한 번에 완성합니다. Script Studio로 팩트체크된 고품질 대본도 자동 생성하고, 다국어 번역까지 지원합니다.</p>
+<div class="space-y-3">
+<div class="flex items-center gap-3 text-sm"><span class="text-red-500">✓</span><span style="color:var(--text-muted)">Script Studio 5단계 팩트체크 대본 + 다국어 번역</span></div>
+<div class="flex items-center gap-3 text-sm"><span class="text-red-500">✓</span><span style="color:var(--text-muted)">AWS Polly (무료) & ElevenLabs 고품질 나레이션</span></div>
+<div class="flex items-center gap-3 text-sm"><span class="text-red-500">✓</span><span style="color:var(--text-muted)">AI 이미지 자동 생성 & AI 영상 변환</span></div>
+<div class="flex items-center gap-3 text-sm"><span class="text-red-500">✓</span><span style="color:var(--text-muted)">캐릭터 레벨 초정밀 자막 싱크 (±0.05초 정확도)</span></div>
+<div class="flex items-center gap-3 text-sm"><span class="text-red-500">✓</span><span style="color:var(--text-muted)">비디오 에디터에서 자막·이미지·타이밍 편집</span></div>
+<div class="flex items-center gap-3 text-sm"><span class="text-red-500">✓</span><span style="color:var(--text-muted)">CapCut 프로젝트 수입/수출 지원</span></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5: Latest Features -->
+<section id="new-features" class="py-24 px-6 scroll-mt" aria-label="최신 기능">
+<div class="max-w-6xl mx-auto">
+<div class="text-center mb-16 reveal">
+<span class="inline-block px-3 py-1 text-xs font-bold rounded-full bg-red-500/10 text-red-500 border border-red-500/20 mb-4">NEW FEATURES</span>
+<h2 class="text-3xl md:text-5xl font-extrabold mb-4" style="color:var(--text)">최근 추가된 <span class="text-gradient bg-gradient-to-r from-red-500 to-amber-400 whitespace-nowrap">강력한 신기능</span></h2>
+<p class="text-lg" style="color:var(--text-muted)">끊임없이 진화하는 TubeUp의 최신 기능들을 만나보세요</p>
+</div>
+<div class="grid md:grid-cols-2 gap-6 reveal">
+<div class="feature-card p-8 group">
+<div class="flex items-center gap-3 mb-4"><div class="w-12 h-12 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center"><span class="material-symbols-outlined text-orange-500 text-2xl">slow_motion_video</span></div><span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-500 text-white">Hot</span></div>
+<h3 class="text-xl font-bold mb-2" style="color:var(--text)">AI 영상 변환</h3>
+<p class="text-sm leading-relaxed mb-4" style="color:var(--text-muted)">이미지를 업로드하면 AI가 자동으로 동영상을 생성합니다. 일괄 업로드로 여러 이미지를 한 번에 영상화하고, 비율·길이를 자유롭게 설정하세요.</p>
+<div class="flex flex-wrap gap-2"><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">이미지→영상</span><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">일괄 변환</span><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">9:16 / 16:9</span></div>
+</div>
+<div class="feature-card p-8 group">
+<div class="flex items-center gap-3 mb-4"><div class="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center"><span class="material-symbols-outlined text-violet-500 text-2xl">content_cut</span></div><span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-violet-500 text-white">Hot</span><span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-orange-500 text-white">쿠팡 파트너스</span></div>
+<h3 class="text-xl font-bold mb-2" style="color:var(--text)">롱폼 → 숏폼 자동 변환 + 쿠팡 파트너스 연계</h3>
+<p class="text-sm leading-relaxed mb-4" style="color:var(--text-muted)">긴 영상을 올리면 AI가 핵심 하이라이트 구간을 자동 추출하고, 9:16 세로 자동 리프레임 + 자막 싱크 + 자연스러운 컷편집까지 한 번에 처리합니다. <strong style="color:var(--text)">상품 소개 모드</strong>를 켜면 영상 속 상품을 AI가 자동 식별하고, <strong style="color:var(--text)">쿠팡 파트너스 affiliate 링크</strong>까지 자동 생성해 영상 설명란에 바로 붙일 수 있습니다.</p>
+<div class="flex flex-wrap gap-2"><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">AI 하이라이트</span><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">9:16 자동 리프레임</span><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">상품 자동 식별</span><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">쿠팡 파트너스 자동 링크</span><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">CapCut 연동</span></div>
+</div>
+<div class="feature-card p-8 group">
+<div class="flex items-center gap-3 mb-4"><div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center"><span class="material-symbols-outlined text-amber-500 text-2xl">school</span></div><span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-black">New</span></div>
+<h3 class="text-xl font-bold mb-2" style="color:var(--text)">어학 교육용 숏츠 팩토리</h3>
+<p class="text-sm leading-relaxed mb-4" style="color:var(--text-muted)">어학·교육 콘텐츠에 특화된 쇼츠를 자동 생성합니다. 단어장 오버레이, 자막 싱크, CapCut 프로젝트 자동 내보내기까지 원스톱으로 지원합니다.</p>
+<div class="flex flex-wrap gap-2"><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">어학 특화</span><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">단어장 오버레이</span><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">CapCut 내보내기</span></div>
+</div>
+<div class="feature-card p-8 group">
+<div class="flex items-center gap-3 mb-4"><div class="w-12 h-12 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center"><span class="material-symbols-outlined text-teal-500 text-2xl">travel_explore</span></div><span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-teal-500 text-white">New</span></div>
+<h3 class="text-xl font-bold mb-2" style="color:var(--text)">해외영상 벤치마킹</h3>
+<p class="text-sm leading-relaxed mb-4" style="color:var(--text-muted)">해외에서 바이럴된 영상을 AI가 직접 시청·분석하고, 한국 시장에 맞는 활용 전략을 자동으로 제안합니다.</p>
+<div class="flex flex-wrap gap-2"><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">AI 시청·분석</span><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">한국 시장 전략</span><span class="px-2 py-1 text-[10px] rounded border border-[var(--border)]" style="color:var(--text-muted)">자동 분석</span></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 6: Social Proof -->
+<section class="py-24 px-6" aria-label="소셜 프루프">
+<div class="max-w-4xl mx-auto text-center reveal">
+<h2 class="text-3xl md:text-4xl font-extrabold mb-16" style="color:var(--text)">숫자로 증명하는 <span class="text-gradient bg-gradient-to-r from-red-500 to-amber-400 whitespace-nowrap">TubeUp의 성과</span></h2>
+<div class="grid grid-cols-3 gap-8">
+<div><p class="counter" data-target="1347">0</p><p class="text-sm mt-2" style="color:var(--text-muted)">크리에이터</p></div>
+<div><p class="counter" data-target="18420">0</p><p class="text-sm mt-2" style="color:var(--text-muted)">생성된 영상</p></div>
+<div><p class="counter" data-target="63800">0</p><p class="text-sm mt-2" style="color:var(--text-muted)">분석된 트렌드</p></div>
+</div>
+</div>
+</section>
+<!-- Section 7: Pricing Preview -->
+<section id="pricing-section" class="py-24 px-6 scroll-mt" aria-label="요금제">
+<div class="max-w-5xl mx-auto">
+<div class="text-center mb-12 reveal">
+<h2 class="text-3xl md:text-4xl font-extrabold mb-4" style="color:var(--text)">합리적인 요금제</h2>
+<p style="color:var(--text-muted)">무료로 시작하고, 필요할 때 업그레이드하세요</p>
+</div>
+<div class="grid md:grid-cols-3 gap-5 reveal">
+<!-- 무료 -->
+<div class="feature-card p-7 text-center flex flex-col">
+<div class="w-12 h-12 rounded-xl bg-gray-500/10 flex items-center justify-center mx-auto mb-3"><span class="material-symbols-outlined text-gray-400 text-2xl">person</span></div>
+<h3 class="text-lg font-bold mb-2" style="color:var(--text)">무료</h3>
+<p class="text-3xl font-black mb-0.5" style="color:var(--text)">₩0</p><p class="text-xs mb-5" style="color:var(--text-muted)">영원히 무료</p>
+<ul class="text-sm space-y-2 text-left flex-1" style="color:var(--text-muted)">
+<li class="flex items-center gap-2"><span class="text-emerald-500 text-xs">✓</span> 국내/해외 키워드 검색</li>
+<li class="flex items-center gap-2"><span class="text-emerald-500 text-xs">✓</span> 트렌드 키워드 발굴 열람</li>
+<li class="flex items-center gap-2"><span class="text-emerald-500 text-xs">✓</span> 글로벌 쇼핑템 발굴</li>
+</ul>
+<a href="#login-section" class="block mt-6 py-3 rounded-xl border border-[var(--border)] text-sm font-semibold transition-colors hover:border-red-500/30" style="color:var(--text-muted)">무료로 시작</a>
+<div class="mt-3 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center">
+<p class="text-xs font-bold text-emerald-500">🎁 가입 시 크리에이터 3일 체험권 증정</p>
+<p class="text-[10px] mt-0.5" style="color:var(--text-muted)">모든 기능 제한 없이 체험</p>
+</div>
+</div>
+<!-- 프리미엄 -->
+<div class="rounded-2xl p-7 text-center flex flex-col bg-gradient-to-b from-red-500/10 to-orange-500/5 border-2 border-red-500/30 relative overflow-hidden">
+<span class="absolute top-3 right-3 px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-500 text-white">🔥 인기</span>
+<div class="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-3"><span class="material-symbols-outlined text-red-500 text-2xl">star</span></div>
+<h3 class="text-lg font-bold mb-2" style="color:var(--text)">프리미엄</h3>
+<p class="text-sm line-through" style="color:var(--text-muted)">₩14,900</p>
+<p class="text-3xl font-black mb-0.5" style="color:var(--text)">₩9,900</p><p class="text-xs mb-1" style="color:var(--text-muted)">/ 월</p>
+<span class="inline-block mx-auto px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-red-500/10 text-red-500 border border-red-500/20 mb-5">얼리버드 특가</span>
+<ul class="text-sm space-y-2 text-left flex-1" style="color:var(--text-muted)">
+<li class="flex items-center gap-2"><span class="text-emerald-500 text-xs">✓</span> 무료 기능 전체 포함</li>
+<li class="flex items-center gap-2"><span class="text-emerald-500 text-xs">✓</span> 트렌드 영상 원본 시청</li>
+<li class="flex items-center gap-2"><span class="text-emerald-500 text-xs">✓</span> AI 무제한 심층 분석</li>
+<li class="flex items-center gap-2"><span class="text-emerald-500 text-xs">✓</span> 마이페이지 영구 저장</li>
+<li class="flex items-center gap-2"><span class="text-emerald-500 text-xs">✓</span> URL 수동 저장 · 무제한</li>
+<li class="flex items-center gap-2"><span class="text-emerald-500 text-xs">✓</span> 해외영상 벤치마킹</li>
+</ul>
+<a href="#login-section" onclick="showTab('google')" class="block mt-6 py-3 rounded-xl bg-gradient-to-r from-red-500 to-red-600 text-sm font-bold text-white hover:opacity-90 transition-opacity shadow-lg shadow-red-500/20">프리미엄 시작하기</a>
+</div>
+<!-- 크리에이터 -->
+<div class="rounded-2xl p-7 text-center flex flex-col bg-gradient-to-b from-violet-500/10 to-purple-500/5 border-2 border-violet-500/30 relative overflow-hidden">
+<span class="absolute top-3 right-3 px-2 py-0.5 text-[10px] font-bold rounded-full bg-violet-500 text-white">✨ 최상위</span>
+<div class="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mx-auto mb-3"><span class="material-symbols-outlined text-violet-400 text-2xl">movie_creation</span></div>
+<h3 class="text-lg font-bold mb-2" style="color:var(--text)">크리에이터</h3>
+<p class="text-sm line-through" style="color:var(--text-muted)">₩29,900</p>
+<p class="text-3xl font-black mb-0.5" style="color:var(--text)">₩19,900</p><p class="text-xs mb-1" style="color:var(--text-muted)">/ 월</p>
+<span class="inline-block mx-auto px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20 mb-5">얼리버드 특가</span>
+<ul class="text-sm space-y-2 text-left flex-1" style="color:var(--text-muted)">
+<li class="flex items-center gap-2"><span class="text-violet-400 text-xs">✓</span> 프리미엄 기능 전체 포함</li>
+<li class="flex items-center gap-2"><span class="text-violet-400 text-xs">✓</span> AI 영상 생성 (TTS+이미지+편집)</li>
+<li class="flex items-center gap-2"><span class="text-violet-400 text-xs">✓</span> AI 썸네일 자동 생성</li>
+<li class="flex items-center gap-2"><span class="text-violet-400 text-xs">✓</span> 고품질 대본 생성 (Script Studio)</li>
+<li class="flex items-center gap-2"><span class="text-violet-400 text-xs">✓</span> AI 이미지→영상 변환</li>
+<li class="flex items-center gap-2"><span class="text-violet-400 text-xs">✓</span> 롱폼→숏폼 자동 변환</li>
+<li class="flex items-center gap-2"><span class="text-violet-400 text-xs">✓</span> 어학 교육용 숏츠 팩토리</li>
+<li class="flex items-center gap-2"><span class="text-violet-400 text-xs">✓</span> 영상 수입/수출용 기능 활용</li>
+<li class="flex items-center gap-2"><span class="text-violet-400 text-xs">✓</span> 영상 고화질 다운로드</li>
+</ul>
+<a href="#login-section" onclick="showTab('google')" class="block mt-6 py-3 rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 text-sm font-bold text-white hover:opacity-90 transition-opacity shadow-lg shadow-violet-500/20">크리에이터 시작하기</a>
+</div>
+</div>
+<div class="text-center mt-8 py-4 px-6 rounded-xl bg-red-500/5 border border-red-500/15 max-w-lg mx-auto">
+<p class="text-sm font-bold" style="color:var(--text)">⏰ 얼리버드 특가 <span class="text-red-500">5월 7일</span> 종료</p>
+<p class="text-xs mt-1" style="color:var(--text-muted)">이벤트 종료 후 정상가로 인상 예정입니다</p>
+</div>
+<p class="text-center text-xs mt-4" style="color:var(--text-muted)">정기결제 · 언제든 해지 가능 · 국내/해외 결제 지원</p>
+</div>
+</section>
+<!-- Section 8: Login Form -->
+<section id="login-section" class="py-24 px-6 scroll-mt" aria-label="로그인">
+<div class="max-w-md mx-auto">
+<div class="glass rounded-[1.5rem] p-8 sm:p-10 reveal">
+<div class="flex items-center justify-center mb-8">
+<div class="inline-flex items-center justify-center w-14 h-14 bg-red-500/10 border border-red-500/20 rounded-xl relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-br from-red-500/20 to-orange-500/20"></div>
+<span class="material-symbols-outlined text-red-500 text-3xl relative z-10">trending_up</span>
+</div>
+</div>
+<div id="session-alert" class="hidden mb-6">
+<div class="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-red-400 text-[18px]">devices</span>
+<span class="text-sm text-red-500 font-medium">다른 기기에서 로그인되어 세션이 종료되었습니다.</span>
+</div>
+</div>
+<div class="flex border-b border-[var(--border)] mb-8">
+<button id="tab-google" onclick="showTab('google')" class="tab-btn active flex-1 py-2 text-sm font-semibold text-center">소셜 시작</button>
+<button id="tab-email-login" onclick="showTab('email-login')" class="tab-btn flex-1 py-2 text-sm font-semibold text-center">로그인</button>
+<button id="tab-email-signup" onclick="showTab('email-signup')" class="tab-btn flex-1 py-2 text-sm font-semibold text-center">회원가입</button>
+</div>
+<div id="panel-google">
+<div id="inapp-warning" class="hidden mb-6 bg-amber-500/10 border border-amber-500/20 rounded-xl px-4 py-4 backdrop-blur-sm">
+<p class="text-sm text-amber-600 dark:text-amber-300 font-medium text-center leading-relaxed">⚠️ <strong>앱 내 브라우저에서는 로그인이 차단됩니다.</strong><br><span class="text-amber-500 dark:text-amber-200/70 text-xs mt-1.5 block">Safari 또는 Chrome에서 <strong>tubeup.kr</strong> 을 열어주세요.</span></p>
+<div class="mt-4"><button onclick="copyAndOpenBrowser()" class="w-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-200 text-xs font-semibold rounded-lg py-2.5 transition-colors border border-amber-500/30">📋 링크 복사 후 브라우저 열기</button></div>
+</div>
+<div class="text-center mb-8"><h2 class="text-2xl font-bold mb-2" style="color:var(--text)">환영합니다</h2><p class="text-sm" style="color:var(--text-muted)">소셜 계정으로 빠르게 시작하세요</p></div>
+<a href="/login" class="btn-google flex items-center justify-center gap-3 w-full py-3.5 px-6 font-semibold text-sm group">
+<svg viewBox="0 0 24 24" width="20" height="20"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+<span>Google 계정으로 계속하기</span>
+<span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-all ml-auto" style="color:var(--text-muted)">arrow_forward</span>
+</a>
+</div>
+<div id="panel-email-login" class="hidden">
+<div class="text-center mb-8"><h2 class="text-2xl font-bold mb-2" style="color:var(--text)">이메일 로그인</h2><p class="text-sm" style="color:var(--text-muted)">등록된 이메일 계정으로 접속하세요</p></div>
+<div class="space-y-4"><input id="login-email" type="email" class="email-input" placeholder="이메일 주소"><input id="login-pw" type="password" class="email-input" placeholder="비밀번호"></div>
+<div id="login-msg" class="min-h-[1.5rem] mt-3"></div>
+<button id="login-btn" onclick="doEmailLogin()" class="btn-primary mt-6">로그인</button>
+<div class="text-center mt-4">
+<a href="javascript:void(0)" onclick="showPwReset()" class="text-xs hover:text-red-500 transition-colors underline underline-offset-2" style="color:var(--text-muted)">비밀번호를 잊으셨나요?</a>
+</div>
+</div>
+<!-- [v5.1.0] 비밀번호 재설정 패널 -->
+<div id="panel-password-reset" class="hidden">
+<div class="text-center mb-8"><h2 class="text-2xl font-bold mb-2" style="color:var(--text)">비밀번호 재설정</h2><p class="text-sm" style="color:var(--text-muted)">가입한 이메일로 인증 코드를 보내드려요</p></div>
+<div id="pwreset-step-1" class="space-y-4">
+<input id="pwreset-email" type="email" class="email-input" placeholder="가입한 이메일 주소">
+<div id="pwreset-msg" class="min-h-[1.5rem] mt-3"></div>
+<button id="pwreset-btn" onclick="doPasswordReset()" class="btn-primary mt-6">인증 코드 보내기</button>
+<button onclick="showTab('email-login')" class="w-full text-center text-xs mt-5 hover:text-red-500 transition-colors" style="color:var(--text-muted)">로그인으로 돌아가기</button>
+</div>
+<div id="pwreset-step-2" class="hidden space-y-4">
+<div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-5 text-center mb-6">
+<span class="material-symbols-outlined text-blue-500 mb-2">mark_email_unread</span>
+<p class="text-sm leading-relaxed" style="color:var(--text-muted)"><strong id="pwreset-email-display" class="block mb-1" style="color:var(--text)"></strong>이메일로 6자리 인증 코드를 발송했습니다.</p>
+</div>
+<input id="pwreset-code" type="text" class="email-input text-center text-2xl tracking-[0.5em] font-mono" placeholder="000000" maxlength="6">
+<input id="pwreset-newpw" type="password" class="email-input" placeholder="새 비밀번호 (6자 이상)">
+<input id="pwreset-newpw2" type="password" class="email-input" placeholder="새 비밀번호 확인">
+<div id="pwreset-verify-msg" class="min-h-[1.5rem] mt-3"></div>
+<button id="pwreset-verify-btn" onclick="doPasswordResetVerify()" class="btn-primary mt-6">비밀번호 변경</button>
+<button onclick="resetPwReset()" class="w-full text-center text-xs mt-5 hover:text-red-500 transition-colors" style="color:var(--text-muted)">처음부터 다시하기</button>
+</div>
+</div>
+<div id="panel-email-signup" class="hidden">
+<div class="text-center mb-8"><h2 class="text-2xl font-bold mb-2" style="color:var(--text)">새 계정 만들기</h2><p class="text-sm" style="color:var(--text-muted)">간단한 정보만 입력하면 끝입니다</p></div>
+<div id="signup-step-1" class="space-y-4">
+<input id="signup-name" type="text" class="email-input" placeholder="이름 (선택)">
+<input id="signup-email" type="email" class="email-input" placeholder="이메일 주소">
+<input id="signup-pw" type="password" class="email-input" placeholder="비밀번호 (6자 이상)">
+<input id="signup-pw2" type="password" class="email-input" placeholder="비밀번호 확인">
+<div id="signup-msg" class="min-h-[1.5rem] mt-3"></div>
+<button id="signup-btn" onclick="doEmailSignup()" class="btn-primary mt-6">가입하기</button>
+</div>
+<div id="signup-step-2" class="hidden space-y-4">
+<div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-5 text-center mb-6">
+<span class="material-symbols-outlined text-blue-500 mb-2">mark_email_unread</span>
+<p class="text-sm leading-relaxed" style="color:var(--text-muted)"><strong id="verify-email-display" class="block mb-1" style="color:var(--text)"></strong>이메일로 6자리 인증 코드를 발송했습니다.</p>
+</div>
+<input id="signup-code" type="text" class="email-input text-center text-2xl tracking-[0.5em] font-mono" placeholder="000000" maxlength="6">
+<div id="verify-msg" class="min-h-[1.5rem] mt-3"></div>
+<button id="verify-btn" onclick="doEmailVerify()" class="btn-primary mt-6">인증 완료</button>
+<button onclick="resetSignup()" class="w-full text-center text-xs mt-5 hover:text-red-500 transition-colors" style="color:var(--text-muted)">처음부터 다시하기</button>
+</div>
+</div>
+<div class="text-center mt-10">
+<p class="text-[11px] leading-relaxed" style="color:var(--text-muted)">시작 시 <a href="/terms" class="hover:text-red-500 transition-colors underline underline-offset-2" style="color:var(--text-muted)">이용약관</a> 및 <a href="/privacy" class="hover:text-red-500 transition-colors underline underline-offset-2" style="color:var(--text-muted)">개인정보방침</a>에 동의하게 됩니다.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Footer -->
+<footer class="py-12 px-6 border-t border-[var(--border)] relative z-10">
+<div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-2"><div class="w-6 h-6 rounded bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center"><span class="material-symbols-outlined text-white text-sm">trending_up</span></div><span class="text-sm font-bold" style="color:var(--text)">TubeUp</span></div>
+<div class="flex items-center gap-4 text-xs" style="color:var(--text-muted)">
+<a href="/terms" class="hover:text-red-500 transition-colors">이용약관</a>
+<a href="/privacy" class="hover:text-red-500 transition-colors">개인정보방침</a>
+<span>© 2026 TubeUp. All rights reserved.</span>
+</div>
+</div>
+</footer>
+<script>
+// === Theme Toggle ===
+function toggleTheme(){
+document.documentElement.classList.toggle('dark');
+const isDark=document.documentElement.classList.contains('dark');
+localStorage.setItem('theme',isDark?'dark':'light');
+}
+// Init theme from localStorage
+(function(){const s=localStorage.getItem('theme');if(s==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.add('dark')})();
+
+// === Login Tabs ===
+const TABS=['google','email-login','email-signup'];
+function showTab(n){TABS.forEach(t=>{const tEl=document.getElementById('tab-'+t);if(tEl)tEl.classList.remove('active');document.getElementById('panel-'+t).classList.add('hidden')});const tBtn=document.getElementById('tab-'+n);if(tBtn)tBtn.classList.add('active');document.getElementById('panel-'+n).classList.remove('hidden');// [v5.1.0] 패널 전환 시 비밀번호 재설정 패널 숨김
+const pr=document.getElementById('panel-password-reset');if(pr&&n!=='password-reset')pr.classList.add('hidden')}
+function resetSignup(){document.getElementById('signup-step-1').classList.remove('hidden');document.getElementById('signup-step-2').classList.add('hidden');document.getElementById('signup-code').value='';document.getElementById('verify-msg').innerHTML='';document.getElementById('signup-msg').innerHTML=''}
+// [v5.1.0] 비밀번호 재설정 패널 토글
+function showPwReset(){TABS.forEach(t=>{const tEl=document.getElementById('tab-'+t);if(tEl)tEl.classList.remove('active');document.getElementById('panel-'+t).classList.add('hidden')});document.getElementById('panel-password-reset').classList.remove('hidden');resetPwReset()}
+function resetPwReset(){document.getElementById('pwreset-step-1').classList.remove('hidden');document.getElementById('pwreset-step-2').classList.add('hidden');document.getElementById('pwreset-email').value='';document.getElementById('pwreset-code').value='';document.getElementById('pwreset-newpw').value='';document.getElementById('pwreset-newpw2').value='';document.getElementById('pwreset-msg').innerHTML='';document.getElementById('pwreset-verify-msg').innerHTML=''}
+let pendingPwResetEmail='';
+async function doPasswordReset(){const e=document.getElementById('pwreset-email').value.trim();const m=document.getElementById('pwreset-msg');const b=document.getElementById('pwreset-btn');m.innerHTML='';if(!e){m.innerHTML='<span class="msg-error">⚠️ 이메일을 입력해주세요.</span>';return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){m.innerHTML='<span class="msg-error">⚠️ 올바른 이메일 형식이 아닙니다.</span>';return}b.disabled=true;b.textContent='코드 발송 중...';try{const r=await fetch('/email_password_reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e})});const d=await r.json();if(d.success){pendingPwResetEmail=e;document.getElementById('pwreset-email-display').textContent=e;document.getElementById('pwreset-step-1').classList.add('hidden');document.getElementById('pwreset-step-2').classList.remove('hidden');b.disabled=false;b.textContent='인증 코드 보내기'}else{m.innerHTML=`<span class="msg-error">⚠️ ${d.error}</span>`;b.disabled=false;b.textContent='인증 코드 보내기'}}catch(x){m.innerHTML='<span class="msg-error">⚠️ 네트워크 오류</span>';b.disabled=false;b.textContent='인증 코드 보내기'}}
+async function doPasswordResetVerify(){const c=document.getElementById('pwreset-code').value.trim();const p=document.getElementById('pwreset-newpw').value.trim();const p2=document.getElementById('pwreset-newpw2').value.trim();const m=document.getElementById('pwreset-verify-msg');const b=document.getElementById('pwreset-verify-btn');m.innerHTML='';if(!c||c.length!==6){m.innerHTML='<span class="msg-error">⚠️ 6자리 인증 코드를 입력해주세요.</span>';return}if(!p||p.length<6){m.innerHTML='<span class="msg-error">⚠️ 비밀번호는 6자 이상이어야 합니다.</span>';return}if(p!==p2){m.innerHTML='<span class="msg-error">⚠️ 비밀번호가 일치하지 않습니다.</span>';return}b.disabled=true;b.textContent='변경 중...';try{const r=await fetch('/email_password_reset_verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:pendingPwResetEmail,code:c,password:p})});const d=await r.json();if(d.success){m.innerHTML='<span class="msg-success">✓ 비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요.</span>';setTimeout(()=>{showTab('email-login');document.getElementById('login-email').value=pendingPwResetEmail;document.getElementById('login-pw').focus()},1500)}else{m.innerHTML=`<span class="msg-error">⚠️ ${d.error}</span>`;b.disabled=false;b.textContent='비밀번호 변경'}}catch(x){m.innerHTML='<span class="msg-error">⚠️ 네트워크 오류</span>';b.disabled=false;b.textContent='비밀번호 변경'}}
+function detectInAppBrowser(){const ua=navigator.userAgent||'';const isInApp=/FBAN|FBAV|Instagram|Line\/|TwitterAndroid|Snapchat|Pinterest|TikTok|Musical|Threads|wv\)|FB_IAB|FBIOS/.test(ua)||/kakaotalk|naver|daum|band\//.test(ua.toLowerCase())||(ua.includes('iPhone')&&!ua.includes('Safari'));if(isInApp){const b=document.getElementById('inapp-warning');if(b)b.classList.remove('hidden')}}
+function copyAndOpenBrowser(){const u=window.location.href;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(()=>alert('링크가 복사되었습니다.\nSafari 또는 Chrome 주소창에 붙여넣어 주세요.'))}else{const i=document.createElement('input');i.value=u;document.body.appendChild(i);i.select();document.execCommand('copy');document.body.removeChild(i);alert('링크가 복사되었습니다.\nSafari 또는 Chrome 주소창에 붙여넣어 주세요.')}}
+async function doEmailLogin(){const e=document.getElementById('login-email').value.trim();const p=document.getElementById('login-pw').value.trim();const m=document.getElementById('login-msg');const b=document.getElementById('login-btn');m.innerHTML='';b.disabled=true;b.textContent='로그인 중...';try{const r=await fetch('/email_login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});const d=await r.json();if(d.success){m.innerHTML='<span class="msg-success">✓ 로그인 성공!</span>';window.location.href=d.redirect||'/'}else{m.innerHTML=`<span class="msg-error">⚠️ ${d.error}</span>`;b.disabled=false;b.textContent='로그인'}}catch(x){m.innerHTML='<span class="msg-error">⚠️ 네트워크 오류</span>';b.disabled=false;b.textContent='로그인'}}
+let pendingSignupEmail='';
+async function doEmailSignup(){const n=document.getElementById('signup-name').value.trim();const e=document.getElementById('signup-email').value.trim();const p=document.getElementById('signup-pw').value.trim();const p2=document.getElementById('signup-pw2').value.trim();const m=document.getElementById('signup-msg');const b=document.getElementById('signup-btn');m.innerHTML='';if(!e){m.innerHTML='<span class="msg-error">⚠️ 이메일을 입력해주세요.</span>';return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){m.innerHTML='<span class="msg-error">⚠️ 올바른 이메일 형식이 아닙니다.</span>';return}if(!p||p.length<6){m.innerHTML='<span class="msg-error">⚠️ 비밀번호는 6자 이상이어야 합니다.</span>';return}if(p!==p2){m.innerHTML='<span class="msg-error">⚠️ 비밀번호가 일치하지 않습니다.</span>';return}b.disabled=true;b.textContent='코드 발송 중...';try{const r=await fetch('/email_signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p,name:n})});const d=await r.json();if(d.success&&d.require_verification){pendingSignupEmail=e;sessionStorage.setItem('pendingSignupEmail',e);document.getElementById('verify-email-display').textContent=e;document.getElementById('signup-step-1').classList.add('hidden');document.getElementById('signup-step-2').classList.remove('hidden');b.disabled=false;b.textContent='가입하기'}else{m.innerHTML=`<span class="msg-error">⚠️ ${d.error}</span>`;b.disabled=false;b.textContent='가입하기'}}catch(x){m.innerHTML='<span class="msg-error">⚠️ 네트워크 오류</span>';b.disabled=false;b.textContent='가입하기'}}
+async function doEmailVerify(){const c=document.getElementById('signup-code').value.trim();const m=document.getElementById('verify-msg');const b=document.getElementById('verify-btn');m.innerHTML='';if(!c||c.length!==6){m.innerHTML='<span class="msg-error">⚠️ 6자리 인증 코드를 입력해주세요.</span>';return}b.disabled=true;b.textContent='인증 확인 중...';try{const r=await fetch('/email_verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:pendingSignupEmail,code:c})});const d=await r.json();if(d.success){sessionStorage.removeItem('pendingSignupEmail');m.innerHTML='<span class="msg-success">✓ 인증 성공!</span>';setTimeout(()=>window.location.href='/',1000)}else{m.innerHTML=`<span class="msg-error">⚠️ ${d.error}</span>`;b.disabled=false;b.textContent='인증 완료'}}catch(x){m.innerHTML='<span class="msg-error">⚠️ 네트워크 오류</span>';b.disabled=false;b.textContent='인증 완료'}}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(!document.getElementById('panel-email-login').classList.contains('hidden'))doEmailLogin();if(!document.getElementById('panel-email-signup').classList.contains('hidden')){if(!document.getElementById('signup-step-1').classList.contains('hidden'))doEmailSignup();else if(!document.getElementById('signup-step-2').classList.contains('hidden'))doEmailVerify()}// [v5.1.0] 비밀번호 재설정 패널 Enter 처리
+const pr=document.getElementById('panel-password-reset');if(pr&&!pr.classList.contains('hidden')){if(!document.getElementById('pwreset-step-1').classList.contains('hidden'))doPasswordReset();else if(!document.getElementById('pwreset-step-2').classList.contains('hidden'))doPasswordResetVerify()}});
+
+// === Init ===
+document.addEventListener('DOMContentLoaded',()=>{
+const p=new URLSearchParams(location.search);
+if(p.get('tab')==='signup')showTab('email-signup');else if(p.get('tab')==='login')showTab('email-login');
+if(p.get('reason')==='session_expired'){const el=document.getElementById('session-alert');if(el){el.classList.remove('hidden');history.replaceState({},'',location.pathname);setTimeout(()=>el.classList.add('hidden'),8000)}}
+detectInAppBrowser();
+const sv=sessionStorage.getItem('pendingSignupEmail');if(sv){pendingSignupEmail=sv;document.getElementById('verify-email-display').textContent=sv;document.getElementById('signup-step-1').classList.add('hidden');document.getElementById('signup-step-2').classList.remove('hidden');showTab('email-signup')}
+
+// Mouse tracking for feature cards
+document.querySelectorAll('.feature-card').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',`${e.clientX-r.left}px`);c.style.setProperty('--my',`${e.clientY-r.top}px`)})});
+
+// Intersection Observer for reveal animations
+const obs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})},{threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// Sticky nav show on scroll
+const nav=document.getElementById('top-nav');
+window.addEventListener('scroll',()=>{if(window.scrollY>400)nav.classList.remove('-translate-y-full');else nav.classList.add('-translate-y-full')},{passive:true});
+
+// Counter animation
+const cObs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){animateCounter(e.target);cObs.unobserve(e.target)}})},{threshold:0.5});
+document.querySelectorAll('.counter').forEach(el=>cObs.observe(el));
+function animateCounter(el){const t=parseInt(el.dataset.target);const d=2000;const st=performance.now();function upd(now){const p=Math.min((now-st)/d,1);const ease=1-Math.pow(1-p,3);el.textContent=Math.floor(ease*t).toLocaleString()+'+';if(p<1)requestAnimationFrame(upd)}requestAnimationFrame(upd)}
+});
+</script>
+</body></html>

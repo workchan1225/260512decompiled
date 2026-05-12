@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>결제 성공 - 튜브업(떡상영상추출기)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'background-dark': '#0f1117',
+                        'card-dark': '#181b23',
+                        'border-dark': '#2d3348',
+                        'text-muted': '#8892a8',
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: #0f1117;
+            font-family: 'Inter', sans-serif;
+        }
+
+        @keyframes pop-in {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .animate-pop {
+            animation: pop-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center text-white">
+    <div class="max-w-md w-full mx-4 animate-pop">
+        <div class="bg-card-dark border border-border-dark rounded-2xl p-8 text-center">
+            <!-- Success Icon -->
+            <div
+                class="w-16 h-16 bg-emerald-500/15 rounded-full flex items-center justify-center mx-auto mb-5 border border-emerald-500/30">
+                <span class="material-symbols-outlined text-emerald-400 text-3xl">check_circle</span>
+            </div>
+
+            <h1 class="text-2xl font-extrabold text-white mb-2">🎉 결제 성공!</h1>
+            <p class="text-sm text-text-muted mb-6"><strong class="text-emerald-400">{{ plan }} 멤버십</strong>이 활성화되었습니다.<br>이제 제한 없이 모든 기능을 이용해 보세요.</p>
+
+            <!-- Details -->
+            <div class="bg-slate-900/50 rounded-xl p-4 mb-6 border border-border-dark/50 text-left space-y-3">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-text-muted">플랜</span>
+                    <span class="font-bold text-emerald-400">{{ plan }}</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-text-muted">결제 금액</span>
+                    <span class="font-bold text-white">₩{{ amount }}원</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-text-muted">주문 번호</span>
+                    <span class="font-mono text-xs text-white">{{ orderId }}</span>
+                </div>
+            </div>
+
+            <a href="/"
+                class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-lg shadow-emerald-500/25 transition-all active:scale-95">
+                <span class="material-symbols-outlined text-[18px]">rocket_launch</span>
+                지금 바로 시작하기
+            </a>
+            <p id="redirect-msg" class="text-xs text-text-muted mt-4">5초 후 자동으로 이동합니다...</p>
+        </div>
+    </div>
+    <script>
+        let sec = 5;
+        const msg = document.getElementById('redirect-msg');
+        const timer = setInterval(() => {
+            sec--;
+            if (msg) msg.textContent = `${sec}초 후 자동으로 이동합니다...`;
+            if (sec <= 0) { clearInterval(timer); window.location.href = '/'; }
+        }, 1000);
+    </script>
+
+
+    <div style="position:fixed;top:16px;right:16px;z-index:999">
+        <button class="theme-toggle" onclick="toggleTheme()" title="테마 전환" aria-label="테마 전환">
+            <div class="toggle-thumb">
+                <span class="icon-sun">☀️</span>
+                <span class="icon-moon">🌙</span>
+            </div>
+        </button>
+    </div>
+<script>
+        // Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.add('theme-transition');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateThemeLabel();
+            setTimeout(() => html.classList.remove('theme-transition'), 400);
+        }
+        function updateThemeLabel() {
+            const label = document.getElementById('theme-label');
+            const icon = document.querySelector('.theme-toggle')?.parentElement?.querySelector('.material-symbols-outlined');
+            if (label) label.textContent = document.documentElement.classList.contains('dark') ? '다크 모드' : '라이트 모드';
+            if (icon) icon.textContent = document.documentElement.classList.contains('dark') ? 'dark_mode' : 'light_mode';
+        }
+        document.addEventListener('DOMContentLoaded', updateThemeLabel);
+</script>
+</body>
+
+</html>

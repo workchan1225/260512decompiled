@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+{# [community-v1] 글 상세 페이지 — Claude Design 핸드오프(community_post_detail.html) 결과를 TubeUp 사이드바 패턴에 통합 #}
+<html lang="ko">
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>{{ post.title|default('글', true) }} · 튜브업 광장</title>
+    <meta name="description" content="{{ post.preview|default('', true)|truncate(120, True, '...') }}">
+
+    {# [v5.5.9] Open Graph + Twitter Card — 카톡/X/쓰레드/페이스북 등 미리보기 카드에 제목·설명·썸네일 표시 #}
+    {% if post %}
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="튜브업 광장">
+    <meta property="og:title" content="{{ post.title|default('튜브업 광장', true) }}">
+    <meta property="og:description" content="{{ post.preview|default('TubeUp 크리에이터들의 이야기', true)|truncate(180, True, '...') }}">
+    <meta property="og:url" content="https://tubeup.kr/community/post/{{ post.id }}">
+    <meta property="og:image" content="{{ og_image|default('https://tubeup.kr/static/og_thumbnail.png', true) }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ post.title|default('튜브업 광장', true) }}">
+    <meta name="twitter:description" content="{{ post.preview|default('TubeUp 크리에이터들의 이야기', true)|truncate(180, True, '...') }}">
+    <meta name="twitter:image" content="{{ og_image|default('https://tubeup.kr/static/og_thumbnail.png', true) }}">
+    {% endif %}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="/static/theme.css">
+    <script>if (localStorage.getItem('theme') !== 'light') { document.documentElement.classList.add('dark') }</script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: { extend: {
+                colors: {
+                    "primary":"#FF0000","primary-hover":"#CC0000","primary-light":"#FF4444","accent":"#FF0000",
+                    "background-light":"var(--bg-main)","background-dark":"var(--bg-main)",
+                    "sidebar-dark":"var(--bg-sidebar)","card-dark":"var(--bg-card)","card-hover":"var(--bg-card-hover)",
+                    "text-main":"var(--text-main)","text-muted":"var(--text-muted)","border-dark":"var(--border-main)"
+                },
+                fontFamily: { "display":["Inter","sans-serif"], "body":["Inter","sans-serif"] },
+            } }
+        }
+    </script>
+
+    <style>
+        /* [community-v1] 페이지 1/2 와 동일 토큰 + 글 상세 전용 추가 */
+        body {
+            font-family: 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif;
+            background-color: var(--bg-main); color: var(--text-main);
+            font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3 { color: var(--text-heading); letter-spacing: -0.01em; }
+        h1 { font-size: 28px; font-weight: 700; line-height: 1.25; }
+        h2 { font-size: 22px; font-weight: 700; line-height: 1.3; }
+        h3 { font-size: 18px; font-weight: 600; line-height: 1.4; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align: -3px; }
+
+        :root {
+            --chip-brag-bg: #fff1e0; --chip-brag-fg: #c2570a;
+            --chip-slump-bg: #e2eaff; --chip-slump-fg: #1d4ed8;
+            --chip-review-bg: #f1e7ff; --chip-review-fg: #6e3fb7;
+            --chip-tip-bg: #d8f3e2; --chip-tip-fg: #065f46;
+            --plat-yt-bg: #ffe5e5; --plat-yt-fg: #b91c1c;
+            --plat-shorts-bg: #ffe2ec; --plat-shorts-fg: #be1356;
+            --plat-reels-bg: #fae0f3; --plat-reels-fg: #9d2585;
+            --plat-tiktok-bg: #d6f4f4; --plat-tiktok-fg: #006666;
+            --plat-all-bg: #e8ecf1; --plat-all-fg: #475569;
+            --primary-soft: rgba(255,0,0,0.08);
+            --shadow-card-hover: 0 8px 24px -8px rgba(15,23,42,.16), 0 2px 8px rgba(15,23,42,.06);
+        }
+        .dark {
+            --chip-brag-bg: rgba(255,138,0,.16); --chip-brag-fg: #ffb060;
+            --chip-slump-bg: rgba(96,140,255,.16); --chip-slump-fg: #8aaaff;
+            --chip-review-bg: rgba(180,120,255,.16); --chip-review-fg: #c7a4ff;
+            --chip-tip-bg: rgba(34,197,143,.18); --chip-tip-fg: #68d8a4;
+            --plat-yt-bg: rgba(255,0,0,.16); --plat-yt-fg: #ff5252;
+            --plat-shorts-bg: rgba(255,40,120,.18); --plat-shorts-fg: #ff6f9c;
+            --plat-reels-bg: rgba(220,60,200,.18); --plat-reels-fg: #e681d3;
+            --plat-tiktok-bg: rgba(0,200,200,.14); --plat-tiktok-fg: #6ce6e6;
+            --plat-all-bg: rgba(160,170,200,.14); --plat-all-fg: #c2c8d6;
+            --primary-soft: rgba(255,0,0,0.12);
+            --shadow-card-hover: 0 12px 28px -10px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.3);
+        }
+
+        .ccard {
+            background: var(--bg-card); border: 1px solid var(--border-main);
+            border-radius: 12px; padding: 20px; box-shadow: var(--shadow-card);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        .dark .ccard { border-color: transparent; }
+
+        .cbtn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 20px; border-radius: 8px;
+            font-weight: 600; font-size: 14px; cursor: pointer;
+            transition: all .15s ease;
+            border: 1px solid transparent; white-space: nowrap;
+        }
+        .cbtn:active { transform: scale(0.98); }
+        .cbtn-primary { background: #FF0000; color: #fff; }
+        .cbtn-primary:hover { background: #CC0000; }
+        .cbtn-secondary { background: var(--bg-elevated); color: var(--text-main); border-color: var(--border-main); }
+        .cbtn-secondary:hover { background: var(--bg-card-hover); }
+
+        .badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 12px; line-height: 1.5;
+        }
+        .badge-event { background: rgba(6,95,70,.14); color: #065f46; }
+        .dark .badge-event { background: rgba(34,197,143,.18); color: #68d8a4; }
+        .badge-important { background: rgba(185,28,28,.14); color: #b91c1c; }
+        .dark .badge-important { background: rgba(255,82,82,.18); color: #ff7575; }
+
+        .chip {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 12px;
+            line-height: 1.5; white-space: nowrap;
+        }
+        .chip.brag { background: var(--chip-brag-bg); color: var(--chip-brag-fg); }
+        .chip.slump { background: var(--chip-slump-bg); color: var(--chip-slump-fg); }
+        .chip.review { background: var(--chip-review-bg); color: var(--chip-review-fg); }
+        .chip.tip { background: var(--chip-tip-bg); color: var(--chip-tip-fg); }
+        .plat {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; line-height: 1.6;
+        }
+        .plat.yt { background: var(--plat-yt-bg); color: var(--plat-yt-fg); }
+        .plat.shorts { background: var(--plat-shorts-bg); color: var(--plat-shorts-fg); }
+        .plat.reels { background: var(--plat-reels-bg); color: var(--plat-reels-fg); }
+        .plat.tiktok { background: var(--plat-tiktok-bg); color: var(--plat-tiktok-fg); }
+        .plat.all { background: var(--plat-all-bg); color: var(--plat-all-fg); }
+        .plat.etc { background: var(--plat-all-bg); color: var(--plat-all-fg); }
+        .grad-badge {
+            display: inline-flex; align-items: center; gap: 3px;
+            background: var(--primary-soft); color: #FF0000;
+            font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+        }
+        .verified-badge {
+            display: inline-flex; align-items: center; gap: 3px;
+            background: rgba(6,95,70,.14); color: #065f46;
+            font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+        }
+        .dark .verified-badge { background: rgba(34,197,143,.18); color: #34d399; }
+
+        /* === Detail layout === */
+        .detail-wrap {
+            display: grid; grid-template-columns: minmax(0,1fr) 320px;
+            gap: 32px; max-width: 1280px; margin: 0 auto; width: 100%;
+            padding: 24px 32px 80px;
+        }
+        @media (max-width: 1100px) {
+            .detail-wrap { grid-template-columns: minmax(0,1fr); }
+            .detail-wrap .right-rail { display: none !important; }
+        }
+        @media (max-width: 900px) { .detail-wrap { padding: 16px 16px 80px; } }
+        .detail-col { min-width: 0; max-width: 760px; margin: 0 auto; width: 100%; }
+
+        .breadcrumb {
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+            font-size: 13px; color: var(--text-muted); margin-bottom: 20px;
+        }
+        .breadcrumb a { color: var(--text-muted); text-decoration: none; transition: color .15s ease; }
+        .breadcrumb a:hover { color: var(--text-main); }
+        .breadcrumb .sep { color: var(--text-muted); opacity: .6; }
+        .breadcrumb .current { color: var(--text-main); font-weight: 500; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .back-btn {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 6px 10px; border-radius: 6px;
+            background: transparent; color: var(--text-muted);
+            font-size: 13px; cursor: pointer; border: none;
+            transition: background .15s ease, color .15s ease;
+        }
+        .back-btn:hover { background: var(--bg-card-hover); color: var(--text-main); }
+
+        .detail-title { font-size: 34px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; margin-top: 14px; }
+        @media (max-width: 600px) { .detail-title { font-size: 26px; } }
+
+        /* === Author card === */
+        /* [v5.5.6] author-card 위아래 간격 축소 — 닉네임 박스가 너무 두꺼워보였음.
+           padding 18px→10px, margin 22→14, av 48→36, meta-line padding-top 12→8 등 전반적으로 슬림화. */
+        .author-card {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 14px; margin: 14px 0 18px;
+            background: var(--bg-card); border: 1px solid var(--border-main);
+            border-radius: 12px; box-shadow: var(--shadow-card);
+            flex-wrap: wrap;
+        }
+        .dark .author-card { border-color: var(--border-light); }
+        .author-card .av-lg {
+            width: 36px; height: 36px; border-radius: 999px;
+            display: grid; place-items: center;
+            color: #fff; font-weight: 700; font-size: 14px; flex: none;
+        }
+        .author-card .name { font-size: 14.5px; font-weight: 700; color: var(--text-heading); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .author-card .verify {
+            display: inline-flex; align-items: center; gap: 4px;
+            background: rgba(6,95,70,.14); color: #065f46;
+            font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+            margin-top: 0;
+        }
+        .dark .author-card .verify { background: rgba(34,197,143,.18); color: #34d399; }
+        .author-card .platforms { display: inline-flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+        .author-card .acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+        .author-card .meta-line {
+            flex-basis: 100%; padding-top: 8px; margin-top: 8px;
+            border-top: 1px solid var(--border-light);
+            display: flex; gap: 16px; flex-wrap: wrap;
+            font-size: 12.5px; color: var(--text-muted);
+        }
+        .author-card .meta-line .meta-stat .material-symbols-outlined { font-size: 14px; }
+        .meta-stat { display: inline-flex; align-items: center; gap: 4px; }
+
+        /* === Markdown body === */
+        .post-body { font-size: 16.5px; line-height: 1.78; color: var(--text-main); }
+        .post-body > * + * { margin-top: 18px; }
+        .post-body h2 { font-size: 24px; font-weight: 700; line-height: 1.35; margin-top: 36px; }
+        .post-body h3 { font-size: 19px; font-weight: 700; line-height: 1.4; margin-top: 28px; }
+        .post-body p { text-wrap: pretty; white-space: pre-wrap; }
+        .post-body ul, .post-body ol { padding-left: 24px; }
+        .post-body ul li, .post-body ol li { margin-top: 6px; }
+        .post-body ul { list-style: disc; }
+        .post-body ol { list-style: decimal; }
+        .post-body strong { font-weight: 700; color: var(--text-heading); }
+        .post-body code {
+            font-family: 'SFMono-Regular', Consolas, monospace; font-size: 14px;
+            background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px;
+        }
+        .post-body blockquote {
+            border-left: 3px solid #FF0000; padding: 6px 16px;
+            background: var(--primary-soft); border-radius: 0 8px 8px 0;
+            color: var(--text-main); font-style: italic;
+        }
+        .post-body img {
+            width: 100%; border-radius: 10px; overflow: hidden;
+            background: var(--bg-elevated); display: block;
+        }
+        .post-body iframe.youtube-embed {
+            width: 100%; aspect-ratio: 16/9; border-radius: 10px;
+            border: none; background: #000;
+        }
+        .post-body a { color: #FF0000; text-decoration: underline; }
+        .post-body a:hover { color: #CC0000; }
+
+        .post-edited {
+            font-size: 12.5px; color: var(--text-muted);
+            margin-top: 24px; padding-top: 16px;
+            border-top: 1px solid var(--border-light);
+            display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+        }
+        /* [community-v1] 해시태그 링크 */
+        .post-hashtag-link {
+            display: inline-flex; align-items: center;
+            padding: 4px 12px; font-size: 13px; font-weight: 600;
+            color: #1d4ed8; background: rgba(29,78,216,.1);
+            border-radius: 999px; text-decoration: none;
+            transition: background .15s ease;
+        }
+        .dark .post-hashtag-link { color: #8aaaff; background: rgba(96,140,255,.16); }
+        .post-hashtag-link:hover { background: rgba(29,78,216,.2); }
+        .dark .post-hashtag-link:hover { background: rgba(96,140,255,.28); }
+
+        /* === Action bar === */
+        /* [v5.5.7] action-bar 슬림화 — padding 14→8, margin 28/36→16/20, like 9/18→6/14, act 9/14→6/10 */
+        .action-bar {
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+            padding: 8px 12px; margin: 16px 0 20px;
+            background: var(--bg-card); border: 1px solid var(--border-main);
+            border-radius: 12px;
+            position: sticky; bottom: 16px; z-index: 20;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-card);
+        }
+        .dark .action-bar { background: rgba(26,26,36,.92); border-color: var(--border-light); }
+        html:not(.dark) .action-bar { background: rgba(255,255,255,.92); }
+
+        .like-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 14px; border-radius: 999px;
+            background: var(--bg-elevated); color: var(--text-main);
+            font-size: 13.5px; font-weight: 600; cursor: pointer;
+            border: 1px solid transparent;
+            transition: all .15s ease;
+        }
+        .like-btn .material-symbols-outlined { font-size: 18px; transition: transform .25s cubic-bezier(.5,1.6,.5,1); }
+        .like-btn:hover { background: var(--bg-card-hover); }
+        .like-btn.liked {
+            background: rgba(255,0,0,.12); color: #FF0000; border-color: rgba(255,0,0,.3);
+        }
+        .like-btn.liked .material-symbols-outlined {
+            color: #FF0000;
+            font-variation-settings: 'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;
+            animation: heart-pulse .5s cubic-bezier(.5,1.6,.5,1);
+        }
+        @keyframes heart-pulse {
+            0% { transform: scale(1); } 35% { transform: scale(1.4); }
+            65% { transform: scale(.92); } 100% { transform: scale(1); }
+        }
+        .act-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 10px; border-radius: 999px;
+            background: transparent; color: var(--text-muted);
+            font-size: 13px; font-weight: 500; cursor: pointer;
+            border: none; transition: all .15s ease;
+        }
+        .act-btn:hover { background: var(--bg-card-hover); color: var(--text-main); }
+        .act-btn .material-symbols-outlined { font-size: 16px; }
+        .act-btn.bookmarked { color: #FF0000; }
+        .act-btn.bookmarked .material-symbols-outlined { font-variation-settings: 'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24; }
+
+        .share-wrap { position: relative; }
+        .share-menu {
+            position: absolute; right: 0; bottom: calc(100% + 8px);
+            background: var(--bg-modal); border: 1px solid var(--border-main);
+            border-radius: 12px; padding: 6px; min-width: 180px;
+            box-shadow: var(--shadow-modal); display: none; z-index: 30;
+        }
+        .share-menu.open { display: block; }
+        .share-menu .opt {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; border-radius: 8px; cursor: pointer;
+            color: var(--text-main); font-size: 14px;
+        }
+        .share-menu .opt:hover { background: var(--bg-card-hover); }
+        .share-menu .opt .icon-sq {
+            width: 22px; height: 22px; border-radius: 5px; display: grid; place-items: center;
+            font-size: 12px; font-weight: 700; color: #fff;
+        }
+        .report-btn { margin-left: auto; }
+
+        /* === Comments === */
+        .comments-section { margin-top: 8px; }
+        .comments-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+        .comments-head h2 { font-size: 18px; font-weight: 700; }
+        .comments-head .count-num { color: #FF0000; }
+        .seg {
+            display: inline-flex; gap: 4px; padding: 3px;
+            background: var(--bg-elevated); border-radius: 10px; flex-wrap: wrap;
+        }
+        .seg .opt {
+            padding: 5px 12px; border-radius: 7px;
+            font-size: 12.5px; font-weight: 500; color: var(--text-muted);
+            cursor: pointer; transition: all .15s ease;
+            display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+        }
+        .seg .opt:hover { color: var(--text-main); }
+        .seg .opt.active { background: var(--bg-card); color: var(--text-heading); font-weight: 600; box-shadow: var(--shadow-card); }
+
+        .comment-compose {
+            display: flex; gap: 12px; padding: 16px;
+            background: var(--bg-card); border: 1px solid var(--border-main);
+            border-radius: 12px; margin-bottom: 24px;
+        }
+        /* [v5.5.1] 댓글 작성란 아바타 — 크기 빠지면 flex 가 세로로 늘려 보라색 막대처럼 보임. 36x36 원형으로 고정. */
+        .comment-compose .av {
+            width: 36px; height: 36px; border-radius: 999px;
+            display: grid; place-items: center;
+            color: #fff; font-weight: 700; font-size: 13px;
+            flex: none; align-self: flex-start;
+        }
+        .comment-compose textarea {
+            width: 100%; resize: vertical; min-height: 64px;
+            background: var(--bg-input); border: 1px solid var(--border-main);
+            color: var(--text-main); border-radius: 8px; padding: 10px 12px;
+            font-size: 14px; font-family: inherit; outline: none;
+            transition: border-color .15s ease;
+        }
+        .comment-compose textarea:focus { border-color: #FF0000; }
+        .comment-compose .submit-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+        .comment-compose .submit-row .hint { font-size: 12px; color: var(--text-muted); margin-right: auto; }
+        .comment-compose .body { flex: 1; display: flex; flex-direction: column; }
+
+        .comment-locked {
+            padding: 18px; background: var(--bg-elevated); border-radius: 12px;
+            color: var(--text-muted); font-size: 13.5px; text-align: center; margin-bottom: 24px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .comment-locked b { color: var(--text-main); }
+
+        .comment-list { display: flex; flex-direction: column; gap: 0; }
+        .comment {
+            display: flex; gap: 12px;
+            padding: 16px 0;
+            border-top: 1px solid var(--border-light);
+        }
+        .comment:first-child { border-top: 0; padding-top: 4px; }
+        .comment .av { width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; flex: none; }
+        .comment .body { flex: 1; min-width: 0; }
+        .comment .head-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .comment .au-name { font-size: 14px; font-weight: 600; color: var(--text-heading); }
+        .comment .time { font-size: 12px; color: var(--text-muted); }
+        .comment .text { font-size: 14.5px; line-height: 1.65; color: var(--text-main); margin-top: 6px; white-space: pre-wrap; word-break: break-word; }
+        .comment .actions { display: flex; align-items: center; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+        .comment .actions .micro {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 4px 8px; border-radius: 999px;
+            background: transparent; color: var(--text-muted);
+            font-size: 12.5px; font-weight: 500; cursor: pointer;
+            border: none; transition: all .15s ease;
+        }
+        .comment .actions .micro:hover { background: var(--bg-card-hover); color: var(--text-main); }
+        .comment .actions .micro .material-symbols-outlined { font-size: 16px; }
+        .comment .actions .micro.liked { color: #FF0000; }
+        .comment .actions .micro.liked .material-symbols-outlined { font-variation-settings: 'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24; }
+        .comment .actions .own { margin-left: auto; }
+
+        .replies {
+            margin-top: 12px; padding-left: 16px;
+            border-left: 2px solid var(--border-light);
+            display: flex; flex-direction: column; gap: 0;
+        }
+        .replies .comment { padding: 12px 0; }
+        .replies .comment:first-child { border-top: 0; padding-top: 4px; }
+        .replies .comment .av { width: 30px; height: 30px; font-size: 12px; }
+
+        .reply-compose {
+            margin-top: 10px; padding: 12px;
+            background: var(--bg-elevated); border-radius: 10px;
+            display: none;
+        }
+        .reply-compose.open { display: block; }
+        .reply-compose textarea {
+            width: 100%; min-height: 56px; resize: vertical;
+            background: var(--bg-input); border: 1px solid var(--border-main);
+            color: var(--text-main); border-radius: 8px; padding: 8px 10px;
+            font-size: 13.5px; font-family: inherit; outline: none;
+        }
+        .reply-compose .submit-row { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
+
+        /* === Right rail === */
+        .right-rail { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px; height: max-content; }
+        .widget-title {
+            font-size: 13px; font-weight: 700; letter-spacing: 0.01em;
+            color: var(--text-heading); margin-bottom: 14px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .widget-title .material-symbols-outlined { font-size: 18px; color: #FF0000; }
+        .top5-row {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 10px 0; border-top: 1px solid var(--border-light); cursor: pointer;
+        }
+        .top5-row:first-of-type { border-top: 0; padding-top: 2px; }
+        .top5-row:hover .top5-title { color: #FF0000; }
+        .top5-num {
+            font-family: 'Outfit', 'Inter', sans-serif;
+            font-weight: 700; font-size: 14px; width: 20px; flex: none; text-align: center; color: var(--text-muted);
+            margin-top: 1px;
+        }
+        .top5-row:nth-of-type(1) .top5-num { color: #FF0000; }
+        .top5-title {
+            font-size: 13.5px; font-weight: 500; line-height: 1.45; color: var(--text-main);
+            transition: color .15s ease;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .top5-meta {
+            font-size: 11.5px; color: var(--text-muted); margin-top: 4px;
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        }
+        .top5-meta .chip { font-size: 10.5px; padding: 1px 7px; }
+        .top5-meta .badge { font-size: 10px; padding: 1px 6px; }
+
+        .ts-avatar {
+            width: 36px; height: 36px; border-radius: 999px;
+            display: grid; place-items: center; color: #fff;
+            font-weight: 700; font-size: 13px; flex: none;
+        }
+
+        /* === Consult CTA === */
+        .consult-card {
+            padding: 18px;
+            background: linear-gradient(135deg, #FF4444 0%, #FF0000 60%, #CC0000 100%);
+            color: #fff; border-radius: 14px;
+            box-shadow: 0 14px 28px -10px rgba(255,0,0,.5);
+            position: relative; overflow: hidden;
+        }
+        .consult-card::before {
+            content:""; position:absolute; right:-40px; top:-40px;
+            width: 140px; height: 140px; border-radius: 999px;
+            background: rgba(255,255,255,.18); filter: blur(8px);
+        }
+        .consult-card .label { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+        .consult-card .title { font-size: 17px; font-weight: 800; margin-top: 6px; line-height: 1.35; position: relative; }
+        .consult-card .price { font-size: 13px; opacity: .92; margin-top: 6px; position: relative; }
+        .consult-card .cta {
+            margin-top: 14px; display: block; width: 100%;
+            background: #fff; color: #CC0000; font-weight: 700; font-size: 14px;
+            padding: 11px 16px; border-radius: 10px; border: none; cursor: pointer;
+            transition: transform .12s ease; position: relative;
+        }
+        .consult-card .cta:hover { transform: translateY(-1px); }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        .empty-state {
+            text-align: center; padding: 40px 20px; color: var(--text-muted);
+            background: var(--bg-card); border: 1px dashed var(--border-main);
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body class="bg-background-dark text-text-main flex">
+
+    {# [community-v1] TubeUp 표준 사이드바 — 글이 속한 게시판 활성 표시 #}
+    {% set active_board = post.board if post else 'brag' %}
+        {# [community-v1] 사이드바 — 모든 community 페이지 동일 (templates/community/_sidebar.html) #}
+    {% include 'community/_sidebar.html' %}
+
+    <!-- Mobile topbar -->
+    <div class="lg:hidden flex items-center justify-between px-4 py-3 bg-sidebar-dark border-b border-border-dark sticky top-0 z-40 w-full">
+        <button id="mobileMenuBtn" class="p-2 -ml-2" aria-label="menu">
+            <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div class="flex items-center gap-2">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-hover text-white">
+                <span class="material-symbols-outlined text-[18px]">trending_up</span>
+            </div>
+            <span class="font-bold">TubeUp</span>
+        </div>
+        <button onclick="toggleTheme()" class="p-2 -mr-2" aria-label="theme">
+            <span class="material-symbols-outlined">dark_mode</span>
+        </button>
+    </div>
+<button onclick="toggleTheme()" class="p-2 -mr-2"><span class="material-symbols-outlined">dark_mode</span></button>
+    </div>
+
+    <!-- Main -->
+    <div class="flex-1 lg:ml-64 min-w-0">
+        <main class="detail-wrap">
+            {% if not post %}
+                <section class="detail-col">
+                    <div class="empty-state">
+                        <span class="material-symbols-outlined" style="font-size:48px;">error</span>
+                        <h2 style="margin-top:12px;">글을 찾을 수 없어요</h2>
+                        <p style="margin-top:6px;">삭제됐거나 잘못된 주소일 수 있습니다.</p>
+                        <a href="/community" class="cbtn cbtn-secondary" style="margin-top:18px;display:inline-flex;">광장으로 돌아가기</a>
+                    </div>
+                </section>
+            {% else %}
+            <section class="detail-col">
+
+                <!-- Breadcrumb -->
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+                    <button class="back-btn" onclick="history.back()">
+                        <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>뒤로
+                    </button>
+                </div>
+                <nav class="breadcrumb">
+                    <a href="/community">💬 광장</a>
+                    <span class="sep">›</span>
+                    {% set board_paths = {'brag':'/community/brag','slump':'/community?board=slump','review':'/community?board=review','tip':'/community?board=tip'} %}
+                    {% set board_labels = {'brag':'🔥 수익/성과 인증','slump':'🌧 슬럼프방','review':'🎬 제작후기','tip':'💡 꿀팁&질문'} %}
+                    <a href="{{ board_paths.get(post.board, '/community') }}">{{ board_labels.get(post.board, post.board) }}</a>
+                    <span class="sep">›</span>
+                    <span class="current">{{ post.title }}</span>
+                </nav>
+
+                <!-- Header chips + title -->
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;">
+                    <span class="chip {{ post.board }}">{{ board_labels.get(post.board, post.board) }}</span>
+                    {% set plat_labels = {'yt':'📺 유튜브','reels':'📸 인스타','tiktok':'🎵 틱톡','all':'🌐 통합','etc':'📌 기타'} %}
+                    <span class="plat {{ post.platform }}">{{ plat_labels.get(post.platform, post.platform) }}</span>
+                    {% if post.verified %}<span class="verified-badge">✅ 검증된 인증</span>{% endif %}
+                </div>
+                <h1 class="detail-title">{{ post.title }}</h1>
+
+                {# [v5.5.7] author-card 한 줄 컴팩트 — 닉네임/메타를 같은 row 의 stacked column 으로 묶어 박스 위아래 공간 최소화 #}
+                <div class="author-card">
+                    <div class="av-lg" style="background:{{ author_color }};">{{ (post.author_nickname or '?')[:1] }}</div>
+                    <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;">
+                        <div class="name">
+                            {{ post.author_nickname or '익명' }}
+                            {% if post.is_instructor %}<span class="grad-badge">🎓 강사</span>{% endif %}
+                            {% if post.is_instructor and post.grade_label %}
+                            <span class="verify">✅ {{ post.grade_label }} 검증</span>
+                            {% endif %}
+                        </div>
+                        <div class="meta-line">
+                            <span class="meta-stat"><span class="material-symbols-outlined">schedule</span> {{ post.time_ago }}</span>
+                            <span class="meta-stat"><span class="material-symbols-outlined">visibility</span> {{ post.views_count|default(0)|string }}</span>
+                            <span class="meta-stat"><span class="material-symbols-outlined heart">favorite</span> <span id="metaLikes">{{ post.likes_count|default(0) }}</span></span>
+                            <span class="meta-stat"><span class="material-symbols-outlined">chat_bubble</span> <span id="metaComments">{{ post.comments_count|default(0) }}</span></span>
+                        </div>
+                    </div>
+                    <div class="acts">
+                        {% if user_info and user_info.email != post.author_email %}
+                        <button class="cbtn cbtn-secondary" style="padding:6px 12px;font-size:12.5px;">+ 팔로우</button>
+                        {% if post.is_instructor %}
+                        <button class="cbtn cbtn-primary" style="padding:6px 12px;font-size:12.5px;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">forum</span>컨설팅
+                        </button>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                {# [community-v1] 시리즈 배지 — 글이 시리즈에 속하면 표시 #}
+                {% if post.series_id %}
+                <div id="seriesBanner" style="display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--bg-card);border:1px solid var(--border-main);border-radius:12px;margin-bottom:18px;flex-wrap:wrap;">
+                    <span style="font-size:24px;line-height:1;">📚</span>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:11.5px;color:var(--text-muted);font-weight:600;letter-spacing:0.04em;">시리즈 · {{ post.series_order or '?' }}편</div>
+                        <a href="/community/series/{{ post.series_id }}" id="seriesTitleLink" style="font-size:15px;font-weight:700;color:var(--text-heading);text-decoration:none;">불러오는 중...</a>
+                    </div>
+                    <a href="/community/series/{{ post.series_id }}" class="cbtn cbtn-secondary" style="padding:6px 12px;font-size:12.5px;">전체 보기</a>
+                </div>
+                {% endif %}
+
+                <!-- Post body -->
+                <article class="post-body" id="postBody">
+                    <pre id="postBodyRaw" hidden>{{ post.content }}</pre>
+                    <div id="postBodyRendered"></div>
+                </article>
+
+                {% if post.series_id %}
+                {# 시리즈 이전/다음 편 네비 (본문 아래) #}
+                <div id="seriesNav" style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;">
+                    <a href="#" id="seriesPrev" class="cbtn cbtn-secondary" style="flex:1;min-width:0;justify-content:flex-start;display:none;padding:12px 16px;">
+                        <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
+                        <span style="display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1;">
+                            <span style="font-size:11px;color:var(--text-muted);font-weight:500;">이전 편</span>
+                            <span id="seriesPrevTitle" style="font-size:14px;font-weight:600;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:100%;"></span>
+                        </span>
+                    </a>
+                    <a href="#" id="seriesNext" class="cbtn cbtn-secondary" style="flex:1;min-width:0;justify-content:flex-end;display:none;padding:12px 16px;text-align:right;">
+                        <span style="display:flex;flex-direction:column;align-items:flex-end;min-width:0;flex:1;">
+                            <span style="font-size:11px;color:var(--text-muted);font-weight:500;">다음 편</span>
+                            <span id="seriesNextTitle" style="font-size:14px;font-weight:600;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:100%;"></span>
+                        </span>
+                        <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
+                    </a>
+                </div>
+                {% endif %}
+
+                {# [community-v1] 해시태그 표시 — 클릭 시 해당 태그로 광장 필터 #}
+                {% if post.hashtags %}
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;padding-top:18px;border-top:1px solid var(--border-light);">
+                    {% for tag in post.hashtags %}
+                    <a href="/community?tag={{ tag }}" class="post-hashtag-link">#{{ tag }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if post.created_at_ts %}
+                <div class="post-edited">
+                    <span>📌 {{ post.created_at_kst }}</span>
+                    {% if post.updated_at_ts and post.updated_at_ts > post.created_at_ts %}
+                    <span style="opacity:.6;">·</span>
+                    <span>{{ post.updated_at_kst }} 수정됨</span>
+                    {% endif %}
+                    {% if user_info and user_info.email == post.author_email %}
+                    <span style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                        <span style="color:var(--text-muted);font-size:12px;">본인 글</span>
+                        <button onclick="openEditModal()" class="cbtn cbtn-secondary" style="padding:4px 10px;font-size:12px;">
+                            <span class="material-symbols-outlined" style="font-size:14px;">edit</span>수정
+                        </button>
+                        <button onclick="confirmDeletePost()" class="cbtn cbtn-secondary" style="padding:4px 10px;font-size:12px;color:#ef4444;border-color:rgba(239,68,68,.4);">
+                            <span class="material-symbols-outlined" style="font-size:14px;">delete</span>삭제
+                        </button>
+                    </span>
+                    {% endif %}
+                    {# [community-v1] 운영자 전용 액션 — 작성자 무관, admin 만 노출 #}
+                    {% if user_info and user_info.email and (user_info.email|lower == 'kgb8905@gmail.com') %}
+                    <span style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                        <span style="color:#FF0000;font-size:12px;font-weight:700;">🛡 운영자</span>
+                        <button onclick="adminTogglePin()" class="cbtn cbtn-secondary" style="padding:4px 10px;font-size:12px;">
+                            <span class="material-symbols-outlined" style="font-size:14px;">push_pin</span>{{ '고정 해제' if post.pinned else '고정' }}
+                        </button>
+                        <button onclick="adminToggleHide()" class="cbtn cbtn-secondary" style="padding:4px 10px;font-size:12px;">
+                            <span class="material-symbols-outlined" style="font-size:14px;">visibility_off</span>{{ '공개로' if post.hidden else '숨김' }}
+                        </button>
+                        <button onclick="adminForceDelete()" class="cbtn cbtn-secondary" style="padding:4px 10px;font-size:12px;color:#ef4444;border-color:rgba(239,68,68,.4);">
+                            <span class="material-symbols-outlined" style="font-size:14px;">delete_forever</span>강제 삭제
+                        </button>
+                    </span>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Action bar -->
+                <div class="action-bar">
+                    <button class="like-btn {% if liked %}liked{% endif %}" id="likeBtn">
+                        <span class="material-symbols-outlined">favorite</span>
+                        <span id="likeCount">{{ post.likes_count|default(0) }}</span>
+                    </button>
+                    <button class="act-btn" onclick="document.getElementById('comments').scrollIntoView({block:'start',behavior:'smooth'})">
+                        <span class="material-symbols-outlined">chat_bubble</span>
+                        <span>댓글 <span id="actCommentsCount">{{ post.comments_count|default(0) }}</span></span>
+                    </button>
+                    <button class="act-btn {% if bookmarked %}bookmarked{% endif %}" id="bookmarkBtn">
+                        <span class="material-symbols-outlined">bookmark</span>
+                        <span>북마크</span>
+                    </button>
+                    <div class="share-wrap">
+                        <button class="act-btn" id="shareBtn">
+                            <span class="material-symbols-outlined">share</span>
+                            <span>공유</span>
+                        </button>
+                        <div class="share-menu" id="shareMenu">
+                            <div class="opt" onclick="shareKakao()"><span class="icon-sq" style="background:#FAE100;color:#3C1E1E;">K</span> 카카오톡으로 공유</div>
+                            <div class="opt" onclick="shareX()"><span class="icon-sq" style="background:#000;">𝕏</span> X에 공유</div>
+                            {# [v5.5.8] 쓰레드(Threads) 공유 추가 — 인스타 계정 연동 SNS, 한국 크리에이터 사용 증가 #}
+                            <div class="opt" onclick="shareThreads()"><span class="icon-sq" style="background:#000;color:#fff;font-weight:900;">@</span> 쓰레드에 공유</div>
+                            <div class="opt" onclick="copyLink()"><span class="icon-sq" style="background:#475569;"><span class="material-symbols-outlined" style="font-size:14px;">link</span></span> 링크 복사</div>
+                        </div>
+                    </div>
+                    <button class="act-btn report-btn" id="reportBtn" title="신고">
+                        <span class="material-symbols-outlined">flag</span>
+                    </button>
+                </div>
+
+                <!-- Comments -->
+                <section class="comments-section" id="comments">
+                    <div class="comments-head">
+                        <h2>댓글 <span class="count-num" id="commentsHeadCount">{{ post.comments_count|default(0) }}</span></h2>
+                        <div style="margin-left:auto;" class="seg" id="commentSort">
+                            <div class="opt active" data-sort="recent">최신</div>
+                            <div class="opt" data-sort="popular">인기</div>
+                        </div>
+                    </div>
+
+                    {% if user_info %}
+                    {% if community_nickname %}
+                    <div class="comment-compose">
+                        <div class="av" style="background:{{ self_avatar_color }};">{{ (community_nickname or '?')[:1] }}</div>
+                        <div class="body">
+                            <textarea id="newCommentText" placeholder="댓글을 남겨주세요. 작성자에게 따뜻한 응원이 큰 힘이 됩니다."></textarea>
+                            <div class="submit-row">
+                                <span class="hint">{{ community_nickname }} (으)로 작성</span>
+                                <button class="cbtn cbtn-secondary" style="padding:7px 14px;font-size:13px;" onclick="document.getElementById('newCommentText').value=''">취소</button>
+                                <button class="cbtn cbtn-primary" style="padding:7px 16px;font-size:13px;" onclick="submitComment()">댓글 작성</button>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="comment-locked">
+                        💬 댓글을 작성하려면 먼저 광장에서 <b>닉네임을 설정</b>해주세요.
+                        <a href="/community" class="cbtn cbtn-secondary" style="margin-left:8px;padding:6px 12px;font-size:12.5px;">닉네임 설정</a>
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="comment-locked">
+                        🔒 댓글을 작성하려면 <a href="/login?next=/community/post/{{ post.id }}" style="color:#FF0000;font-weight:600;">로그인</a>이 필요합니다.
+                    </div>
+                    {% endif %}
+
+                    <div class="comment-list" id="commentList">
+                        <div class="empty-state" style="padding: 30px 20px;">
+                            <span class="material-symbols-outlined" style="font-size:36px;">chat</span>
+                            <p style="margin-top:8px;">댓글을 불러오는 중...</p>
+                        </div>
+                    </div>
+
+                    {# [v5.5.1] 댓글 더보기 → 페이지 번호 버튼 #}
+                    <div id="commentPaginationWrap" style="display:none;justify-content:center;align-items:center;gap:6px;margin-top:24px;flex-wrap:wrap;"></div>
+                </section>
+
+            </section>
+
+            <!-- Right rail -->
+            <aside class="right-rail">
+
+                <div class="ccard">
+                    <div class="widget-title">
+                        <span class="material-symbols-outlined">local_fire_department</span>
+                        {{ board_labels.get(post.board, post.board) }} 인기 글
+                    </div>
+                    <div id="boardPopularList">
+                        <div style="color:var(--text-muted);font-size:13px;text-align:center;padding:12px 0;">
+                            인기 글을 불러오는 중...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ccard">
+                    <div class="widget-title">
+                        <div class="ts-avatar" style="background:{{ author_color }};width:22px;height:22px;font-size:11px;">{{ (post.author_nickname or '?')[:1] }}</div>
+                        {{ post.author_nickname or '익명' }}의 다른 글
+                    </div>
+                    <div id="authorOtherList">
+                        <div style="color:var(--text-muted);font-size:13px;text-align:center;padding:12px 0;">
+                            아직 다른 글이 없어요
+                        </div>
+                    </div>
+                </div>
+
+                {% if post.is_instructor %}
+                <div class="consult-card">
+                    <div class="label">🎓 강사 컨설팅</div>
+                    <div class="title">{{ post.author_nickname }} 강사의 1:1<br/>채널 진단 컨설팅</div>
+                    <div class="price">60분 · 채널 진단 + 개선 로드맵 제공</div>
+                    <button class="cta" onclick="alert('컨설팅 신청 시스템은 곧 오픈됩니다 🎓')">
+                        컨설팅 신청하기 →
+                    </button>
+                </div>
+                {% endif %}
+
+                {# [v5.5.6] 글 상세 우측 푸터 (이용약관) 제거 — 메인 푸터에 이미 있음. index.html 과 동일 처리. #}
+            </aside>
+            {% endif %}
+        </main>
+    </div>
+
+    <script>
+        const POST = {{ post|tojson if post else 'null' }};
+        const IS_LOGGED_IN = {{ 'true' if user_info else 'false' }};
+        const CURRENT_NICKNAME = {{ (community_nickname or '') | tojson }};
+        const SELF_EMAIL = {{ (user_info.email if user_info else '') | tojson }};
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const goingDark = !html.classList.contains('dark');
+            html.classList.toggle('dark', goingDark);
+            localStorage.setItem('theme', goingDark ? 'dark' : 'light');
+        }
+
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        if (mobileBtn) {
+            mobileBtn.addEventListener('click', () => {
+                const aside = document.querySelector('aside');
+                if (aside.classList.contains('hidden')) {
+                    aside.classList.remove('hidden'); aside.classList.add('flex','fixed'); aside.style.zIndex='99';
+                } else {
+                    aside.classList.add('hidden'); aside.classList.remove('flex','fixed');
+                }
+            });
+        }
+
+        function escapeHtml(s) {
+            return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        function avatarColor(name) {
+            const colors = ['#ff7a00','#1f7a4d','#3658c4','#c8205a','#7a3fb7','#0a8c8c','#b07b00','#5641a9'];
+            let h = 0;
+            for (let i = 0; i < (name||'').length; i++) h = (h*31 + name.charCodeAt(i)) & 0xffff;
+            return colors[h % colors.length];
+        }
+
+        /* ---------- 마크다운 간단 렌더링 (heading / list / blockquote / link / image / youtube / bold / inline code) ---------- */
+        function renderMarkdown(src) {
+            if (!src) return '';
+            // 줄 단위 처리
+            let lines = src.split(/\r?\n/);
+            let out = [];
+            let inList = null; // 'ul' | 'ol' | null
+
+            const flushList = () => { if (inList) { out.push('</' + inList + '>'); inList = null; } };
+
+            for (let raw of lines) {
+                let line = raw;
+
+                // 유튜브 링크 자체 줄이면 임베드 (https://(www.)?youtu(.be|be.com))
+                const ytSelf = line.trim().match(/^https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
+                if (ytSelf) {
+                    flushList();
+                    out.push(`<iframe class="youtube-embed" src="https://www.youtube.com/embed/${ytSelf[1]}" allowfullscreen></iframe>`);
+                    continue;
+                }
+
+                // ![alt](url) 이미지
+                const imgMatch = line.match(/^!\[([^\]]*)\]\(([^)]+)\)\s*$/);
+                if (imgMatch) {
+                    flushList();
+                    out.push(`<img src="${escapeHtml(imgMatch[2])}" alt="${escapeHtml(imgMatch[1])}">`);
+                    continue;
+                }
+
+                // # / ## / ### 제목
+                const hMatch = line.match(/^(#{1,3})\s+(.+)$/);
+                if (hMatch) {
+                    flushList();
+                    const level = hMatch[1].length + 1; // h2~h4
+                    out.push(`<h${level}>${inlineFormat(hMatch[2])}</h${level}>`);
+                    continue;
+                }
+
+                // > blockquote
+                if (/^>\s+/.test(line)) {
+                    flushList();
+                    out.push(`<blockquote>${inlineFormat(line.replace(/^>\s+/, ''))}</blockquote>`);
+                    continue;
+                }
+
+                // - / * unordered list
+                if (/^\s*[-*]\s+/.test(line)) {
+                    if (inList !== 'ul') { flushList(); out.push('<ul>'); inList = 'ul'; }
+                    out.push(`<li>${inlineFormat(line.replace(/^\s*[-*]\s+/, ''))}</li>`);
+                    continue;
+                }
+
+                // 1. ordered list
+                if (/^\s*\d+\.\s+/.test(line)) {
+                    if (inList !== 'ol') { flushList(); out.push('<ol>'); inList = 'ol'; }
+                    out.push(`<li>${inlineFormat(line.replace(/^\s*\d+\.\s+/, ''))}</li>`);
+                    continue;
+                }
+
+                // 빈 줄
+                if (line.trim() === '') {
+                    flushList();
+                    continue;
+                }
+
+                // 일반 단락
+                flushList();
+                out.push(`<p>${inlineFormat(line)}</p>`);
+            }
+            flushList();
+            return out.join('\n');
+        }
+        function inlineFormat(s) {
+            s = escapeHtml(s);
+            // **bold**
+            s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            // *italic* 또는 _italic_  (단순 처리)
+            s = s.replace(/(^|[^*])\*([^*]+)\*([^*]|$)/g, '$1<em>$2</em>$3');
+            // `inline code`
+            s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+            // [text](url)
+            s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+            return s;
+        }
+
+        // 본문 렌더 — Quill HTML 글이면 그대로, legacy markdown 이면 변환
+        if (POST) {
+            const raw = document.getElementById('postBodyRaw').textContent;
+            const isHtml = /<(p|h[1-6]|div|span|img|iframe|ul|ol|li|blockquote|strong|em|br)\b/i.test(raw);
+            const target = document.getElementById('postBodyRendered');
+            if (isHtml) {
+                // 서버에서 bleach sanitize 끝난 HTML — 안전하게 그대로 렌더
+                target.innerHTML = raw;
+            } else {
+                // legacy markdown 글 (HTML 마이그레이션 이전) — JS markdown 변환
+                target.innerHTML = renderMarkdown(raw);
+            }
+        }
+
+        /* [v5.4.7] 본인 글 삭제 — confirm()/alert() → 모달로 통일 */
+        async function confirmDeletePost() {
+            if (!POST) return;
+            const ok = await showActionConfirm({
+                title: '글을 삭제할까요?',
+                message: '삭제한 글은 복구할 수 없어요. 신중하게 결정해주세요.',
+                okText: '삭제', cancelText: '취소', danger: true, icon: '🗑',
+            });
+            if (!ok) return;
+            try {
+                const res = await fetch('/api/community/posts/' + POST.id, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    showActionResult({success:true, title:'✅ 정상적으로 삭제되었습니다',
+                        message:'광장으로 이동합니다.', redirectUrl:'/community', autoCloseMs:1200});
+                } else {
+                    showActionResult({success:false, title:'⚠️ 삭제 실패',
+                        message: data.error || '서버에서 삭제를 거부했어요.'});
+                }
+            } catch(e) {
+                showActionResult({success:false, title:'⚠️ 서버 오류', message:'네트워크 오류로 삭제에 실패했어요.'});
+            }
+        }
+        /* [v5.4.7] 운영자 액션 — admin 전용 (백엔드에서 권한 검증), 모달로 통일 */
+        async function adminTogglePin() {
+            if (!POST) return;
+            const newPinned = !POST.pinned;
+            const ok = await showActionConfirm({
+                title: newPinned ? '광장 상단에 고정할까요?' : '고정을 해제할까요?',
+                message: newPinned ? '광장 첫 페이지 상단에 항상 노출됩니다.' : '일반 글로 돌아갑니다.',
+                okText: newPinned ? '고정' : '해제', icon: '📌',
+            });
+            if (!ok) return;
+            try {
+                const res = await fetch('/api/admin/community/posts/' + POST.id + '/pin', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({pinned: newPinned}),
+                });
+                const d = await res.json();
+                if (d.success) {
+                    showActionResult({success:true,
+                        title: newPinned ? '✅ 고정 완료' : '✅ 고정 해제',
+                        message:'페이지를 새로고침합니다.',
+                        redirectUrl: location.href, autoCloseMs:900});
+                } else {
+                    showActionResult({success:false, title:'⚠️ 실패', message:d.error || '서버 오류'});
+                }
+            } catch(e) {
+                showActionResult({success:false, title:'⚠️ 서버 오류', message:'네트워크 오류로 실패했어요.'});
+            }
+        }
+        async function adminToggleHide() {
+            if (!POST) return;
+            const newHidden = !POST.hidden;
+            const ok = await showActionConfirm({
+                title: newHidden ? '임시 비공개로 전환할까요?' : '공개로 전환할까요?',
+                message: newHidden ? '사용자에겐 안 보이고 운영자만 볼 수 있어요.' : '다시 모든 사용자에게 노출됩니다.',
+                okText: newHidden ? '비공개' : '공개', icon: '👁',
+            });
+            if (!ok) return;
+            try {
+                const res = await fetch('/api/admin/community/posts/' + POST.id + '/hide', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({hidden: newHidden}),
+                });
+                const d = await res.json();
+                if (d.success) {
+                    showActionResult({success:true,
+                        title: newHidden ? '✅ 비공개 처리 완료' : '✅ 공개 전환 완료',
+                        message:'페이지를 새로고침합니다.',
+                        redirectUrl: location.href, autoCloseMs:900});
+                } else {
+                    showActionResult({success:false, title:'⚠️ 실패', message:d.error || '서버 오류'});
+                }
+            } catch(e) {
+                showActionResult({success:false, title:'⚠️ 서버 오류', message:'네트워크 오류로 실패했어요.'});
+            }
+        }
+        async function adminForceDelete() {
+            if (!POST) return;
+            const ok = await showActionConfirm({
+                title: '운영자 권한으로 강제 삭제',
+                message: '작성자가 본인이 아니라도 삭제됩니다.\n복구는 불가능해요.',
+                okText: '강제 삭제', danger: true, icon: '🛡',
+            });
+            if (!ok) return;
+            try {
+                const res = await fetch('/api/admin/community/posts/' + POST.id + '/force_delete', {method:'POST'});
+                const d = await res.json();
+                if (d.success) {
+                    showActionResult({success:true, title:'✅ 강제 삭제 완료',
+                        message:'광장으로 이동합니다.', redirectUrl:'/community', autoCloseMs:1200});
+                } else {
+                    showActionResult({success:false, title:'⚠️ 실패', message:d.error || '서버 오류'});
+                }
+            } catch(e) {
+                showActionResult({success:false, title:'⚠️ 서버 오류', message:'네트워크 오류로 실패했어요.'});
+            }
+        }
+
+        function openEditModal() {
+            if (!POST) return;
+            // 광장 페이지의 글쓰기 모달을 수정 모드로 띄우기 위해 광장으로 이동.
+            // POST 데이터를 sessionStorage 에 잠시 저장 → 광장 페이지가 읽어서 prefill.
+            try {
+                sessionStorage.setItem('tubeup_edit_prefill_' + POST.id, JSON.stringify({
+                    title: POST.title || '',
+                    board: POST.board || '',
+                    platform: POST.platform || '',
+                    content: POST.content || document.getElementById('postBodyRendered').innerHTML,
+                }));
+            } catch(e){}
+            location.href = '/community?edit=' + encodeURIComponent(POST.id);
+        }
+
+        /* ---------- 좋아요 / 북마크 ---------- */
+        const likeBtn = document.getElementById('likeBtn');
+        if (likeBtn && POST) {
+            likeBtn.addEventListener('click', async () => {
+                if (!IS_LOGGED_IN) {
+                    if (confirm('좋아요를 누르려면 로그인이 필요해요.')) location.href = '/login?next=/community/post/' + POST.id;
+                    return;
+                }
+                const wasLiked = likeBtn.classList.contains('liked');
+                likeBtn.classList.toggle('liked', !wasLiked);
+                const lc = document.getElementById('likeCount');
+                let n = parseInt(lc.textContent.replace(/,/g,''), 10) || 0;
+                n += wasLiked ? -1 : 1;
+                lc.textContent = n.toLocaleString();
+                document.getElementById('metaLikes').textContent = n.toLocaleString();
+
+                try {
+                    const res = await fetch('/api/community/posts/' + POST.id + '/like', {
+                        method: 'POST',
+                        headers: {'Content-Type':'application/json'},
+                        body: JSON.stringify({liked: !wasLiked}),
+                    });
+                    const data = await res.json();
+                    if (data.success && typeof data.likes_count === 'number') {
+                        lc.textContent = data.likes_count.toLocaleString();
+                        document.getElementById('metaLikes').textContent = data.likes_count.toLocaleString();
+                    } else if (!data.success) {
+                        // 롤백
+                        likeBtn.classList.toggle('liked', wasLiked);
+                    }
+                } catch (e) {
+                    likeBtn.classList.toggle('liked', wasLiked);
+                }
+            });
+        }
+
+        const bookmarkBtn = document.getElementById('bookmarkBtn');
+        if (bookmarkBtn && POST) {
+            bookmarkBtn.addEventListener('click', async () => {
+                if (!IS_LOGGED_IN) {
+                    if (confirm('북마크는 로그인이 필요해요.')) location.href = '/login?next=/community/post/' + POST.id;
+                    return;
+                }
+                const wasBookmarked = bookmarkBtn.classList.contains('bookmarked');
+                bookmarkBtn.classList.toggle('bookmarked', !wasBookmarked);
+                try {
+                    await fetch('/api/community/posts/' + POST.id + '/bookmark', {
+                        method: 'POST',
+                        headers: {'Content-Type':'application/json'},
+                        body: JSON.stringify({bookmarked: !wasBookmarked}),
+                    });
+                } catch (e) { /* 조용히 무시 */ }
+            });
+        }
+
+        /* ---------- 공유 ---------- */
+        const shareBtn = document.getElementById('shareBtn');
+        const shareMenu = document.getElementById('shareMenu');
+        if (shareBtn) {
+            shareBtn.addEventListener('click', e => { e.stopPropagation(); shareMenu.classList.toggle('open'); });
+            document.addEventListener('click', () => shareMenu && shareMenu.classList.remove('open'));
+        }
+        function copyLink() {
+            navigator.clipboard.writeText(location.href).then(() => alert('🔗 링크가 복사됐어요'));
+        }
+        function shareKakao() {
+            // Kakao SDK 가 없으면 fallback 으로 링크 복사 + 안내
+            if (window.Kakao && Kakao.Share) {
+                Kakao.Share.sendDefault({
+                    objectType: 'feed',
+                    content: { title: POST.title, description: (POST.preview||''), imageUrl: POST.thumbnail_url || '', link: { mobileWebUrl: location.href, webUrl: location.href }},
+                });
+            } else {
+                copyLink();
+            }
+        }
+        /* [v5.6.0] cache-buster 헬퍼 — Threads/X 가 이전 OG 캐시(빈약한 미리보기)를 들고있는 문제 해결.
+           URL 끝에 ?og=v2 추가 → SNS 입장에서 "새 URL" 로 인식 → 새 OG 메타 다시 fetch → 카드 정상 표시. */
+        function _shareUrl() {
+            const u = new URL(location.href);
+            u.searchParams.set('og', 'v2');
+            return u.toString();
+        }
+        function shareX() {
+            const url = 'https://twitter.com/intent/tweet?url=' + encodeURIComponent(_shareUrl());
+            window.open(url, '_blank');
+        }
+        function shareThreads() {
+            const url = 'https://www.threads.net/intent/post?text=' + encodeURIComponent(_shareUrl());
+            window.open(url, '_blank');
+        }
+
+        /* ---------- 신고 ---------- */
+        document.getElementById('reportBtn')?.addEventListener('click', async () => {
+            if (!IS_LOGGED_IN) { alert('신고는 로그인이 필요해요.'); return; }
+            const reason = prompt('신고 사유를 적어주세요 (10자 이상):');
+            if (!reason || reason.trim().length < 10) return;
+            try {
+                const res = await fetch('/api/community/posts/' + POST.id + '/report', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({reason: reason.trim()}),
+                });
+                const data = await res.json();
+                alert(data.success ? '✅ 신고가 접수됐습니다.' : ('❌ ' + (data.error||'신고 실패')));
+            } catch(e) { alert('❌ 서버 오류'); }
+        });
+
+        /* ---------- 댓글 ---------- */
+        let commentSort = 'recent';
+        // [v5.5.1] commentCursor 제거 — 페이지 번호 페이징으로 전환 (window.__commentPage 사용)
+
+        document.querySelectorAll('#commentSort .opt').forEach(o => {
+            o.addEventListener('click', () => {
+                document.querySelectorAll('#commentSort .opt').forEach(x => x.classList.remove('active'));
+                o.classList.add('active');
+                commentSort = o.dataset.sort;
+                loadComments(true);
+            });
+        });
+
+        function commentItemHtml(c, isReply=false) {
+            const isOwn = SELF_EMAIL && c.author_email === SELF_EMAIL;
+            const isAuthor = POST && c.author_email === POST.author_email;
+            const instr = c.is_instructor ? '<span class="grad-badge">🎓 강사</span>' : '';
+            const authorBadge = isAuthor ? '<span class="badge badge-important" style="font-size:10.5px;padding:1px 7px;">작성자</span>' : '';
+            const ownActions = isOwn
+                ? `<span class="own" style="display:inline-flex;gap:2px;"><button class="micro" onclick="deleteComment('${escapeHtml(c.id)}')">삭제</button></span>`
+                : `<button class="micro own" onclick="reportComment('${escapeHtml(c.id)}')">신고</button>`;
+            const av = (c.author_nickname || '?').slice(0, 1);
+            const avColor = avatarColor(c.author_nickname || '');
+            return `
+                <div class="comment" data-id="${escapeHtml(c.id)}">
+                    <div class="av" style="background:${avColor};">${escapeHtml(av)}</div>
+                    <div class="body">
+                        <div class="head-row">
+                            <span class="au-name">${escapeHtml(c.author_nickname || '익명')}</span>
+                            ${instr}${authorBadge}
+                            <span class="time">· ${escapeHtml(c.time_ago || '')}</span>
+                        </div>
+                        <div class="text">${escapeHtml(c.content || '')}</div>
+                        <div class="actions">
+                            <button class="micro like-c ${c.liked_by_me ? 'liked' : ''}" data-id="${escapeHtml(c.id)}">
+                                <span class="material-symbols-outlined">favorite</span><span class="lc">${c.likes_count||0}</span>
+                            </button>
+                            ${isReply ? '' : `<button class="micro" onclick="toggleReplyCompose('${escapeHtml(c.id)}')"><span class="material-symbols-outlined">reply</span>답글</button>`}
+                            ${ownActions}
+                        </div>
+                        ${isReply ? '' : `<div class="reply-compose" id="replyCompose_${escapeHtml(c.id)}">
+                            <textarea placeholder="답글을 입력하세요"></textarea>
+                            <div class="submit-row">
+                                <button class="cbtn cbtn-secondary" style="padding:6px 12px;font-size:12.5px;" onclick="toggleReplyCompose('${escapeHtml(c.id)}')">취소</button>
+                                <button class="cbtn cbtn-primary" style="padding:6px 12px;font-size:12.5px;" onclick="submitReply('${escapeHtml(c.id)}')">답글 작성</button>
+                            </div>
+                        </div>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        /* [v5.5.1] 페이지네이션 렌더러 — index.html 과 동일 패턴 */
+        function _renderCommentPagination(currentPage, totalPages) {
+            const wrap = document.getElementById('commentPaginationWrap');
+            if (!wrap) return;
+            if (!totalPages || totalPages <= 1) { wrap.style.display = 'none'; wrap.innerHTML = ''; return; }
+            wrap.style.display = 'flex';
+            const btn = (label, page, isActive=false, isDisabled=false) => {
+                const baseStyle = 'min-width:32px;height:32px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border-main);transition:all .12s ease;';
+                const activeStyle = isActive ? 'background:#FF0000;color:#fff;border-color:#FF0000;' : 'background:var(--bg-card);color:var(--text-main);';
+                const disabledStyle = isDisabled ? 'opacity:0.4;cursor:not-allowed;pointer-events:none;' : '';
+                return `<button data-page="${page}" style="${baseStyle}${activeStyle}${disabledStyle}">${label}</button>`;
+            };
+            const win = 2;
+            let start = Math.max(1, currentPage - win);
+            let end = Math.min(totalPages, currentPage + win);
+            if (currentPage <= win) end = Math.min(totalPages, win * 2 + 1);
+            if (currentPage > totalPages - win) start = Math.max(1, totalPages - win * 2);
+            let html = '';
+            html += btn('◀', currentPage - 1, false, currentPage <= 1);
+            if (start > 1) {
+                html += btn('1', 1, currentPage === 1);
+                if (start > 2) html += `<span style="color:var(--text-muted);padding:0 4px;">…</span>`;
+            }
+            for (let p = start; p <= end; p++) html += btn(String(p), p, p === currentPage);
+            if (end < totalPages) {
+                if (end < totalPages - 1) html += `<span style="color:var(--text-muted);padding:0 4px;">…</span>`;
+                html += btn(String(totalPages), totalPages, currentPage === totalPages);
+            }
+            html += btn('▶', currentPage + 1, false, currentPage >= totalPages);
+            wrap.innerHTML = html;
+            wrap.querySelectorAll('button[data-page]').forEach(b => {
+                b.addEventListener('click', () => {
+                    loadComments(parseInt(b.dataset.page, 10));
+                    document.getElementById('commentList').scrollIntoView({behavior: 'smooth', block: 'start'});
+                });
+            });
+        }
+
+        async function loadComments(pageOrReset) {
+            if (!POST) return;
+            // [v5.5.1] reset 호출 호환 — true/undefined 면 1페이지로, 숫자면 그 페이지로
+            let page;
+            if (pageOrReset === true || pageOrReset === undefined || pageOrReset === null) page = 1;
+            else if (pageOrReset === false) page = window.__commentPage || 1;
+            else page = Math.max(1, parseInt(pageOrReset, 10) || 1);
+            window.__commentPage = page;
+
+            const params = new URLSearchParams();
+            params.set('sort', commentSort);
+            params.set('page', String(page));
+            try {
+                const res = await fetch('/api/community/posts/' + POST.id + '/comments?' + params.toString());
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'load');
+
+                const list = document.getElementById('commentList');
+                list.innerHTML = '';
+
+                if (!data.comments || !data.comments.length) {
+                    list.innerHTML = `
+                        <div class="empty-state" style="padding: 30px 20px;">
+                            <span class="material-symbols-outlined" style="font-size:36px;">chat</span>
+                            <p style="margin-top:8px;">아직 댓글이 없어요. 첫 댓글의 주인공이 되어보세요!</p>
+                        </div>`;
+                } else {
+                    const html = data.comments.map(c => {
+                        let s = commentItemHtml(c);
+                        if (c.replies && c.replies.length) {
+                            s += `<div class="replies">${c.replies.map(r => commentItemHtml(r, true)).join('')}</div>`;
+                        }
+                        return s;
+                    }).join('');
+                    list.insertAdjacentHTML('beforeend', html);
+                    bindCommentLikes();
+                }
+                _renderCommentPagination(data.page || 1, data.total_pages || 1);
+            } catch (e) {
+                console.error(e);
+                document.getElementById('commentList').innerHTML = `
+                    <div class="empty-state" style="padding: 30px 20px;">
+                        <span class="material-symbols-outlined" style="font-size:36px;">error</span>
+                        <p style="margin-top:8px;">댓글을 불러오지 못했어요.</p>
+                    </div>`;
+                document.getElementById('commentPaginationWrap').style.display = 'none';
+            }
+        }
+
+        function bindCommentLikes() {
+            document.querySelectorAll('.like-c').forEach(btn => {
+                if (btn.dataset.bound) return;
+                btn.dataset.bound = '1';
+                btn.addEventListener('click', async () => {
+                    if (!IS_LOGGED_IN) { alert('좋아요는 로그인이 필요해요.'); return; }
+                    const cid = btn.dataset.id;
+                    const wasLiked = btn.classList.toggle('liked');
+                    const lc = btn.querySelector('.lc');
+                    let n = parseInt(lc.textContent, 10) || 0;
+                    n += wasLiked ? 1 : -1;
+                    lc.textContent = n;
+                    try {
+                        await fetch('/api/community/comments/' + cid + '/like', {
+                            method:'POST', headers:{'Content-Type':'application/json'},
+                            body: JSON.stringify({liked: wasLiked}),
+                        });
+                    } catch(e) {
+                        btn.classList.toggle('liked');
+                        lc.textContent = (n + (wasLiked ? -1 : 1)).toString();
+                    }
+                });
+            });
+        }
+
+        async function submitComment() {
+            if (!POST || !IS_LOGGED_IN) return;
+            const ta = document.getElementById('newCommentText');
+            const text = ta.value.trim();
+            if (text.length < 2) { alert('댓글이 너무 짧아요.'); return; }
+            if (text.length > 1000) { alert('댓글은 1000자까지만 작성 가능합니다.'); return; }
+            try {
+                const res = await fetch('/api/community/posts/' + POST.id + '/comments', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({content: text}),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    ta.value = '';
+                    loadComments(true);
+                    // 댓글 수 +1
+                    const m = document.getElementById('metaComments');
+                    const a = document.getElementById('actCommentsCount');
+                    const h = document.getElementById('commentsHeadCount');
+                    [m,a,h].forEach(el => { if (el) el.textContent = String((parseInt(el.textContent.replace(/,/g,''),10)||0) + 1); });
+                } else {
+                    alert('❌ ' + (data.error || '댓글 작성 실패'));
+                }
+            } catch(e) { alert('❌ 서버 오류'); }
+        }
+
+        function toggleReplyCompose(cid) {
+            const el = document.getElementById('replyCompose_' + cid);
+            if (el) el.classList.toggle('open');
+        }
+        async function submitReply(parentId) {
+            if (!POST || !IS_LOGGED_IN) return;
+            const wrap = document.getElementById('replyCompose_' + parentId);
+            const ta = wrap.querySelector('textarea');
+            const text = ta.value.trim();
+            if (text.length < 2) { alert('답글이 너무 짧아요.'); return; }
+            try {
+                const res = await fetch('/api/community/posts/' + POST.id + '/comments', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({content: text, parent_id: parentId}),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    ta.value = ''; wrap.classList.remove('open');
+                    loadComments(true);
+                } else {
+                    alert('❌ ' + (data.error || '답글 작성 실패'));
+                }
+            } catch(e) { alert('❌ 서버 오류'); }
+        }
+
+        async function deleteComment(cid) {
+            if (!confirm('댓글을 삭제할까요?')) return;
+            try {
+                const res = await fetch('/api/community/comments/' + cid, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) loadComments(true);
+                else alert('❌ ' + (data.error || '삭제 실패'));
+            } catch(e) { alert('❌ 서버 오류'); }
+        }
+
+        async function reportComment(cid) {
+            if (!IS_LOGGED_IN) { alert('신고는 로그인이 필요해요.'); return; }
+            const reason = prompt('신고 사유를 적어주세요 (10자 이상):');
+            if (!reason || reason.trim().length < 10) return;
+            try {
+                const res = await fetch('/api/community/comments/' + cid + '/report', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({reason: reason.trim()}),
+                });
+                const data = await res.json();
+                alert(data.success ? '✅ 신고가 접수됐습니다.' : ('❌ ' + (data.error||'신고 실패')));
+            } catch(e) { alert('❌ 서버 오류'); }
+        }
+
+        /* ---------- 우측 위젯: 게시판 인기 글 + 작성자 다른 글 ---------- */
+        async function loadBoardPopular() {
+            if (!POST) return;
+            try {
+                const res = await fetch('/api/community/posts?board=' + encodeURIComponent(POST.board) + '&sort=popular&limit=5');
+                const data = await res.json();
+                if (!data.success || !data.posts.length) return;
+                const html = data.posts.filter(p => p.id !== POST.id).slice(0,5).map((p, i) => `
+                    <div class="top5-row" onclick="location.href='/community/post/${escapeHtml(p.id)}'">
+                        <span class="top5-num">${i+1}</span>
+                        <div style="min-width:0;">
+                            <div class="top5-title">${escapeHtml(p.title)}</div>
+                            <div class="top5-meta">
+                                ${p.verified ? '<span class="badge badge-event">✅ 검증</span>' : ''}
+                                ❤ ${(p.likes_count||0).toLocaleString()} · 💬 ${p.comments_count||0}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                document.getElementById('boardPopularList').innerHTML = html || '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:12px 0;">아직 인기 글이 없어요</div>';
+            } catch(e) { /* 무시 */ }
+        }
+        async function loadAuthorOther() {
+            if (!POST || !POST.author_email) return;
+            try {
+                const res = await fetch('/api/community/posts?author_email=' + encodeURIComponent(POST.author_email) + '&limit=4');
+                const data = await res.json();
+                if (!data.success || !data.posts.length) return;
+                const board_labels = {brag:'수익/성과인증', slump:'슬럼프', review:'제작후기', tip:'꿀팁'};
+                const html = data.posts.filter(p => p.id !== POST.id).slice(0,3).map(p => `
+                    <div class="top5-row" onclick="location.href='/community/post/${escapeHtml(p.id)}'">
+                        <span class="top5-num" style="color:transparent;">·</span>
+                        <div style="min-width:0;">
+                            <div class="top5-title">${escapeHtml(p.title)}</div>
+                            <div class="top5-meta"><span class="chip ${escapeHtml(p.board)}">${board_labels[p.board] || p.board}</span> ❤ ${(p.likes_count||0).toLocaleString()} · 💬 ${p.comments_count||0}</div>
+                        </div>
+                    </div>
+                `).join('');
+                if (html) document.getElementById('authorOtherList').innerHTML = html;
+            } catch(e) { /* 무시 */ }
+        }
+
+        /* [community-v1] 시리즈 배지 + 이전/다음 편 로드 */
+        async function loadSeriesNav() {
+            if (!POST || !POST.series_id) return;
+            try {
+                // 시리즈 메타
+                const sRes = await fetch('/api/community/series/' + encodeURIComponent(POST.series_id));
+                const sData = await sRes.json();
+                if (sData.success) {
+                    const link = document.getElementById('seriesTitleLink');
+                    if (link) link.textContent = sData.series.title || '시리즈';
+                }
+                // 시리즈 글 목록 (순서대로) → 이전/다음 찾기
+                const pRes = await fetch('/api/community/posts?series_id=' + encodeURIComponent(POST.series_id) + '&limit=50');
+                const pData = await pRes.json();
+                if (!pData.success) return;
+                const posts = (pData.posts || []).slice().sort((a,b) => (a.series_order||0) - (b.series_order||0));
+                const myOrder = POST.series_order || 0;
+                const prev = posts.find(p => (p.series_order||0) === myOrder - 1);
+                const next = posts.find(p => (p.series_order||0) === myOrder + 1);
+                if (prev) {
+                    const a = document.getElementById('seriesPrev');
+                    a.href = '/community/post/' + prev.id;
+                    a.style.display = 'inline-flex';
+                    document.getElementById('seriesPrevTitle').textContent = prev.title;
+                }
+                if (next) {
+                    const a = document.getElementById('seriesNext');
+                    a.href = '/community/post/' + next.id;
+                    a.style.display = 'inline-flex';
+                    document.getElementById('seriesNextTitle').textContent = next.title;
+                }
+            } catch(e) { /* 무시 */ }
+        }
+
+        /* ---------- Init ---------- */
+        if (POST) {
+            loadComments(true);
+            loadBoardPopular();
+            loadAuthorOther();
+            loadSeriesNav();
+        }
+
+        /* [v5.4.7] 공용 확인/결과 모달 — confirm()/alert() 대체.
+           Why: 글 수정/삭제 + 운영자 액션도 미리보기 → 게시 와 동일한 시각 피드백 흐름이 필요. */
+        function _ensureActionModals() {
+            if (document.getElementById('actionConfirmModal')) return;
+            const html = `
+            <div id="actionConfirmModal" class="fixed inset-0 hidden z-[180] items-center justify-center" style="background:rgba(0,0,0,.75);backdrop-filter:blur(4px);padding:20px;">
+                <div style="background:var(--bg-modal);border:1px solid var(--border-main);border-radius:12px;padding:26px 24px;max-width:440px;width:100%;box-shadow:var(--shadow-modal);">
+                    <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;">
+                        <div id="actionConfirmIcon" style="font-size:32px;line-height:1;flex:none;">⚠️</div>
+                        <div style="flex:1;">
+                            <h3 id="actionConfirmTitle" style="margin:0 0 6px;font-size:16px;font-weight:700;color:var(--text-heading);"></h3>
+                            <p id="actionConfirmMsg" style="margin:0;font-size:13.5px;color:var(--text-muted);line-height:1.55;white-space:pre-line;"></p>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:8px;justify-content:flex-end;">
+                        <button id="actionConfirmCancelBtn" class="cbtn cbtn-secondary" style="padding:9px 18px;">취소</button>
+                        <button id="actionConfirmOkBtn" class="cbtn cbtn-primary" style="padding:9px 18px;">확인</button>
+                    </div>
+                </div>
+            </div>
+            <div id="actionResultModal" class="fixed inset-0 hidden z-[185] items-center justify-center" style="background:rgba(0,0,0,.75);backdrop-filter:blur(4px);padding:20px;">
+                <div style="background:var(--bg-modal);border:1px solid var(--border-main);border-radius:12px;padding:28px 26px;max-width:420px;width:100%;box-shadow:var(--shadow-modal);text-align:center;">
+                    <div id="actionResultIcon" style="font-size:56px;line-height:1;margin-bottom:10px;"></div>
+                    <h3 id="actionResultTitle" style="margin:0 0 8px;font-size:18px;font-weight:700;color:var(--text-heading);"></h3>
+                    <p id="actionResultMsg" style="margin:0 0 18px;font-size:13.5px;color:var(--text-muted);line-height:1.55;white-space:pre-line;"></p>
+                    <button id="actionResultBtn" class="cbtn cbtn-primary" style="padding:9px 22px;">확인</button>
+                </div>
+            </div>`;
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            document.body.appendChild(div);
+        }
+        function showActionConfirm({title, message, okText='확인', cancelText='취소', danger=false, icon='⚠️'}) {
+            return new Promise((resolve) => {
+                _ensureActionModals();
+                const m = document.getElementById('actionConfirmModal');
+                document.getElementById('actionConfirmIcon').textContent = icon;
+                document.getElementById('actionConfirmTitle').textContent = title || '확인';
+                document.getElementById('actionConfirmMsg').textContent = message || '';
+                const okBtn = document.getElementById('actionConfirmOkBtn');
+                const cancelBtn = document.getElementById('actionConfirmCancelBtn');
+                okBtn.textContent = okText;
+                cancelBtn.textContent = cancelText;
+                okBtn.classList.toggle('cbtn-primary', !danger);
+                okBtn.classList.toggle('cbtn-danger', danger);
+                m.classList.remove('hidden'); m.style.display = 'flex';
+                const cleanup = () => {
+                    m.classList.add('hidden'); m.style.display = 'none';
+                    okBtn.onclick = null; cancelBtn.onclick = null;
+                };
+                okBtn.onclick = () => { cleanup(); resolve(true); };
+                cancelBtn.onclick = () => { cleanup(); resolve(false); };
+            });
+        }
+        function showActionResult({success=true, title, message, redirectUrl=null, autoCloseMs=null}) {
+            _ensureActionModals();
+            const m = document.getElementById('actionResultModal');
+            document.getElementById('actionResultIcon').textContent = success ? '✅' : '⚠️';
+            document.getElementById('actionResultTitle').textContent = title || (success ? '완료' : '실패');
+            document.getElementById('actionResultMsg').textContent = message || '';
+            const btn = document.getElementById('actionResultBtn');
+            btn.classList.toggle('cbtn-primary', success);
+            btn.classList.toggle('cbtn-danger', !success);
+            m.classList.remove('hidden'); m.style.display = 'flex';
+            const close = () => {
+                m.classList.add('hidden'); m.style.display = 'none';
+                btn.onclick = null;
+                if (redirectUrl) location.href = redirectUrl;
+            };
+            btn.onclick = close;
+            if (autoCloseMs) setTimeout(close, autoCloseMs);
+        }
+    </script>
+
+</body>
+</html>

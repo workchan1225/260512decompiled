@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+{# [community-v1] 운영자 전용 admin 대시보드 — 신고큐/사용자/글/공지/통계 #}
+<html lang="ko">
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    {# [v5.4.4] 탭 제목에서 🛡 이모지 제거 — favicon 옆에 중복 노출되어 깔끔하지 않음 #}
+    <title>운영자 대시보드 · 튜브업 광장</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    {# [v5.4.3] Quill 2.0 — 공지 본문 WYSIWYG (이미지 드래그/유튜브 첨부) — community/index.html 과 동일 #}
+    <link href="https://cdn.quilljs.com/2.0.2/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/2.0.2/quill.js"></script>
+
+    <link rel="stylesheet" href="/static/theme.css">
+    <script>if (localStorage.getItem('theme') !== 'light') { document.documentElement.classList.add('dark') }</script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = { darkMode: "class", theme: { extend: {
+            colors: { "primary":"#FF0000","primary-hover":"#CC0000","accent":"#FF0000",
+                "background-dark":"var(--bg-main)","sidebar-dark":"var(--bg-sidebar)",
+                "card-dark":"var(--bg-card)","card-hover":"var(--bg-card-hover)",
+                "text-main":"var(--text-main)","text-muted":"var(--text-muted)","border-dark":"var(--border-main)" },
+            fontFamily: { "display":["Inter","sans-serif"], "body":["Inter","sans-serif"] }
+        }}};
+    </script>
+    <style>
+        body { font-family: 'Inter','Pretendard','Apple SD Gothic Neo',sans-serif; background: var(--bg-main); color: var(--text-main); font-size: 15px; line-height: 1.6; }
+        h1,h2,h3 { color: var(--text-heading); letter-spacing: -0.01em; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align: -3px; }
+
+        :root { --primary-soft: rgba(255,0,0,0.08); }
+        .dark { --primary-soft: rgba(255,0,0,0.12); }
+
+        .admin-wrap { max-width: 1200px; margin: 0 auto; padding: 28px 32px 80px; }
+        @media (max-width: 720px) { .admin-wrap { padding: 18px 16px 80px; } }
+
+        .ccard { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 12px; padding: 18px; }
+        .cbtn {
+            display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px;
+            border-radius: 6px; font-weight: 600; font-size: 12.5px; cursor: pointer;
+            transition: all .15s ease; border: 1px solid transparent; white-space: nowrap;
+        }
+        .cbtn:active { transform: scale(0.98); }
+        .cbtn-primary { background: #FF0000; color: #fff; }
+        .cbtn-primary:hover { background: #CC0000; }
+        .cbtn-secondary { background: var(--bg-elevated); color: var(--text-main); border-color: var(--border-main); }
+        .cbtn-secondary:hover { background: var(--bg-card-hover); }
+        .cbtn-danger { background: rgba(239,68,68,.12); color: #ef4444; border-color: rgba(239,68,68,.3); }
+        .cbtn-danger:hover { background: rgba(239,68,68,.24); }
+
+        /* Tabs */
+        .admin-tabs {
+            display: flex; gap: 4px; padding: 4px; background: var(--bg-elevated);
+            border-radius: 10px; margin-bottom: 18px; flex-wrap: wrap;
+        }
+        .admin-tab {
+            padding: 8px 16px; border-radius: 7px;
+            font-size: 13.5px; font-weight: 500; color: var(--text-muted);
+            cursor: pointer; transition: all .15s ease;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .admin-tab:hover { color: var(--text-main); }
+        .admin-tab.active { background: var(--bg-card); color: var(--text-heading); font-weight: 600; box-shadow: var(--shadow-card); }
+        .admin-tab .badge { font-size: 11px; padding: 1px 7px; background: #FF0000; color: #fff; border-radius: 999px; font-weight: 700; }
+
+        /* Stats grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .stat-card { padding: 16px; }
+        .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+        .stat-num { font-size: 26px; font-weight: 800; color: var(--text-heading); margin-top: 4px; font-family: 'Outfit','Inter',sans-serif; }
+        .stat-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+        /* Tables */
+        .data-row {
+            display: flex; gap: 12px; padding: 12px 14px;
+            background: var(--bg-card); border: 1px solid var(--border-main);
+            border-radius: 8px; margin-bottom: 8px; align-items: center; flex-wrap: wrap;
+        }
+        .data-row:hover { background: var(--bg-card-hover); }
+        .data-row .col-main { flex: 1; min-width: 200px; }
+        .data-row .col-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .badge-status {
+            display: inline-flex; align-items: center; padding: 2px 8px;
+            font-size: 11px; font-weight: 700; border-radius: 999px;
+        }
+        .badge-pending { background: rgba(245,158,11,.16); color: #d97706; }
+        .badge-resolved { background: rgba(34,197,94,.16); color: #16a34a; }
+        .badge-banned { background: rgba(239,68,68,.16); color: #ef4444; }
+        .badge-instructor { background: rgba(168,85,247,.16); color: #7e22ce; }
+        .dark .badge-pending { color: #fbbf24; }
+        .dark .badge-resolved { color: #4ade80; }
+        .dark .badge-banned { color: #f87171; }
+        .dark .badge-instructor { color: #c084fc; }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 10px; }
+
+        .tab-section { display: none; }
+        .tab-section.active { display: block; }
+
+        /* Admin announce form */
+        .announce-form .input, .announce-form .textarea {
+            width: 100%; padding: 10px 14px;
+            background: var(--bg-input); border: 1px solid var(--border-main);
+            color: var(--text-main); border-radius: 8px; font-size: 14px;
+            outline: none; font-family: inherit;
+        }
+        .announce-form .textarea { min-height: 200px; resize: vertical; line-height: 1.6; }
+
+        /* [v5.4.3] Quill 에디터 — 다크/라이트 통합 (community/index.html 과 동일 톤) */
+        .ql-toolbar {
+            background: var(--bg-elevated) !important;
+            border: 1px solid var(--border-main) !important;
+            border-bottom: none !important;
+            border-radius: 8px 8px 0 0 !important;
+        }
+        .ql-toolbar .ql-stroke { stroke: var(--text-main) !important; }
+        .ql-toolbar .ql-fill { fill: var(--text-main) !important; }
+        .ql-toolbar .ql-picker-label { color: var(--text-main) !important; }
+        .ql-toolbar button:hover .ql-stroke,
+        .ql-toolbar .ql-picker-label:hover { color: #FF0000 !important; }
+        .ql-toolbar button:hover .ql-stroke { stroke: #FF0000 !important; }
+        .ql-toolbar button:hover .ql-fill { fill: #FF0000 !important; }
+        .ql-toolbar button.ql-active .ql-stroke { stroke: #FF0000 !important; }
+        .ql-toolbar button.ql-active .ql-fill { fill: #FF0000 !important; }
+        .ql-toolbar .ql-picker-options {
+            background: var(--bg-modal) !important;
+            border: 1px solid var(--border-main) !important;
+        }
+        .ql-toolbar .ql-picker-item { color: var(--text-main) !important; }
+        .ql-container {
+            background: var(--bg-input) !important;
+            border: 1px solid var(--border-main) !important;
+            border-radius: 0 0 8px 8px !important;
+            color: var(--text-main) !important;
+            font-family: 'Inter','Pretendard','Apple SD Gothic Neo',sans-serif !important;
+            font-size: 15px !important;
+            min-height: 280px;
+        }
+        .ql-editor { line-height: 1.7 !important; padding: 16px !important; min-height: 260px; }
+        .ql-editor.ql-blank::before {
+            color: var(--text-muted) !important;
+            font-style: normal !important;
+            font-size: 15px;
+        }
+        /* 한글 IME 조합 중 placeholder 잔상 방지 — index.html 과 동일 패치 */
+        .ql-editor:focus::before { display: none !important; }
+        .ql-container.ql-snow:focus-within .ql-editor::before { display: none !important; }
+        .ql-editor img { max-width: 100%; border-radius: 8px; margin: 8px 0; }
+        .ql-editor iframe { width: 100%; aspect-ratio: 16/9; border-radius: 8px; border: none; margin: 8px 0; }
+        .ql-editor blockquote {
+            border-left: 3px solid #FF0000;
+            padding: 4px 14px;
+            background: var(--primary-soft);
+            border-radius: 0 6px 6px 0;
+            color: var(--text-main);
+        }
+        .ql-snow .ql-tooltip { background: var(--bg-modal) !important; border: 1px solid var(--border-main) !important; color: var(--text-main) !important; box-shadow: var(--shadow-modal) !important; }
+        .ql-snow .ql-tooltip input[type=text] { background: var(--bg-input) !important; color: var(--text-main) !important; border: 1px solid var(--border-main) !important; }
+
+        @keyframes spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+    </style>
+</head>
+<body class="bg-background-dark text-text-main flex">
+
+    {% include 'community/_sidebar.html' %}
+
+    <div class="lg:hidden flex items-center justify-between px-4 py-3 bg-sidebar-dark border-b border-border-dark sticky top-0 z-40 w-full">
+        <a href="/community" class="p-2 -ml-2"><span class="material-symbols-outlined">arrow_back</span></a>
+        {# [v5.4.4] 모바일 상단 🛡 이모지 제거 #}
+        <span class="font-bold text-sm">운영자</span>
+        <span></span>
+    </div>
+
+    <div class="flex-1 lg:ml-64 min-w-0">
+        <div class="admin-wrap">
+
+            <div style="margin-bottom:20px;">
+                <h1 style="font-size:26px;font-weight:800;display:flex;align-items:center;gap:10px;">
+                    <span class="material-symbols-outlined" style="font-size:30px;color:#FF0000;">shield</span>
+                    운영자 대시보드
+                </h1>
+                <p style="color:var(--text-muted);font-size:13.5px;margin-top:4px;">{{ user_info.email }} · 광장 운영 권한</p>
+            </div>
+
+            <div class="admin-tabs">
+                <div class="admin-tab active" data-tab="dashboard">
+                    <span class="material-symbols-outlined" style="font-size:17px;">dashboard</span>대시보드
+                </div>
+                <div class="admin-tab" data-tab="reports">
+                    <span class="material-symbols-outlined" style="font-size:17px;">flag</span>신고
+                    <span class="badge" id="pendingBadge" style="display:none;">0</span>
+                </div>
+                <div class="admin-tab" data-tab="users">
+                    <span class="material-symbols-outlined" style="font-size:17px;">group</span>사용자
+                </div>
+                <div class="admin-tab" data-tab="announce">
+                    <span class="material-symbols-outlined" style="font-size:17px;">campaign</span>공지 게시
+                </div>
+            </div>
+
+            <!-- 대시보드 (통계) -->
+            <div class="tab-section active" id="tab-dashboard">
+                <div class="stats-grid" id="statsGrid">
+                    <div class="ccard stat-card"><div class="stat-label">전체 글</div><div class="stat-num" id="stTotalPosts">-</div></div>
+                    <div class="ccard stat-card"><div class="stat-label">오늘 새 글</div><div class="stat-num" id="stTodayPosts">-</div></div>
+                    <div class="ccard stat-card"><div class="stat-label">이번 주 글</div><div class="stat-num" id="stWeekPosts">-</div></div>
+                    <div class="ccard stat-card"><div class="stat-label">검증 인증</div><div class="stat-num" id="stVerifiedPosts">-</div></div>
+                    <div class="ccard stat-card"><div class="stat-label">전체 사용자</div><div class="stat-num" id="stTotalUsers">-</div></div>
+                    <div class="ccard stat-card"><div class="stat-label">강사</div><div class="stat-num" id="stInstructors">-</div></div>
+                    <div class="ccard stat-card"><div class="stat-label">차단된 사용자</div><div class="stat-num" id="stBannedUsers">-</div></div>
+                    <div class="ccard stat-card"><div class="stat-label">대기 신고</div><div class="stat-num" id="stPendingReports" style="color:#FF0000;">-</div></div>
+                </div>
+
+                <h3 style="font-size:16px;font-weight:700;margin:24px 0 12px;">빠른 액션</h3>
+                <div class="ccard">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="cbtn cbtn-secondary" onclick="switchTab('reports')">📋 신고 큐 보기</button>
+                        <button class="cbtn cbtn-secondary" onclick="switchTab('users')">👥 사용자 관리</button>
+                        <button class="cbtn cbtn-secondary" onclick="switchTab('announce')">📢 공지 게시</button>
+                        <a href="/community" class="cbtn cbtn-secondary" style="text-decoration:none;">🏠 광장으로</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 신고 큐 -->
+            <div class="tab-section" id="tab-reports">
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+                    <h3 style="font-size:16px;font-weight:700;margin:0;">신고 목록</h3>
+                    <div style="margin-left:auto;display:flex;gap:6px;">
+                        <button class="cbtn cbtn-secondary admin-tab-pending" onclick="loadReports('pending')">대기</button>
+                        <button class="cbtn cbtn-secondary admin-tab-resolved" onclick="loadReports('resolved')">처리 완료</button>
+                    </div>
+                </div>
+                <div id="reportsList"></div>
+            </div>
+
+            <!-- 사용자 관리 -->
+            <div class="tab-section" id="tab-users">
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+                    <h3 style="font-size:16px;font-weight:700;margin:0;">사용자 관리</h3>
+                    <input id="userSearch" placeholder="이메일/닉네임으로 필터 (실시간)" type="text"
+                        style="margin-left:auto;padding:7px 12px;background:var(--bg-input);border:1px solid var(--border-main);color:var(--text-main);border-radius:6px;font-size:13px;outline:none;min-width:240px;" />
+                </div>
+                <div id="usersList"></div>
+            </div>
+
+            <!-- 공지 게시 -->
+            <div class="tab-section" id="tab-announce">
+                <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;">📢 운영자 공지 게시</h3>
+                <div class="ccard announce-form" style="padding:24px;">
+                    <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px;line-height:1.6;">
+                        공지로 게시된 글은 <b style="color:var(--text-heading);">자동으로 광장 상단 고정</b>되며 <b style="color:#FF0000;">📢 공지 배지</b>가 붙습니다.
+                    </p>
+
+                    <label style="font-size:13px;font-weight:600;color:var(--text-heading);">게시판</label>
+                    <select id="annBoard" class="input" style="margin:6px 0 14px;">
+                        <option value="tip">💡 꿀팁&amp;질문</option>
+                        <option value="brag">🔥 수익/성과 인증</option>
+                        <option value="review">🎬 제작후기</option>
+                        <option value="slump">🌧 슬럼프방</option>
+                    </select>
+
+                    <label style="font-size:13px;font-weight:600;color:var(--text-heading);">제목 (2~80자)</label>
+                    <input id="annTitle" type="text" maxlength="80" class="input" placeholder="공지 제목" style="margin:6px 0 14px;" />
+
+                    <label style="font-size:13px;font-weight:600;color:var(--text-heading);">본문 (이미지 드래그-드롭 / 유튜브 첨부 가능, 20자 이상)</label>
+                    {# [v5.4.3] textarea → Quill — 광장 글쓰기 모달과 동일 패턴 (이미지 드래그/유튜브) #}
+                    <div style="margin:6px 0 14px;">
+                        <div id="annQuillToolbar"></div>
+                        <div id="annQuillEditor"></div>
+                    </div>
+                    <input type="file" id="annImageInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden onchange="annUploadImage(this)" multiple>
+
+                    <div id="annMsg" style="font-size:13px;margin-bottom:10px;"></div>
+
+                    <div style="display:flex;gap:8px;justify-content:flex-end;">
+                        <button class="cbtn cbtn-secondary" onclick="annResetForm()">초기화</button>
+                        <button class="cbtn cbtn-primary" onclick="submitAnnouncement()">📢 공지 게시</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    {# [v5.4.3] 유튜브 링크 첨부 모달 — community/index.html 패턴 그대로 #}
+    <div id="annYtModal" class="fixed inset-0 hidden z-[150] items-center justify-center" style="background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:20px;">
+        <div style="background:var(--bg-modal);border:1px solid var(--border-main);border-radius:12px;padding:24px;max-width:480px;width:100%;box-shadow:var(--shadow-modal);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+                <span class="material-symbols-outlined" style="font-size:22px;color:#FF0000;">smart_display</span>
+                <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--text-heading);">유튜브 영상 첨부</h3>
+                <button onclick="annCloseYtModal()" style="margin-left:auto;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:22px;line-height:1;padding:2px 8px;">×</button>
+            </div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.55;">
+                유튜브 영상 URL 을 붙여넣으세요. 본문에 자동으로 영상 플레이어가 임베드됩니다.
+            </div>
+            <input id="annYtInput" type="text" placeholder="https://youtu.be/xxxxxxxxxxx"
+                style="width:100%;padding:11px 14px;border:1px solid var(--border-main);background:var(--bg-input);color:var(--text-main);border-radius:8px;font-size:14px;outline:none;" />
+            <div id="annYtMsg" style="font-size:12.5px;margin-top:8px;color:var(--text-muted);min-height:18px;"></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px;">
+                <button onclick="annCloseYtModal()" class="cbtn cbtn-secondary" style="padding:9px 16px;">취소</button>
+                <button onclick="annConfirmYt()" class="cbtn cbtn-primary" style="padding:9px 18px;">첨부</button>
+            </div>
+        </div>
+    </div>
+
+    {# [v5.4.3] 이미지 업로드 진행 모달 #}
+    <div id="annImgModal" class="fixed inset-0 hidden z-[150] items-center justify-center" style="background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:20px;">
+        <div style="background:var(--bg-modal);border:1px solid var(--border-main);border-radius:12px;padding:24px;max-width:480px;width:100%;box-shadow:var(--shadow-modal);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+                <span class="material-symbols-outlined" style="font-size:22px;color:#FF0000;">image</span>
+                <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--text-heading);" id="annImgTitle">이미지 업로드</h3>
+                <button onclick="annCloseImgModal()" style="margin-left:auto;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:22px;line-height:1;padding:2px 8px;">×</button>
+            </div>
+            <div style="font-size:14px;color:var(--text-main);text-align:center;padding:20px 0;">
+                <div id="annImgSpinner" style="margin:0 auto 14px;border:3px solid var(--border-main);border-left-color:#FF0000;border-radius:50%;width:32px;height:32px;animation:spin 1s linear infinite;"></div>
+                <div id="annImgMsg" style="color:var(--text-muted);font-size:13.5px;">파일 업로드 중...</div>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);text-align:center;line-height:1.5;border-top:1px solid var(--border-light);padding-top:12px;margin-top:8px;">
+                지원: PNG · JPG · GIF · WebP / 최대 5MB
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function escapeHtml(s) {
+            return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+        function switchTab(name) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+            document.querySelectorAll('.tab-section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+            if (name === 'reports') loadReports('pending');
+            if (name === 'users') loadUsers();
+            if (name === 'dashboard') loadStats();
+        }
+        document.querySelectorAll('.admin-tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+
+        /* === 통계 === */
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/admin/community/stats');
+                const data = await res.json();
+                if (!data.success) return;
+                const p = data.posts || {}, u = data.users || {}, r = data.reports || {};
+                document.getElementById('stTotalPosts').textContent = (p.total||0).toLocaleString();
+                document.getElementById('stTodayPosts').textContent = (p.today||0).toLocaleString();
+                document.getElementById('stWeekPosts').textContent = (p.week||0).toLocaleString();
+                document.getElementById('stVerifiedPosts').textContent = (p.verified||0).toLocaleString();
+                document.getElementById('stTotalUsers').textContent = (u.total||0).toLocaleString();
+                document.getElementById('stInstructors').textContent = (u.instructors||0).toLocaleString();
+                document.getElementById('stBannedUsers').textContent = (u.banned||0).toLocaleString();
+                document.getElementById('stPendingReports').textContent = (r.pending||0).toLocaleString();
+                const badge = document.getElementById('pendingBadge');
+                if (badge) {
+                    if (r.pending > 0) { badge.textContent = r.pending; badge.style.display = 'inline-flex'; }
+                    else { badge.style.display = 'none'; }
+                }
+            } catch(e) {}
+        }
+
+        /* === 신고 큐 === */
+        async function loadReports(status='pending') {
+            const list = document.getElementById('reportsList');
+            list.innerHTML = '<div class="empty-state">불러오는 중...</div>';
+            document.querySelector('.admin-tab-pending')?.classList.toggle('cbtn-primary', status==='pending');
+            document.querySelector('.admin-tab-pending')?.classList.toggle('cbtn-secondary', status!=='pending');
+            document.querySelector('.admin-tab-resolved')?.classList.toggle('cbtn-primary', status==='resolved');
+            document.querySelector('.admin-tab-resolved')?.classList.toggle('cbtn-secondary', status!=='resolved');
+            try {
+                const res = await fetch('/api/admin/community/reports?status=' + encodeURIComponent(status));
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error);
+                if (!data.reports.length) {
+                    list.innerHTML = '<div class="empty-state">' + (status==='pending' ? '✅ 대기 신고가 없어요. 평화로운 상태!' : '아직 처리된 신고가 없어요.') + '</div>';
+                    return;
+                }
+                list.innerHTML = data.reports.map(r => {
+                    const statusBadge = r.status === 'pending' ? '<span class="badge-status badge-pending">대기</span>' : '<span class="badge-status badge-resolved">처리됨</span>';
+                    const targetType = r.target_type === 'post' ? '글' : '댓글';
+                    const targetLink = r.target_type === 'post'
+                        ? `/community/post/${escapeHtml(r.target_id||'')}`
+                        : (r.target_post_id ? `/community/post/${escapeHtml(r.target_post_id)}` : '#');
+                    const deletedTag = r.target_deleted ? ' <span class="badge-status badge-banned">삭제됨</span>' : '';
+                    const actions = status === 'pending' ? `
+                        <button class="cbtn cbtn-danger" onclick="forceDeleteReportTarget('${escapeHtml(r.id)}','${escapeHtml(r.target_type)}','${escapeHtml(r.target_id)}')">🗑 삭제</button>
+                        <button class="cbtn cbtn-secondary" onclick="dismissReport('${escapeHtml(r.id)}')">기각</button>
+                        <a class="cbtn cbtn-secondary" href="${targetLink}" target="_blank">대상 보기</a>
+                    ` : `<a class="cbtn cbtn-secondary" href="${targetLink}" target="_blank">대상 보기</a>`;
+                    return `
+                        <div class="data-row">
+                            <div class="col-main">
+                                <div style="font-weight:600;font-size:14px;color:var(--text-heading);">
+                                    ${statusBadge} ${targetType} 신고 ${deletedTag}
+                                </div>
+                                <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">
+                                    대상: ${escapeHtml(r.target_preview || r.target_id || '?')} · 작성자: ${escapeHtml(r.target_author||'?')}
+                                </div>
+                                <div style="font-size:13px;margin-top:6px;color:var(--text-main);">
+                                    사유: ${escapeHtml(r.reason||'')}
+                                </div>
+                                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">
+                                    신고자: ${escapeHtml(r.reporter_email||'')} · ${escapeHtml(r.time_ago||'')}
+                                </div>
+                            </div>
+                            <div class="col-actions">${actions}</div>
+                        </div>
+                    `;
+                }).join('');
+            } catch(e) {
+                list.innerHTML = '<div class="empty-state">불러오기 실패</div>';
+            }
+        }
+        async function dismissReport(id) {
+            if (!confirm('신고를 기각 처리할까요?')) return;
+            try {
+                const res = await fetch('/api/admin/community/reports/' + id + '/resolve', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({action:'dismissed'}),
+                });
+                const d = await res.json();
+                if (d.success) loadReports('pending');
+                else alert(d.error||'실패');
+            } catch(e) { alert('서버 오류'); }
+        }
+        async function forceDeleteReportTarget(reportId, targetType, targetId) {
+            if (!confirm(`이 ${targetType==='post'?'글':'댓글'}을 강제 삭제하시겠습니까?\n사용자 글이 사라집니다.`)) return;
+            const url = targetType === 'post'
+                ? '/api/admin/community/posts/' + targetId + '/force_delete'
+                : '/api/admin/community/comments/' + targetId + '/force_delete';
+            try {
+                const res = await fetch(url, { method:'POST' });
+                const d = await res.json();
+                if (!d.success) { alert(d.error||'삭제 실패'); return; }
+                // 신고도 처리됨으로 표시
+                await fetch('/api/admin/community/reports/' + reportId + '/resolve', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({action:'deleted'}),
+                });
+                loadReports('pending');
+                loadStats();
+            } catch(e) { alert('서버 오류'); }
+        }
+
+        /* === 사용자 관리 === */
+        let __allUsers = [];
+        async function loadUsers() {
+            const list = document.getElementById('usersList');
+            list.innerHTML = '<div class="empty-state">불러오는 중...</div>';
+            try {
+                const res = await fetch('/api/admin/community/users/recent');
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error);
+                __allUsers = data.users || [];
+                renderUsers();
+            } catch(e) { list.innerHTML = '<div class="empty-state">불러오기 실패</div>'; }
+        }
+        function renderUsers() {
+            const filter = (document.getElementById('userSearch')?.value || '').trim().toLowerCase();
+            const filtered = filter
+                ? __allUsers.filter(u => (u.email||'').toLowerCase().includes(filter) || (u.nickname||'').toLowerCase().includes(filter))
+                : __allUsers;
+            const list = document.getElementById('usersList');
+            if (!filtered.length) { list.innerHTML = '<div class="empty-state">사용자 없음</div>'; return; }
+            list.innerHTML = filtered.map(u => {
+                const email = u.email || '';
+                const banned = u.banned;
+                const isInstructor = u.is_instructor;
+                const tags = [];
+                if (banned) tags.push('<span class="badge-status badge-banned">차단</span>');
+                if (isInstructor) tags.push('<span class="badge-status badge-instructor">🎓 강사</span>');
+                if (u.is_admin) tags.push('<span class="badge-status badge-pending" style="background:rgba(255,0,0,.16);color:#dc2626;">🛡 관리자</span>');
+                return `
+                    <div class="data-row">
+                        <div class="col-main">
+                            <div style="font-weight:600;color:var(--text-heading);">
+                                ${escapeHtml(u.nickname||'(닉네임 없음)')} ${tags.join(' ')}
+                            </div>
+                            <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">${escapeHtml(email)}</div>
+                            ${banned ? `<div style="font-size:12px;color:#ef4444;margin-top:4px;">⚠ 사유: ${escapeHtml(u.banned_reason||'-')}</div>` : ''}
+                        </div>
+                        <div class="col-actions">
+                            ${banned
+                                ? `<button class="cbtn cbtn-secondary" onclick="unbanUser('${escapeHtml(email)}')">차단 해제</button>`
+                                : `<button class="cbtn cbtn-danger" onclick="banUser('${escapeHtml(email)}')">차단</button>`}
+                            ${isInstructor
+                                ? `<button class="cbtn cbtn-secondary" onclick="revokeInstructor('${escapeHtml(email)}')">강사 취소</button>`
+                                : `<button class="cbtn cbtn-secondary" onclick="grantInstructor('${escapeHtml(email)}')">🎓 강사 승인</button>`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        document.getElementById('userSearch')?.addEventListener('input', renderUsers);
+        async function banUser(email) {
+            const days = prompt('차단 기간 (일 단위, 0 = 영구):', '7');
+            if (days === null) return;
+            const reason = prompt('차단 사유 (사용자에게 표시됨):', '');
+            if (reason === null) return;
+            try {
+                const res = await fetch('/api/admin/community/users/' + encodeURIComponent(email) + '/ban', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({duration_days: parseInt(days,10)||0, reason: reason.trim()}),
+                });
+                const d = await res.json();
+                if (d.success) loadUsers();
+                else alert(d.error||'차단 실패');
+            } catch(e) { alert('서버 오류'); }
+        }
+        async function unbanUser(email) {
+            if (!confirm('차단을 해제할까요?')) return;
+            try {
+                const res = await fetch('/api/admin/community/users/' + encodeURIComponent(email) + '/unban', {method:'POST'});
+                const d = await res.json();
+                if (d.success) loadUsers();
+                else alert(d.error||'해제 실패');
+            } catch(e) { alert('서버 오류'); }
+        }
+        async function grantInstructor(email) {
+            const tier = prompt('검증된 월 수익 구간 (예: 100만+, 500만+, 비공개 가능):', '');
+            const subs = prompt('검증된 구독자 구간 (예: 1만+, 10만+, 비공개 가능):', '');
+            if (!confirm('이 사용자를 강사로 승인할까요?')) return;
+            try {
+                const res = await fetch('/api/admin/community/users/' + encodeURIComponent(email) + '/grant_instructor', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({verified_revenue_tier: tier||null, verified_subscribers_tier: subs||null}),
+                });
+                const d = await res.json();
+                if (d.success) loadUsers();
+                else alert(d.error||'승인 실패');
+            } catch(e) { alert('서버 오류'); }
+        }
+        async function revokeInstructor(email) {
+            if (!confirm('강사 자격을 취소할까요?')) return;
+            try {
+                const res = await fetch('/api/admin/community/users/' + encodeURIComponent(email) + '/revoke_instructor', {method:'POST'});
+                const d = await res.json();
+                if (d.success) loadUsers();
+                else alert(d.error||'취소 실패');
+            } catch(e) { alert('서버 오류'); }
+        }
+
+        /* === [v5.4.3] Quill 에디터 (공지 본문) — community/index.html 패턴 그대로 ===
+           Why: 운영자 공지에도 광장 글쓰기와 동일한 이미지 드래그/유튜브 첨부 기능 제공. */
+        let annQuill = null;
+        function annInitQuill() {
+            if (annQuill) return;
+            annQuill = new Quill('#annQuillEditor', {
+                theme: 'snow',
+                placeholder: '공지 내용을 입력하세요. 이미지·영상은 툴바에서 첨부하거나 드래그-드롭 할 수 있어요.',
+                modules: {
+                    toolbar: {
+                        container: [
+                            [{ 'header': [1, 2, 3, false] }],
+                            ['bold', 'italic', 'underline', 'strike'],
+                            [{ 'size': ['small', false, 'large', 'huge'] }],
+                            [{ 'color': [] }, { 'background': [] }],
+                            [{ 'align': [] }],
+                            [{ 'list': 'ordered' }, { 'list': 'bullet' }, 'blockquote'],
+                            ['link', 'image', 'video'],
+                            ['clean'],
+                        ],
+                        handlers: {
+                            image: () => document.getElementById('annImageInput').click(),
+                            video: () => annOpenYtModal(),
+                        },
+                    },
+                },
+            });
+
+            /* [v5.4.10] Quill 2.0 의 native 드래그-드롭/붙여넣기는 base64 data URL 인라인 임베드 → 50k 자 폭증.
+               drop/paste 를 가로채 강제로 /api/community/upload 경유 후 URL 로 삽입. */
+            const root = annQuill.root;
+            root.addEventListener('drop', (e) => {
+                const files = Array.from(e.dataTransfer?.files || []).filter(f => f.type.startsWith('image/'));
+                if (files.length === 0) return;
+                e.preventDefault(); e.stopPropagation();
+                annUploadImage({ files: files, value: '' });
+            }, true);
+            root.addEventListener('paste', (e) => {
+                const items = Array.from(e.clipboardData?.items || []);
+                const imageFiles = items.filter(it => it.kind === 'file' && it.type.startsWith('image/'))
+                                        .map(it => it.getAsFile()).filter(Boolean);
+                if (imageFiles.length === 0) return;
+                e.preventDefault(); e.stopPropagation();
+                annUploadImage({ files: imageFiles, value: '' });
+            }, true);
+            /* 안전망 — 어떤 경로로든 base64 data URL 이미지가 들어오면 업로드 경로로 변환 */
+            annQuill.on('text-change', () => {
+                const imgs = root.querySelectorAll('img[src^="data:image/"]');
+                if (imgs.length === 0) return;
+                imgs.forEach(async (imgEl) => {
+                    if (imgEl.dataset.uploading) return;
+                    imgEl.dataset.uploading = '1';
+                    try {
+                        const blob = await (await fetch(imgEl.src)).blob();
+                        const ext = (blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+                        const file = new File([blob], 'pasted.' + ext, { type: blob.type });
+                        const resized = await annResizeImage(file);
+                        const fd = new FormData(); fd.append('file', resized);
+                        const res = await fetch('/api/community/upload', { method: 'POST', body: fd });
+                        const data = await res.json();
+                        if (data.success && data.url) imgEl.src = data.url;
+                        else imgEl.remove();
+                    } catch (e) { imgEl.remove(); }
+                });
+            });
+        }
+
+        /* === 이미지 업로드 모달 === */
+        function annShowImgModal(state) {
+            const m = document.getElementById('annImgModal');
+            const sp = document.getElementById('annImgSpinner');
+            const msg = document.getElementById('annImgMsg');
+            const title = document.getElementById('annImgTitle');
+            m.classList.remove('hidden'); m.style.display = 'flex';
+            if (state.uploading) {
+                title.textContent = '이미지 업로드';
+                sp.style.display = 'block';
+                msg.style.color = 'var(--text-muted)';
+                msg.textContent = state.message || '파일 업로드 중...';
+            } else if (state.success) {
+                title.textContent = '✅ 업로드 완료';
+                sp.style.display = 'none';
+                msg.style.color = '#16a34a';
+                msg.textContent = '본문에 이미지가 첨부됐어요.';
+                setTimeout(annCloseImgModal, 1000);
+            } else {
+                title.textContent = '❌ 업로드 실패';
+                sp.style.display = 'none';
+                msg.style.color = '#ef4444';
+                msg.textContent = state.error || '업로드 중 오류가 발생했어요.';
+            }
+        }
+        function annCloseImgModal() {
+            const m = document.getElementById('annImgModal');
+            m.classList.add('hidden'); m.style.display = 'none';
+        }
+
+        /* [v5.4.3] 클라이언트 사이드 이미지 리사이즈 — index.html 과 동일.
+           Why: 4MB+ 이미지를 그대로 올리면 비용/대역폭 폭증. 1920px JPEG 0.85 로 평균 200~400KB. */
+        async function annResizeImage(file) {
+            if (file.size < 1024 * 1024 && file.type !== 'image/png') return file;
+            const MAX_DIM = 1920;
+            return new Promise((resolve) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    let { width, height } = img;
+                    if (width <= MAX_DIM && height <= MAX_DIM && file.size < 1.5 * 1024 * 1024) {
+                        resolve(file); return;
+                    }
+                    if (width > height) {
+                        if (width > MAX_DIM) { height = Math.round(height * MAX_DIM / width); width = MAX_DIM; }
+                    } else {
+                        if (height > MAX_DIM) { width = Math.round(width * MAX_DIM / height); height = MAX_DIM; }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width; canvas.height = height;
+                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                    const isPng = file.type === 'image/png';
+                    const outType = isPng ? 'image/png' : 'image/jpeg';
+                    const quality = outType === 'image/jpeg' ? 0.85 : undefined;
+                    canvas.toBlob((blob) => {
+                        if (!blob) { resolve(file); return; }
+                        const ext = isPng ? 'png' : 'jpg';
+                        const newFile = new File([blob], (file.name || 'image').replace(/\.[^.]+$/, '') + '.' + ext, { type: outType });
+                        resolve(newFile);
+                    }, outType, quality);
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+                img.src = url;
+            });
+        }
+
+        async function annUploadImage(input) {
+            const files = Array.from(input.files || []);
+            if (files.length === 0) return;
+            for (const rawFile of files) {
+                annShowImgModal({uploading: true, message: rawFile.name + ' 처리 중...'});
+                const file = await annResizeImage(rawFile);
+                if (file.size > 5 * 1024 * 1024) {
+                    annShowImgModal({uploading: false, success: false, error: rawFile.name + ' — 5MB 초과 (리사이즈 후에도)'});
+                    continue;
+                }
+                annShowImgModal({uploading: true, message: file.name + ' 업로드 중... (' + Math.round(file.size/1024) + 'KB)'});
+                const fd = new FormData();
+                fd.append('file', file);
+                try {
+                    const res = await fetch('/api/community/upload', { method: 'POST', body: fd });
+                    const data = await res.json();
+                    if (data.success) {
+                        const range = annQuill.getSelection(true) || { index: annQuill.getLength() };
+                        annQuill.insertEmbed(range.index, 'image', data.url, 'user');
+                        annQuill.setSelection(range.index + 1);
+                        annShowImgModal({uploading: false, success: true});
+                    } else {
+                        annShowImgModal({uploading: false, success: false, error: data.error || '업로드 실패'});
+                    }
+                } catch (e) {
+                    annShowImgModal({uploading: false, success: false, error: '서버 오류'});
+                }
+            }
+            input.value = '';
+        }
+
+        /* === 유튜브 링크 모달 === */
+        function annOpenYtModal() {
+            const m = document.getElementById('annYtModal');
+            m.classList.remove('hidden'); m.style.display = 'flex';
+            const input = document.getElementById('annYtInput');
+            input.value = '';
+            input.focus();
+            document.getElementById('annYtMsg').textContent = '';
+        }
+        function annCloseYtModal() {
+            const m = document.getElementById('annYtModal');
+            m.classList.add('hidden'); m.style.display = 'none';
+        }
+        function annYoutubeId(url) {
+            const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|v\/)|youtu\.be\/)([\w-]{11})/);
+            return m ? m[1] : null;
+        }
+        function annConfirmYt() {
+            const input = document.getElementById('annYtInput');
+            const msg = document.getElementById('annYtMsg');
+            const url = (input.value || '').trim();
+            if (!url) { msg.textContent='URL 을 입력해주세요.'; msg.style.color='#ef4444'; return; }
+            const vid = annYoutubeId(url);
+            if (!vid) { msg.textContent='유튜브 링크만 첨부 가능합니다.'; msg.style.color='#ef4444'; return; }
+            const embedUrl = 'https://www.youtube.com/embed/' + vid;
+            const range = annQuill.getSelection(true) || { index: annQuill.getLength() };
+            annQuill.insertEmbed(range.index, 'video', embedUrl, 'user');
+            annQuill.setSelection(range.index + 1);
+            annCloseYtModal();
+        }
+        document.addEventListener('keydown', e => {
+            const m = document.getElementById('annYtModal');
+            if (m && !m.classList.contains('hidden') && e.key === 'Enter') {
+                e.preventDefault();
+                annConfirmYt();
+            }
+        });
+
+        /* === 초기화 === */
+        function annResetForm() {
+            document.getElementById('annTitle').value = '';
+            if (annQuill) annQuill.setContents([]);
+            const msg = document.getElementById('annMsg');
+            if (msg) msg.textContent = '';
+        }
+
+        /* === 공지 게시 === */
+        async function submitAnnouncement() {
+            const title = document.getElementById('annTitle').value.trim();
+            // [v5.4.3] textarea → Quill — innerHTML 을 그대로 전송 (서버에서 bleach sanitize)
+            const html = annQuill ? annQuill.root.innerHTML : '';
+            const textOnly = annQuill ? annQuill.getText().trim() : '';
+            const board = document.getElementById('annBoard').value;
+            const msg = document.getElementById('annMsg');
+            if (title.length < 2) { msg.textContent='⚠ 제목 부족'; msg.style.color='#ef4444'; return; }
+            if (textOnly.length < 20) { msg.textContent='⚠ 본문 20자 이상'; msg.style.color='#ef4444'; return; }
+            try {
+                const res = await fetch('/api/admin/community/announce', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({title, content: html, board}),
+                });
+                const d = await res.json();
+                if (d.success) {
+                    msg.textContent='✅ 공지 게시 완료';
+                    msg.style.color='#16a34a';
+                    setTimeout(() => { location.href = '/community/post/' + d.id; }, 800);
+                } else {
+                    msg.textContent='❌ ' + (d.error||'실패');
+                    msg.style.color='#ef4444';
+                }
+            } catch(e) { msg.textContent='❌ 서버 오류'; msg.style.color='#ef4444'; }
+        }
+
+        /* === Init === */
+        loadStats();
+        annInitQuill();
+    </script>
+</body>
+</html>

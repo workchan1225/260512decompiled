@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8" />
+    <title>Grok 가이드 영상으로 이동 중...</title>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <!-- [v7.5.1] grok_video 페이지를 YouTube 가이드 영상으로 자동 리다이렉트 -->
+    <!-- Why: 기존 텍스트 가이드는 코드 변경마다 손봐야 했음. 영상 1개로 통일하면 유지보수 0. -->
+    <meta http-equiv="refresh" content="0; url=https://youtu.be/hFlkggP9r9I">
+    <style>
+        body { font-family: 'Inter', -apple-system, sans-serif; background: #0f0f13; color: #f8fafc;
+               min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; }
+        .box { text-align: center; padding: 32px; }
+        .spinner { width: 32px; height: 32px; border: 3px solid #2d2d3b; border-top-color: #FF0000;
+                   border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        a { color: #fbbf24; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div class="spinner"></div>
+        <p>크롬 확장 설치 가이드 영상으로 이동 중...</p>
+        <p style="margin-top: 12px; font-size: 13px; color: #94a3b8;">
+            자동으로 안 넘어가면 <a href="https://youtu.be/hFlkggP9r9I">여기 클릭</a>
+        </p>
+    </div>
+    <script>
+        // 보조 redirect (meta refresh 가 차단되는 환경 대응)
+        setTimeout(function() { window.location.replace('https://youtu.be/hFlkggP9r9I'); }, 300);
+    </script>
+</body>
+</html>

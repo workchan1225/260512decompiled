@@ -1,0 +1,778 @@
+<!-- Chatbot Widget -->
+<style>
+    /* Chat Widget Styles */
+    #chatbot-widget {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 9999;
+        font-family: 'Pretendard', sans-serif;
+    }
+
+    #chatbot-fab {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: transparent;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        color: white;
+        animation: fab-pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes fab-pulse {
+
+        0%,
+        100% {
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+        }
+
+        50% {
+            box-shadow: 0 4px 22px rgba(0, 0, 0, 0.25);
+        }
+    }
+
+    #chatbot-fab:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        animation: none;
+    }
+
+    #kakao-fab:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    #chatbot-fab .material-symbols-outlined {
+        font-size: 28px;
+    }
+
+    #chatbot-unread {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 16px;
+        height: 16px;
+        background-color: #ef4444;
+        border-radius: 50%;
+        border: 2px solid white;
+        display: none;
+    }
+
+    /* Chat Window */
+    #chatbot-window {
+        position: absolute;
+        bottom: 80px;
+        right: 0;
+        width: 360px;
+        height: 550px;
+        background-color: #1e293b;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(20px) scale(0.95);
+        transform-origin: bottom right;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    #chatbot-window.open {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+    }
+
+    #chatbot-header {
+        background: linear-gradient(to right, #1e293b, #0f172a);
+        padding: 16px;
+        border-bottom: 1px solid #334155;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: white;
+    }
+
+    #chatbot-messages {
+        flex: 1;
+        padding: 16px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background-color: #0f172a;
+    }
+
+    #chatbot-messages::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #chatbot-messages::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 4px;
+    }
+
+    /* Message Bubbles */
+    .msg-bubble {
+        max-width: 85%;
+        padding: 10px 14px;
+        border-radius: 16px;
+        font-size: 14px;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+
+    .msg-bot {
+        align-self: flex-start;
+        background-color: #1e293b;
+        color: #e2e8f0;
+        border-bottom-left-radius: 4px;
+        border: 1px solid #334155;
+    }
+
+    .msg-user {
+        align-self: flex-end;
+        background-color: #2563eb;
+        color: white;
+        border-bottom-right-radius: 4px;
+    }
+
+    .msg-system {
+        align-self: center;
+        background-color: transparent;
+        color: #64748b;
+        font-size: 12px;
+        margin: 4px 0;
+    }
+
+
+
+    .chatbot-menu-btn {
+        background-color: #1e293b;
+        border: 1px solid #3b82f6;
+        color: #60a5fa;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+        text-align: left;
+        transition: background-color 0.2s, color 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .chatbot-menu-btn:hover {
+        background-color: #3b82f6;
+        color: white;
+    }
+
+    #chatbot-agent-btn.disabled {
+        border-color: #475569;
+        color: #94a3b8;
+        cursor: not-allowed;
+    }
+
+    #chatbot-agent-btn.disabled:hover {
+        background-color: #1e293b;
+    }
+
+    /* Input Area */
+    #chatbot-input-area {
+        padding: 12px;
+        background-color: #1e293b;
+        border-top: 1px solid #334155;
+        display: none;
+    }
+
+    #chatbot-form {
+        display: flex;
+        gap: 8px;
+    }
+
+    #chat-input-field {
+        flex: 1;
+        background-color: #0f172a;
+        border: 1px solid #334155;
+        color: white;
+        padding: 10px 14px;
+        border-radius: 20px;
+        font-size: 14px;
+        outline: none;
+    }
+
+    #chat-input-field:focus {
+        border-color: #3b82f6;
+    }
+
+    #chat-send-btn {
+        background-color: #3b82f6;
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    #chat-send-btn:hover {
+        background-color: #2563eb;
+    }
+
+    @media (max-width: 640px) {
+        #chatbot-window {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 100vw;
+            height: 100vh;
+            border-radius: 0;
+            z-index: 10000;
+        }
+    }
+</style>
+
+<div id="chatbot-widget">
+    <!-- Chat Window -->
+    <div id="chatbot-window">
+        <div id="chatbot-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div
+                    style="width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                    <img src="/static/images/chatbot_icon.png" style="width: 100%; height: 100%; object-fit: cover;" alt="챗봇">
+                </div>
+                <div>
+                    <h3 style="font-size: 15px; font-weight: 600; margin: 0;">튜브업 고객센터</h3>
+                    <p style="font-size: 12px; color: #94a3b8; margin: 0;" id="chat-status-text">무엇을 도와드릴까요?</p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button id="chatbot-back-btn"
+                    style="background: none; border: none; color: #94a3b8; cursor: pointer; display: none;"
+                    title="처음으로">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </button>
+                <button id="chatbot-close-btn" style="background: none; border: none; color: #94a3b8; cursor: pointer;"
+                    title="닫기">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Home View -->
+        <div id="chatbot-home-view"
+            style="flex: 1; display: flex; flex-direction: column; background-color: #0f172a; padding: 20px; align-items: center; justify-content: center;">
+            <div style="margin-bottom: 32px; text-align: center;">
+                <div
+                    style="width: 72px; height: 72px; border-radius: 50%; overflow: hidden; margin: 0 auto 16px auto; box-shadow: 0 8px 16px rgba(255, 0, 0, 0.3);">
+                    <img src="/static/images/chatbot_icon.png" style="width: 100%; height: 100%; object-fit: cover;" alt="챗봇">
+                </div>
+                <h2 style="font-size: 20px; font-weight: 700; color: white; margin: 0 0 8px 0;">튜브업 고객센터</h2>
+                <p style="font-size: 14px; color: #94a3b8; margin: 0; line-height: 1.5;">원하시는 문의 유형을 선택해 주세요.<br>AI 챗봇과
+                    상담원이 도와드립니다.</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 280px;">
+                <button class="chatbot-menu-btn" data-action="ask_ai" style="padding: 14px 16px;">
+                    <span style="font-size: 18px;">🤖</span> 챗봇에 문의하기
+                </button>
+                <button class="chatbot-menu-btn" data-action="suggestion" style="padding: 14px 16px;">
+                    <span style="font-size: 18px;">💡</span> 개발자에게 제안하기
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat View -->
+        <div id="chatbot-chat-view" style="display: none; flex: 1; flex-direction: column; overflow: hidden;">
+            <div id="chatbot-messages">
+                <!-- Messages will be appended here dynamically -->
+            </div>
+
+            <div id="chatbot-input-area">
+                <div id="image-preview-container"
+                    style="display: none; padding-bottom: 8px; position: relative; max-width: max-content;">
+                    <img id="image-preview" src="#" alt="Preview"
+                        style="max-height: 80px; border-radius: 8px; border: 1px solid #334155; display: block;">
+                    <button id="clear-image-btn"
+                        style="position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.5);"
+                        title="이미지 삭제">
+                        <span class="material-symbols-outlined" style="font-size: 14px;">close</span>
+                    </button>
+                </div>
+                <form id="chatbot-form" style="display: flex; gap: 8px; align-items: flex-end;">
+                    <label for="chat-image-input"
+                        style="cursor: pointer; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background-color: #1e293b; border-radius: 50%; color: #94a3b8; transition: background-color 0.2s, color 0.2s; flex-shrink: 0;"
+                        title="이미지 첨부">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">add_photo_alternate</span>
+                    </label>
+                    <input type="file" id="chat-image-input" accept="image/*" style="display: none;">
+
+                    <input type="text" id="chat-input-field" placeholder="메시지를 입력하세요..." autocomplete="off">
+                    <button type="submit" id="chat-send-btn" style="flex-shrink: 0;">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">send</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Contact Form View -->
+        <div id="chatbot-contact-view"
+            style="display: none; flex: 1; flex-direction: column; overflow-y: auto; padding: 20px; background-color: #0f172a; gap: 12px;">
+            <div>
+                <h3 style="font-size: 16px; font-weight: 700; color: white; margin: 0 0 6px 0;">📬 문의 남기기</h3>
+                <p style="font-size: 13px; color: #94a3b8; margin: 0; line-height: 1.5;">상담원이 상시 답변이 곤란할 수 있습니다.<br>아래 내용을 남겨주시면 이메일로 답변드리겠습니다.</p>
+            </div>
+            <div>
+                <label style="font-size: 12px; color: #64748b; margin-bottom: 4px; display: block;">이름</label>
+                <input type="text" id="contact-name" placeholder="이름 (선택)"
+                    style="width:100%; background:#1e293b; border:1px solid #334155; color:white; padding:10px 14px; border-radius:10px; font-size:14px; outline:none; box-sizing:border-box;">
+            </div>
+            <div>
+                <label style="font-size: 12px; color: #64748b; margin-bottom: 4px; display: block;">이메일 *</label>
+                <input type="email" id="contact-email" placeholder="답변받을 이메일 주소"
+                    style="width:100%; background:#1e293b; border:1px solid #334155; color:white; padding:10px 14px; border-radius:10px; font-size:14px; outline:none; box-sizing:border-box;">
+            </div>
+            <div>
+                <label style="font-size: 12px; color: #64748b; margin-bottom: 4px; display: block;">문의사항 *</label>
+                <textarea id="contact-message" placeholder="문의 내용을 자세히 입력해 주세요" rows="4"
+                    style="width:100%; background:#1e293b; border:1px solid #334155; color:white; padding:10px 14px; border-radius:10px; font-size:14px; outline:none; resize:none; box-sizing:border-box; font-family:inherit;"></textarea>
+            </div>
+            <button id="contact-submit-btn" onclick="submitContactForm()"
+                style="background:#3b82f6; color:white; border:none; padding:12px; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer;">
+                📨 문의 제출하기
+            </button>
+            <p id="contact-result" style="font-size:12px; text-align:center; color:#94a3b8; display:none;"></p>
+        </div>
+    </div>
+
+    <!-- KakaoTalk Open Chat -->
+    <a id="kakao-fab" href="https://open.kakao.com/o/gHad6gni" target="_blank" rel="noopener"
+       title="카카오 오픈채팅 문의"
+       style="display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:50%;background:#FEE500;box-shadow:0 4px 14px rgba(0,0,0,0.15);cursor:pointer;transition:transform 0.2s;margin-bottom:10px;text-decoration:none;">
+        <svg width="30" height="30" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+            <path d="M128 36C70.6 36 24 72.2 24 116.8c0 29 19.5 54.4 48.8 68.8-2.1 7.8-7.6 28.3-8.7 32.7-.1.5-.1 1 .1 1.4.3.5.8.7 1.3.7.5 0 1-.2 1.4-.5 5.8-3.9 38.8-26.4 45-30.7 5.3.7 10.7 1.1 16.1 1.1 57.4 0 104-36.2 104-80.8S185.4 36 128 36z" fill="#3C1E1E"/>
+        </svg>
+    </a>
+
+    <!-- FAB -->
+    <div id="chatbot-fab">
+        <img src="/static/images/chatbot_icon.png" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover;" alt="챗봇">
+        <div id="chatbot-unread"></div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const fab = document.getElementById('chatbot-fab');
+        const win = document.getElementById('chatbot-window');
+        const closeBtn = document.getElementById('chatbot-close-btn');
+        const messagesBox = document.getElementById('chatbot-messages');
+        const inputArea = document.getElementById('chatbot-input-area');
+        const homeView = document.getElementById('chatbot-home-view');
+        const chatView = document.getElementById('chatbot-chat-view');
+        const chatForm = document.getElementById('chatbot-form');
+        const chatInput = document.getElementById('chat-input-field');
+        const unreadIndicator = document.getElementById('chatbot-unread');
+        const backBtn = document.getElementById('chatbot-back-btn');
+
+        const imageInput = document.getElementById('chat-image-input');
+        const imagePreviewContainer = document.getElementById('image-preview-container');
+        const imagePreview = document.getElementById('image-preview');
+        const clearImageBtn = document.getElementById('clear-image-btn');
+        let currentImageBase64 = null;
+
+        let chatSocket = null;
+        let isOpen = false;
+        let mode = 'MENU'; // MENU, AI, SUGGESTION, HUMAN
+        let handoffAllowed = false;
+        let handoffShown = false; // 상담원 연결 버튼 중복 표시 방지
+
+        // Google user identity from Jinja2 context
+        const chatUserName = "{% if user_info is defined and user_info and user_info.name %}{{ user_info.name }}{% endif %}";
+        const chatUserEmail = "{% if user_info is defined and user_info and user_info.email %}{{ user_info.email }}{% endif %}";
+        const chatDisplayName = chatUserName || chatUserEmail || '';
+
+        // Visitor ID: 로그인 유저면 이메일 기반 ID (계정별 분리), 비로그인이면 localStorage 랜덤 ID
+        let visitorId;
+        if (chatUserEmail) {
+            // 이메일을 안전한 ID로 변환 (btoa + 영숫자만 추출)
+            visitorId = 'u_' + btoa(unescape(encodeURIComponent(chatUserEmail)))
+                             .replace(/[^a-zA-Z0-9]/g, '').substring(0, 20);
+        } else {
+            visitorId = localStorage.getItem('chatbot_visitor_id');
+            if (!visitorId) {
+                visitorId = Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+                localStorage.setItem('chatbot_visitor_id', visitorId);
+            }
+        }
+
+        // Image Handling
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                alert('이미지 파일만 업로드 가능합니다.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    // Resize/Compress
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    const max_size = 1024; // max dimension
+
+                    if (width > height) {
+                        if (width > max_size) {
+                            height = Math.round((height * max_size) / width);
+                            width = max_size;
+                        }
+                    } else {
+                        if (height > max_size) {
+                            width = Math.round((width * max_size) / height);
+                            height = max_size;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // Get base64
+                    const base64Str = canvas.toDataURL('image/jpeg', 0.8);
+
+                    // Show preview
+                    currentImageBase64 = base64Str;
+                    imagePreview.src = base64Str;
+                    imagePreviewContainer.style.display = 'block';
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        clearImageBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            clearImage();
+        });
+
+        function clearImage() {
+            currentImageBase64 = null;
+            imageInput.value = '';
+            imagePreview.src = '#';
+            imagePreviewContainer.style.display = 'none';
+        }
+
+        // Open / Close
+        let historyLoaded = false;
+        fab.addEventListener('click', async () => {
+            isOpen = true;
+            win.classList.add('open');
+            unreadIndicator.style.display = 'none';
+            fab.style.display = 'none';
+
+            // Connect socket only when opened first time
+            if (!chatSocket) {
+                initSocket();
+            }
+
+            // 이전 대화 기록 복원 (최초 1회)
+            if (!historyLoaded) {
+                historyLoaded = true;
+                try {
+                    const res = await fetch(`/api/chatbot_history?visitor_id=${encodeURIComponent(visitorId)}`);
+                    const data = await res.json();
+                    if (data.history && data.history.length > 0) {
+                        // 이전 메시지가 있으면 MENU → AI 모드로 전환
+                        mode = 'AI';
+                        document.getElementById('home-view').classList.add('hidden');
+                        document.getElementById('chat-view').classList.remove('hidden');
+                        const header = document.getElementById('chat-header-title');
+                        if (header) header.textContent = 'AI 상담';
+
+                        data.history.forEach(h => {
+                            let sender = h.role === 'user' ? 'User' : 'Bot';
+                            let content = '';
+                            if (h.image) {
+                                content += `<img src="${h.image}" style="max-height:150px;border-radius:8px;margin-bottom:6px;max-width:100%;display:block;">`;
+                            }
+                            if (h.text) content += h.text;
+                            if (content) appendMessage(sender, content);
+                        });
+                        // 이전 기록 구분선
+                        const sep = document.createElement('div');
+                        sep.style.cssText = 'text-align:center;margin:8px 0;color:#64748b;font-size:11px;';
+                        sep.textContent = '── 이전 대화 내역 ──';
+                        messagesBox.insertBefore(sep, messagesBox.firstChild);
+                    }
+                } catch (e) { console.warn('History load failed', e); }
+            }
+        });
+
+        closeBtn.addEventListener('click', () => {
+            isOpen = false;
+            win.classList.remove('open');
+            fab.style.display = 'flex';
+            // X 버튼으로 닫을 때만 관리자에게 오프라인 알림
+            if (chatSocket && chatSocket.connected) {
+                chatSocket.emit('user_closed_chat');
+            }
+        });
+
+        backBtn.addEventListener('click', () => {
+            mode = 'MENU';
+
+            // 상담원 연결 버튼 플래그 리셋 (재진입 시 다시 표시 가능하도록)
+            handoffShown = false;
+            handoffAllowed = false;
+
+            // Switch views
+            homeView.style.display = 'flex';
+            chatView.style.display = 'none';
+            document.getElementById('chatbot-contact-view').style.display = 'none';
+            inputArea.style.display = 'none';
+            backBtn.style.display = 'none';
+
+            document.getElementById('chat-status-text').innerText = '무엇을 도와드릴까요?';
+        });
+
+        // Menu Actions
+        document.querySelectorAll('.chatbot-menu-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Ignore if clicked on a disabled button
+                if (btn.classList.contains('disabled')) return;
+
+                const action = e.currentTarget.dataset.action;
+
+                // Clear previous messages when starting a new session
+                messagesBox.innerHTML = '';
+
+                // Switch Views
+                homeView.style.display = 'none';
+                chatView.style.display = 'flex';
+                inputArea.style.display = 'block';
+                backBtn.style.display = 'block';
+
+                if (action === 'ask_ai') {
+                    mode = 'AI';
+                    document.getElementById('chat-status-text').innerText = 'AI 상담원과 대화 중입니다';
+                    appendMessage('Bot', '안녕하세요! 무엇을 도와드릴까요? 편하게 말씀해 주세요. 😊');
+                    chatInput.focus();
+                } else if (action === 'suggestion') {
+                    mode = 'SUGGESTION';
+                    document.getElementById('chat-status-text').innerText = '개발자에게 제안하기';
+                    appendMessage('System', '개선사항이나 버그, 추가되었으면 하는 기능을 자유롭게 남겨주세요. 개발팀에서 꼼꼼히 확인하겠습니다! 💡');
+                    chatInput.focus();
+                }
+            });
+        });
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = chatInput.value.trim();
+            const hasImage = !!currentImageBase64;
+
+            if (!text && !hasImage) return;
+
+            let displayHtml = text;
+            if (hasImage) {
+                displayHtml = `<img src="${currentImageBase64}" style="max-height: 150px; border-radius: 8px; margin-bottom: 8px; max-width: 100%; display: block;">` + displayHtml;
+            }
+            appendMessage('User', displayHtml);
+            chatInput.value = '';
+
+            if (mode === 'AI') {
+                // Show loading indicator
+                const loadingDiv = document.createElement('div');
+                loadingDiv.className = 'msg-bubble msg-bot';
+                loadingDiv.id = 'chat-loading';
+                loadingDiv.innerHTML = '...<span style="animation: blink 1s infinite">.</span>';
+                messagesBox.appendChild(loadingDiv);
+                messagesBox.scrollTop = messagesBox.scrollHeight;
+
+                try {
+                    const res = await fetch('/api/chatbot', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: text, visitor_id: visitorId, image: currentImageBase64, email: chatUserEmail })
+                    });
+                    const data = await res.json();
+                    const loadingEl = document.getElementById('chat-loading');
+                    if (loadingEl) loadingEl.remove();
+                    if (data.reply) {
+                        // ##HANDOFF## 마커 감지 - 마커 제거 후 표시, 버튼 생성
+                        const hasHandoff = data.reply.includes('##HANDOFF##');
+                        const cleanReply = data.reply.replace('##HANDOFF##', '').trim();
+                        appendMessage('Bot', cleanReply);
+                        if (!isOpen) unreadIndicator.style.display = 'block';
+                        if (hasHandoff && !handoffShown) {
+                            handoffAllowed = true;
+                            handoffShown = true;
+                            showHandoffButton();
+                        }
+                    }
+                } catch (err) {
+                    const loadingEl = document.getElementById('chat-loading');
+                    if (loadingEl) loadingEl.remove();
+                    appendMessage('Bot', '죄송합니다, 일시적인 오류가 발생했습니다. 다시 시도해주세요.');
+                }
+            } else if (mode === 'SUGGESTION') {
+                if (chatSocket) {
+                    chatSocket.emit('developer_suggestion', { suggestion: text, image: currentImageBase64 });
+                }
+            } else if (mode === 'HUMAN') {
+                // 상담원 연결 모드: 소켓으로 메시지 전송 (관리자에게 전달됨)
+                if (chatSocket) {
+                    chatSocket.emit('user_message', { message: text, image: currentImageBase64 });
+                }
+            }
+
+            clearImage();
+        });
+
+        function initSocket() {
+            chatSocket = io({
+                transports: ['polling'],
+                autoConnect: true,
+                reconnection: true,
+                reconnectionDelay: 1000,
+                reconnectionAttempts: 10,
+                query: { visitor_id: visitorId, nickname: chatDisplayName, email: chatUserEmail }
+            });
+
+            chatSocket.on('connect', () => {
+                console.log("Chat connected:", chatSocket.id);
+                // 재연결 시 visitor_id 재등록을 위해 ping
+                chatSocket.emit('ping_alive', { visitor_id: visitorId });
+            });
+
+            // 30초마다 heartbeat - 소켓 연결 유지
+            setInterval(() => {
+                if (chatSocket && chatSocket.connected) {
+                    chatSocket.emit('ping_alive', { visitor_id: visitorId });
+                }
+            }, 25000);
+
+            // Incoming messages
+            chatSocket.on('bot_reply', (data) => {
+                // Ignore the initial connection greeting if we are still in MENU mode
+                if (data.message.includes('무엇을 도와드릴까요?') && mode === 'MENU') return;
+                appendMessage('Bot', data.message);
+                if (!isOpen) unreadIndicator.style.display = 'block';
+            });
+
+            chatSocket.on('admin_reply', (data) => {
+                appendMessage('Admin', data.message);
+                if (!isOpen) unreadIndicator.style.display = 'block';
+            });
+
+            // Server triggers handoff allowance
+            chatSocket.on('handoff_suggested', () => {
+                handoffAllowed = true;
+                if (!handoffShown) {
+                    handoffShown = true;
+                    showHandoffButton();
+                }
+            });
+        }
+
+        // 챗봇이 답변하기 어려운 경우 대화창에 문의 폼 연결 버튼 표시
+        function showHandoffButton() {
+            const btnHtml = `<button onclick="triggerHandoff()"
+                style="display:block; width:100%; margin-top:10px; padding:10px; border-radius:10px;
+                       border:1.5px solid #3b82f6; color:#3b82f6; background:rgba(59,130,246,0.1);
+                       font-size:13px; font-weight:600; cursor:pointer; text-align:center;
+                       transition:background 0.2s;"
+                onmouseover="this.style.background='rgba(59,130,246,0.22)'"
+                onmouseout="this.style.background='rgba(59,130,246,0.1)'">
+                📬 문의 남기기
+            </button>`;
+            appendMessage('Bot', '상담원이 연결이 되었습니다. 문의사항을 채팅으로 쳐주세요. 5분 이내 답변이 없을 경우 아래 문의사항을 남겨주세요.' + btnHtml);
+        }
+
+        function appendMessage(sender, text) {
+            let div = document.createElement('div');
+            div.className = 'msg-bubble ' + (sender === 'User' ? 'msg-user' : (sender === 'System' ? 'msg-system' : 'msg-bot'));
+
+            if (sender === 'Admin') {
+                div.style.border = '1px solid #3b82f6'; // Highlight admin reply
+                div.innerHTML = `<div style="font-size:11px; color:#60a5fa; margin-bottom:4px;">상담원(관리자)</div>${text}`;
+            } else {
+                div.innerHTML = text;
+            }
+
+            messagesBox.appendChild(div);
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        // Global function for injected button — 소켓 대신 문의 폼 표시
+        window.triggerHandoff = function () {
+            mode = 'CONTACT_FORM';
+            chatView.style.display = 'none';
+            inputArea.style.display = 'none';
+            const contactView = document.getElementById('chatbot-contact-view');
+            contactView.style.display = 'flex';
+            contactView.style.flexDirection = 'column';
+            backBtn.style.display = 'block';
+            document.getElementById('chat-status-text').innerText = '문의 남기기';
+            // 로그인 사용자 정보 자동입력
+            if (chatUserName) document.getElementById('contact-name').value = chatUserName;
+            if (chatUserEmail) document.getElementById('contact-email').value = chatUserEmail;
+        };
+
+        async function submitContactForm() {
+            const name = document.getElementById('contact-name').value.trim();
+            const email = document.getElementById('contact-email').value.trim();
+            const message = document.getElementById('contact-message').value.trim();
+            const resultEl = document.getElementById('contact-result');
+            const submitBtn = document.getElementById('contact-submit-btn');
+
+            if (!email || !message) {
+                resultEl.style.display = 'block';
+                resultEl.style.color = '#ef4444';
+                resultEl.textContent = '이메일과 문의사항은 필수입니다.';
+                return;
+            }
+            submitBtn.disabled = true;
+            submitBtn.textContent = '전송 중...';
+            try {
+                const res = await fetch('/api/contact_inquiry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, message })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    resultEl.style.display = 'block';
+                    resultEl.style.color = '#22c55e';
+                    resultEl.textContent = '✅ 문의가 접수됐습니다! 빠르게 답변드리겠습니다.';
+                    submitBtn.style.display = 'none';
+                    ['contact-name','contact-email','contact-message'].forEach(id => document.getElementById(id).disabled = true);
+                } else { throw new Error(); }
+            } catch {
+                resultEl.style.display = 'block';
+                resultEl.style.color = '#ef4444';
+                resultEl.textContent = '전송 실패. 잠시 후 다시 시도해주세요.';
+                submitBtn.disabled = false;
+                submitBtn.textContent = '📨 문의 제출하기';
+            }
+        }
+        window.submitContactForm = submitContactForm;
+    });
+</script>

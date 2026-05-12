@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- [2026-04-24] script-src에 'unsafe-inline' 추가 — 타이포그래피 iframe 안에서 AI 생성 인라인 스크립트 실행 필요 (iframe은 부모 CSP 상속하므로 앱 CSP 풀어야 함) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https: file:; media-src 'self' data: blob: file:; frame-src 'self' blob: data:; connect-src 'self' https://*.supabase.co https://aipd.video https://oauth2.googleapis.com https://www.googleapis.com https://accounts.google.com">
+  <title>AI PD</title>
+  <!-- Fonts (샘플 UI 스타일) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Pretendard: 로컬 폰트 사용 (index.css @font-face) -->
+  <script type="module" crossorigin src="./assets/index-tR1OYr_V.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CvdkkooA.css">
+</head>
+
+<body>
+  <div id="root">
+    <!-- 2026-04-03: React 마운트 전 로딩 스피너 (React가 렌더링되면 자동 대체) -->
+    <div id="initial-loader">
+      <div class="loader-spinner"></div>
+      <span>로그인 확인 중...</span>
+      <style>
+        #initial-loader {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          height: 100vh;
+          background: #f9fafb;
+          color: #6b7280;
+          font-family: 'Pretendard', 'Inter', sans-serif;
+          font-size: 14px;
+          gap: 16px
+        }
+
+        .loader-spinner {
+          width: 32px;
+          height: 32px;
+          border: 3px solid #e5e7eb;
+          border-top-color: #3b82f6;
+          border-radius: 50%;
+          animation: spin .8s linear infinite
+        }
+
+        @keyframes spin {
+          to {
+            transform: rotate(360deg)
+          }
+        }
+      </style>
+    </div>
+  </div>
+
+</body>
+
+</html>

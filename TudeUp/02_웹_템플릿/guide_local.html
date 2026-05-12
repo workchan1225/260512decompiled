@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영상생성기 가이드 - TubeUp</title>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1"
+        rel="stylesheet">
+    <!-- Theme CSS -->
+    <link href="/static/theme.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#FF0000",
+                        "primary-hover": "#CC0000",
+                        "background-dark": "#0f0f13",
+                        "sidebar-dark": "#13131a",
+                        "card-dark": "#1a1a24",
+                        "card-hover": "#22222e",
+                        "text-main": "#f8fafc",
+                        "text-muted": "#94a3b8",
+                        "border-dark": "#2d2d3b",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f0f13; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+
+<body class="bg-background-dark text-text-main min-h-screen flex font-display overflow-hidden">
+    <!-- Sidebar (동일 구조) -->
+    <aside class="w-64 bg-sidebar-dark border-r border-border-dark hidden lg:flex flex-col h-screen fixed left-0 top-0 z-50">
+        <div class="p-6 flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-hover text-white shadow-lg shadow-primary/20">
+                <span class="material-symbols-outlined text-[24px]">trending_up</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white leading-none">Tube-Up</h1>
+                <span class="text-xs text-text-muted font-medium block leading-tight mt-1">유튜브 떡상 영상 발굴<br>프로 분석 도구</span>
+                {% if app_version %}
+                <span class="inline-block mt-1.5 text-[10px] font-mono bg-slate-700/60 text-slate-400 px-1.5 py-0.5 rounded border border-slate-600/50">v{{ app_version }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="px-4 py-2">
+            <!-- User Profile Card -->
+            <div class="bg-card-dark rounded-xl p-3 border border-border-dark flex items-center gap-3 mb-6">
+                <div class="h-10 w-10 rounded-full bg-primary/20 ring-2 ring-primary/20 flex items-center justify-center flex-shrink-0">
+                    <span class="text-sm font-bold text-primary">{{ ((user_info.name or user_info.email or 'U')[0] | upper) if user_info else 'U' }}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-white truncate">{{ user_info.name if user_info else '게스트' }}</p>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <p class="text-xs text-text-muted truncate">
+                            {{ plan_info.label if plan_info and plan_info.label else '크리에이터' }} (D-{{ remaining_days }})
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="space-y-1">
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-white bg-primary/10 rounded-lg border border-primary/20 transition-colors"
+                    href="/guide">
+                    <span class="material-symbols-outlined text-[20px] text-primary">menu_book</span>
+                    영상생성기 가이드
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/video_create">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">movie_creation</span>
+                    AI 영상 생성
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/grok_standalone">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">slow_motion_video</span>
+                    Grok 영상 뽑기
+                </a>
+                <!-- [v7.4.8] 사이드바 통일: 롱폼→숏폼 자동 변환 링크 추가 -->
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group" href="/long_to_shorts">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-brand-purple transition-colors">content_cut</span>
+                    롱폼 숏폼 자동 변환 <span class="ml-auto text-[10px] font-bold bg-brand-purple text-white px-1.5 py-0.5 rounded-full">Beta</span>
+                </a>
+                <!-- [v7.4.2] 사이드바 통일: 교육용 숏츠 만들기 링크 추가 -->
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/edu_shorts_maker">
+                    <span class="material-symbols-outlined text-[20px] text-amber-400">school</span>
+                    교육용 숏츠 만들기
+                </a>
+                <!-- [고품질 통합] 사이드바 링크 제거 — AI 영상 생성 위자드에 흡수 -->
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/yt_downloader">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">download</span>
+                    영상 다운로드
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/settings">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">key</span>
+                    API 키 변경
+                </a>
+                <div class="pt-4 mt-4 border-t border-border-dark">
+                    <div class="flex items-center gap-3 px-3 py-2.5 mt-2">
+                        <span class="material-symbols-outlined text-[20px] text-text-muted">dark_mode</span>
+                        <span class="text-sm font-medium text-text-muted" id="theme-label">다크 모드</span>
+                        <button class="theme-toggle ml-auto" onclick="toggleTheme()" title="테마 전환" aria-label="테마 전환">
+                            <div class="toggle-thumb">
+                                <span class="icon-sun">☀️</span>
+                                <span class="icon-moon">🌙</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 lg:ml-64 flex flex-col h-screen overflow-hidden">
+
+        <!-- Top Header -->
+        <header class="h-16 border-b border-border-dark bg-background-dark/80 backdrop-filter backdrop-blur-md flex items-center justify-between px-6 lg:px-8 shrink-0 z-40">
+            <div class="flex items-center gap-3 text-text-muted text-sm">
+                <span class="text-white font-medium">영상생성기 가이드</span>
+            </div>
+        </header>
+
+        <!-- Header Banner -->
+        <div class="px-6 lg:px-8 py-6 shrink-0 relative bg-card-dark/50 border-b border-border-dark overflow-hidden">
+            <div class="absolute -right-40 -top-40 w-80 h-80 bg-primary/10 rounded-full blur-3xl opacity-50"></div>
+            <div class="relative z-10">
+                <h2 class="text-2xl font-bold text-white mb-1 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">menu_book</span>
+                    영상생성기 가이드
+                </h2>
+                <p class="text-sm text-text-muted">TubeUp 영상생성기의 주요 기능과 사용 팁을 안내합니다.</p>
+            </div>
+        </div>
+
+        <!-- Scroll Content -->
+        <main class="flex-1 overflow-y-auto p-6 lg:p-8">
+            <div class="max-w-3xl mx-auto space-y-6">
+
+                <!-- 0. 사용 방법 -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark overflow-hidden shadow-lg">
+                    <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary text-[22px]">checklist</span>
+                        <h3 class="font-bold text-white">사용 방법</h3>
+                    </div>
+                    <div class="p-5 flex flex-col gap-4">
+                        <div class="flex items-start gap-3">
+                            <div class="step-num w-7 h-7 rounded-lg bg-primary/15 text-primary text-xs font-bold flex-shrink-0 flex items-center justify-center">1</div>
+                            <div>
+                                <p class="text-sm font-bold text-white mb-1">Gemini API Key 발급 <span class="text-primary">(필수)</span></p>
+                                <p class="text-xs text-slate-400 leading-relaxed">AI 영상 생성에는 <strong class="text-white">Google Gemini API Key</strong>가 반드시 필요합니다. 해당 API는 유료 서비스로 결제 카드 등록이 필수로 요구됩니다.</p>
+                                <p class="text-xs text-red-400 mt-1.5">⚠️ <strong>$300 크레딧 정책 변경:</strong> 2026년 3월 2일 이후 수령한 크레딧은 소모되지 않아 API 사용량이 카드로 직접 청구됩니다.</p>
+                                <a href="https://tubeup.kr/manual#gemini-api-key" target="_blank" class="inline-flex items-center gap-1 mt-1.5 text-xs font-semibold text-primary hover:text-red-400 transition-colors">
+                                    <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                                    Gemini API Key 발급 가이드 보기
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="step-num w-7 h-7 rounded-lg bg-primary/15 text-primary text-xs font-bold flex-shrink-0 flex items-center justify-center">2</div>
+                            <div>
+                                <p class="text-sm font-bold text-white mb-1">ZIP 다운로드 및 실행</p>
+                                <p class="text-xs text-slate-400 leading-relaxed">ZIP 다운로드 → 압축 해제 → <code class="bg-slate-800 px-1.5 py-0.5 rounded text-xs">TubeUp-VideoMaker.exe</code> 더블클릭 실행. 화면에 표시된 <strong class="text-primary">4자리 코드</strong>를 위 입력란에 입력하면 인증이 완료됩니다.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="step-num w-7 h-7 rounded-lg bg-primary/15 text-primary text-xs font-bold flex-shrink-0 flex items-center justify-center">3</div>
+                            <div>
+                                <p class="text-sm font-bold text-white mb-1">크롬 확장프로그램 등록 (최초 1회)</p>
+                                <p class="text-xs text-slate-400 leading-relaxed">Grok AI 영상 변환 사용 시 필요. 확장프로그램은 앱 실행 시 <strong class="text-emerald-400">자동 다운로드</strong>됩니다.<br>
+                                    Chrome → <code class="bg-slate-800 px-1 rounded">chrome://extensions</code> → 개발자 모드 ON → "압축해제된 확장 프로그램을 로드합니다" → EXE 옆 <code class="bg-slate-800 px-1 rounded">chrome_extension</code> 폴더 선택.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="step-num w-7 h-7 rounded-lg bg-primary/15 text-primary text-xs font-bold flex-shrink-0 flex items-center justify-center">4</div>
+                            <div>
+                                <p class="text-sm font-bold text-white mb-1">장르·형식 선택 후 영상 자동 생성</p>
+                                <p class="text-xs text-slate-400 leading-relaxed">주제 입력 → 숏폼/롱폼·화면비·길이 등 설정 → <b>영상 자동 생성</b> 클릭하면 AI가 대본·이미지·음성·자막을 자동 생성합니다.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="step-num w-7 h-7 rounded-lg bg-primary/15 text-primary text-xs font-bold flex-shrink-0 flex items-center justify-center">5</div>
+                            <div>
+                                <p class="text-sm font-bold text-white mb-1">워크스페이스 편집기에서 세부 조정</p>
+                                <p class="text-xs text-slate-400 leading-relaxed">생성 완료 후 워크스페이스 편집기에서 씬별 이미지 재생성·스크립트 수정·썸네일 생성 등 세부 편집 후 최종 영상을 완성합니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1. TTS 엔진 설정 (ElevenLabs) -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark overflow-hidden shadow-lg">
+                    <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-emerald-400 text-[22px]">record_voice_over</span>
+                        <h3 class="font-bold text-white">TTS(음성합성) 엔진 설정</h3>
+                    </div>
+                    <div class="p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-emerald-400 text-[20px] mt-0.5 shrink-0">compare</span>
+                            <div>
+                                <p class="font-semibold text-white mb-1">OpenAI TTS vs ElevenLabs</p>
+                                <p>영상 생성 시 나레이션 음성을 두 가지 엔진 중 선택할 수 있습니다.</p>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-800/60">
+                                        <th class="p-2.5 text-left text-white font-semibold border border-border-dark rounded-tl-lg"></th>
+                                        <th class="p-2.5 text-center text-white font-semibold border border-border-dark">🤖 OpenAI TTS</th>
+                                        <th class="p-2.5 text-center text-white font-semibold border border-border-dark rounded-tr-lg">🔊 ElevenLabs</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="p-2.5 font-medium text-slate-300 border border-border-dark">비용</td>
+                                        <td class="p-2.5 text-center border border-border-dark"><span class="text-emerald-400 font-semibold">무료</span> (TubeUp 지원)</td>
+                                        <td class="p-2.5 text-center border border-border-dark"><span class="text-amber-400 font-semibold">유료</span> (본인 API 키)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-medium text-slate-300 border border-border-dark">자막 일치율</td>
+                                        <td class="p-2.5 text-center border border-border-dark"><span class="text-amber-400">가끔 불일치</span></td>
+                                        <td class="p-2.5 text-center border border-border-dark"><span class="text-emerald-400">안정적</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-medium text-slate-300 border border-border-dark">음성 품질</td>
+                                        <td class="p-2.5 text-center border border-border-dark">자연스러움</td>
+                                        <td class="p-2.5 text-center border border-border-dark">매우 자연스러움</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-medium text-slate-300 border border-border-dark">추천 대상</td>
+                                        <td class="p-2.5 text-center border border-border-dark">무료로 시작하기</td>
+                                        <td class="p-2.5 text-center border border-border-dark">높은 품질 중시</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4">
+                            <p class="text-xs font-semibold text-white mb-2 flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-emerald-400 text-[16px]">settings</span>
+                                ElevenLabs 설정 방법
+                            </p>
+                            <ol class="text-xs text-emerald-200/80 space-y-1.5 ml-5 list-decimal">
+                                <li><a href="https://elevenlabs.io" target="_blank" class="text-emerald-300 underline">elevenlabs.io</a>에서 회원가입 (무료 플랜으로 시작 가능)</li>
+                                <li>💡 <strong class="text-white">무료 플랜</strong>은 카드 등록 없이 API 키 발급 가능 (10,000자/월). <strong class="text-amber-300">유료 플랜</strong> 이용 시 <a href="https://elevenlabs.io/app/subscription" target="_blank" class="text-emerald-300 underline">Subscription</a> 페이지에서 구독 결제 시 카드 등록</li>
+                                <li>좌측 메뉴 <strong class="text-white">API Keys</strong> 클릭 → <strong class="text-white">+ Create Key</strong> 클릭</li>
+                                <li>API 키 생성 시 설정:
+                                    <ul class="mt-1 ml-4 space-y-1 list-disc text-emerald-200/60">
+                                        <li><strong class="text-white">키 제한 (Restrict Key)</strong> — OFF로 끄면 간단 (보안 경고는 무시해도 됨)</li>
+                                        <li><strong class="text-white">월 크레딧 한도 (Monthly Credit Limit)</strong> — 과금 제한 원하면 숫자 입력 (예: 200000), Unlimited면 플랜 한도까지 사용</li>
+                                    </ul>
+                                </li>
+                                <li>생성된 키 복사 → TubeUp 좌측 사이드바 <strong class="text-white">"API 키 변경"</strong> 메뉴에서 붙여넣기 &amp; 저장</li>
+                                <li>영상 생성 시 <strong class="text-white">TTS 엔진</strong>에서 ElevenLabs 탭 선택</li>
+                            </ol>
+                        </div>
+                        <div class="bg-slate-800/40 border border-border-dark rounded-xl p-4">
+                            <p class="text-xs font-semibold text-white mb-2 flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-blue-400 text-[16px]">payments</span>
+                                ElevenLabs 요금제 비교
+                            </p>
+                            <p class="text-[11px] text-slate-400 mb-2">예시: 3,000자 대본 × 60개 영상 = 월 180,000자 기준</p>
+                            <table class="w-full text-[11px] border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-700/50">
+                                        <th class="p-2 text-left text-white font-semibold border border-border-dark">플랜</th>
+                                        <th class="p-2 text-center text-white font-semibold border border-border-dark">월 요금</th>
+                                        <th class="p-2 text-center text-white font-semibold border border-border-dark">포함 글자수</th>
+                                        <th class="p-2 text-center text-white font-semibold border border-border-dark">예상 총 비용</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="p-2 text-slate-300 border border-border-dark">Free</td><td class="p-2 text-center border border-border-dark">$0</td><td class="p-2 text-center border border-border-dark">10,000자</td><td class="p-2 text-center border border-border-dark text-slate-500">한도 부족</td></tr>
+                                    <tr><td class="p-2 text-slate-300 border border-border-dark">Starter</td><td class="p-2 text-center border border-border-dark">$5</td><td class="p-2 text-center border border-border-dark">30,000자</td><td class="p-2 text-center border border-border-dark">~$50</td></tr>
+                                    <tr class="bg-emerald-500/5"><td class="p-2 text-emerald-300 font-semibold border border-border-dark">Creator ✅</td><td class="p-2 text-center text-emerald-300 font-semibold border border-border-dark">$22</td><td class="p-2 text-center border border-border-dark">100,000자</td><td class="p-2 text-center text-emerald-300 font-semibold border border-border-dark">~$41 추천</td></tr>
+                                    <tr><td class="p-2 text-slate-300 border border-border-dark">Pro</td><td class="p-2 text-center border border-border-dark">$99</td><td class="p-2 text-center border border-border-dark">500,000자</td><td class="p-2 text-center border border-border-dark">$99</td></tr>
+                                </tbody>
+                            </table>
+                            <p class="text-[10px] text-slate-500 mt-2">💡 어떤 모델(multilingual_v2 등)을 선택해도 비용은 동일합니다 (글자 수 기반 과금).</p>
+                        </div>
+                        <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
+                            <p class="text-amber-200 text-[11px]">
+                                <span class="font-bold">💡 참고:</span> OpenAI TTS는 긴 나레이션에서 간헐적으로 문장을 생략할 수 있어 자막과 음성이 일치하지 않는 경우가 있습니다. 자막 정확도가 중요하다면 ElevenLabs를 추천합니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Grok 크롬 확장프로그램 -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark overflow-hidden shadow-lg">
+                    <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-amber-400 text-[22px]">extension</span>
+                        <h3 class="font-bold text-white">Grok 크롬 확장프로그램 안내</h3>
+                        <span class="ml-auto text-[10px] font-bold bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded-full border border-amber-500/30">유료 구독 필요</span>
+                    </div>
+                    <div class="p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
+                        <!-- 유료화 공지 -->
+                        <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
+                            <p class="text-amber-200 text-xs font-bold mb-1">⚠️ 2025년 3월 19일부터 Grok 유료화</p>
+                            <p class="text-amber-200/80 text-xs">grok.com에서 <strong class="text-white">유료 구독($30/월)</strong>을 후 로그인 상태를 유지해야 이미지→동영상 변환을 이용할 수 있습니다. 유료 구독 시 하루 약 <strong class="text-white">50~100개</strong> 변환 가능.</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-amber-400 text-[20px] mt-0.5 shrink-0">info</span>
+                            <div>
+                                <p class="font-semibold text-white mb-1">확장프로그램은 Grok 웹 UI에 의존합니다</p>
+                                <p>크롬 확장프로그램은 Grok 웹사이트의 이미지 생성 기능을 자동화하여 영상으로 변환합니다.
+                                    <strong class="text-amber-300">Grok 측에서 웹 UI를 변경하면</strong>, TubeUp 측에서도 확장프로그램을 업데이트해야 정상 작동합니다.</p>
+                            </div>
+                        </div>
+                        <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
+                            <p class="text-amber-200 text-xs">
+                                <span class="font-bold">⚠️ 확장프로그램이 작동하지 않을 때:</span><br>
+                                Grok에서 UI가 변경된 경우일 수 있습니다. TubeUp 팀의 업데이트를 기다려주세요.<br>
+                                업데이트가 완료되면 크롬에서 확장프로그램을 재설치하시면 됩니다.
+                            </p>
+                        </div>
+                        <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
+                            <p class="text-red-200 text-xs">
+                                <span class="font-bold text-red-300">🚫 면책 고지:</span><br>
+                                크롬 확장프로그램을 통한 자동화 사용은 Grok의 이용약관에 위배될 수 있으며, 이로 인한 <strong class="text-white">Grok 계정 정지</strong>에 대해 TubeUp은 책임을 지지 않습니다.<br>
+                                사용에 따른 모든 위험은 사용자 본인이 감수해야 합니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Grok 유료 계정 할당량 -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark overflow-hidden shadow-lg">
+                    <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-red-400 text-[22px]">paid</span>
+                        <h3 class="font-bold text-white">Grok 유료 구독 및 할당량</h3>
+                    </div>
+                    <div class="p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-amber-400 text-[20px] mt-0.5 shrink-0">paid</span>
+                            <div>
+                                <p class="font-semibold text-white mb-1">2025년 3월 19일부터 Grok이 유료로 전환되었습니다</p>
+                                <p>grok.com에서 <strong class="text-white">유료 구독($30/월)</strong>을 해야 이미지→동영상 변환을 이용할 수 있습니다.
+                                    유료 구독 시 하루 약 <strong class="text-amber-300">50~100개</strong>의 영상 변환이 가능합니다. 할당량 초과 시
+                                    <strong class="text-white">다른 Grok 계정(아이디)으로 변경</strong>하여 계속 진행하세요.</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-800/50 rounded-xl p-4 border border-border-dark">
+                            <p class="text-xs font-semibold text-white mb-2 flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-primary text-[16px]">swap_horiz</span>
+                                영상 생성 중 아이디 변경 방법
+                            </p>
+                            <ol class="text-xs text-slate-400 space-y-1.5 ml-5 list-decimal">
+                                <li>Grok 웹사이트에서 <strong class="text-white">다른 계정으로 로그인</strong></li>
+                                <li>자동으로 열린 <strong class="text-white">Grok 창을 새로고침</strong> (F5)</li>
+                                <li>새 계정이 반영되어 영상 생성이 계속됩니다</li>
+                            </ol>
+                        </div>
+                        <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
+                            <p class="text-amber-200 text-xs">💡 <strong>계정 준비 Tip:</strong> Grok 계정을 2~3개 미리 준비해두면 할당량이 소진되었을 때 바로 이어서 사용할 수 있습니다!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 오류 발생 시 결과물 활용 -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark overflow-hidden shadow-lg">
+                    <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-blue-400 text-[22px]">folder_open</span>
+                        <h3 class="font-bold text-white">오류 시 결과물 활용법</h3>
+                    </div>
+                    <div class="p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-blue-400 text-[20px] mt-0.5 shrink-0">build</span>
+                            <div>
+                                <p class="font-semibold text-white mb-1">영상 생성 중간에 오류가 발생해도 괜찮습니다</p>
+                                <p>영상 생성 도중 오류로 중지되더라도, <strong class="text-white">영상생성기가 담긴 폴더</strong> 안에 작업 결과물이 저장되어 있습니다.</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="bg-slate-800/50 rounded-xl p-4 border border-border-dark">
+                                <p class="text-xs font-semibold text-white mb-2 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-green-400 text-[16px]">inventory_2</span>
+                                    저장되는 파일들
+                                </p>
+                                <ul class="text-xs text-slate-400 space-y-1 ml-3">
+                                    <li>🎤 TTS 음성 파일</li>
+                                    <li>🖼️ 생성된 이미지</li>
+                                    <li>📝 프롬프트 데이터</li>
+                                    <li>🎬 완성된 영상 (있는 경우)</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-800/50 rounded-xl p-4 border border-border-dark">
+                                <p class="text-xs font-semibold text-white mb-2 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-purple-400 text-[16px]">edit</span>
+                                    활용 방법
+                                </p>
+                                <ul class="text-xs text-slate-400 space-y-1 ml-3">
+                                    <li>✂️ 별도 편집 프로그램으로 편집</li>
+                                    <li>🔄 <strong class="text-white">이전작업 불러오기</strong>로 직전 작업을 TubeUp 편집기에서 이어서 작업</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Grok 영상만 뽑기 -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark overflow-hidden shadow-lg">
+                    <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-violet-400 text-[22px]">slow_motion_video</span>
+                        <h3 class="font-bold text-white">Grok 영상만 뽑기</h3>
+                    </div>
+                    <div class="p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-violet-400 text-[20px] mt-0.5 shrink-0">movie_filter</span>
+                            <div>
+                                <p class="font-semibold text-white mb-1">이미지+프롬프트만으로 Grok 영상 생성</p>
+                                <p>대본 없이 Grok 영상만 뽑고 싶다면, 사이드바의 <strong class="text-violet-300">「Grok 영상 뽑기」</strong> 탭을 이용하세요.</p>
+                            </div>
+                        </div>
+                        <div class="bg-violet-500/10 border border-violet-500/20 rounded-xl p-4">
+                            <ol class="text-xs text-violet-200/80 space-y-1.5 ml-5 list-decimal">
+                                <li>사이드바에서 <strong class="text-white">「Grok 영상 뽑기」</strong> 클릭</li>
+                                <li>원하는 <strong class="text-white">이미지</strong>와 <strong class="text-white">프롬프트</strong>를 자유롭게 입력</li>
+                                <li>Grok으로 영상을 생성하고 <strong class="text-white">바로 다운로드</strong></li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. 고품질 대본생성 팁 (구 섹션 유지) -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark overflow-hidden shadow-lg" style="display:none">
+                    <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-emerald-400 text-[22px]">record_voice_over</span>
+                        <h3 class="font-bold text-white">TTS(음성합성) 엔진 설정 (이동됨)</h3>
+                    </div>
+                    <div class="p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-emerald-400 text-[20px] mt-0.5 shrink-0">compare</span>
+                            <div>
+                                <p class="font-semibold text-white mb-1">OpenAI TTS vs ElevenLabs</p>
+                                <p>영상 생성 시 나레이션 음성을 두 가지 엔진 중 선택할 수 있습니다.</p>
+                            </div>
+                        </div>
+
+                        <!-- Comparison Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-800/60">
+                                        <th class="p-2.5 text-left text-white font-semibold border border-border-dark rounded-tl-lg"></th>
+                                        <th class="p-2.5 text-center text-white font-semibold border border-border-dark">🤖 OpenAI TTS</th>
+                                        <th class="p-2.5 text-center text-white font-semibold border border-border-dark rounded-tr-lg">🔊 ElevenLabs</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="p-2.5 font-medium text-slate-300 border border-border-dark">비용</td>
+                                        <td class="p-2.5 text-center border border-border-dark"><span class="text-emerald-400 font-semibold">무료</span> (TubeUp 지원)</td>
+                                        <td class="p-2.5 text-center border border-border-dark"><span class="text-amber-400 font-semibold">유료</span> (본인 API 키)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-medium text-slate-300 border border-border-dark">자막 일치율</td>
+                                        <td class="p-2.5 text-center border border-border-dark"><span class="text-amber-400">가끔 불일치</span></td>
+                                        <td class="p-2.5 text-center border border-border-dark"><span class="text-emerald-400">안정적</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-medium text-slate-300 border border-border-dark">음성 품질</td>
+                                        <td class="p-2.5 text-center border border-border-dark">자연스러움</td>
+                                        <td class="p-2.5 text-center border border-border-dark">매우 자연스러움</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-medium text-slate-300 border border-border-dark">추천 대상</td>
+                                        <td class="p-2.5 text-center border border-border-dark">무료로 시작하기</td>
+                                        <td class="p-2.5 text-center border border-border-dark">높은 품질 중시</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Setup Steps -->
+                        <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4">
+                            <p class="text-xs font-semibold text-white mb-2 flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-emerald-400 text-[16px]">settings</span>
+                                ElevenLabs 설정 방법
+                            </p>
+                            <ol class="text-xs text-emerald-200/80 space-y-1.5 ml-5 list-decimal">
+                                <li><a href="https://elevenlabs.io" target="_blank" class="text-emerald-300 underline">elevenlabs.io</a>에서 회원가입 (무료 플랜으로 시작 가능)</li>
+                                <li>💡 <strong class="text-white">무료 플랜</strong>은 카드 등록 없이 API 키 발급 가능 (10,000자/월). <strong class="text-amber-300">유료 플랜</strong> 이용 시 <a href="https://elevenlabs.io/app/subscription" target="_blank" class="text-emerald-300 underline">Subscription</a> 페이지에서 구독 결제 시 카드 등록</li>
+                                <li>좌측 메뉴 <strong class="text-white">API Keys</strong> 클릭 → <strong class="text-white">+ Create Key</strong> 클릭</li>
+                                <li>API 키 생성 시 설정:
+                                    <ul class="mt-1 ml-4 space-y-1 list-disc text-emerald-200/60">
+                                        <li><strong class="text-white">키 제한 (Restrict Key)</strong> — OFF로 끄면 간단 (보안 경고는 무시해도 됨)</li>
+                                        <li><strong class="text-white">월 크레딧 한도 (Monthly Credit Limit)</strong> — 과금 제한 원하면 숫자 입력 (예: 200000), Unlimited면 플랜 한도까지 사용</li>
+                                    </ul>
+                                </li>
+                                <li>생성된 키 복사 → TubeUp 좌측 사이드바 <strong class="text-white">"API 키 변경"</strong> 메뉴에서 붙여넣기 & 저장</li>
+                                <li>영상 생성 시 <strong class="text-white">TTS 엔진</strong>에서 ElevenLabs 탭 선택</li>
+                            </ol>
+                        </div>
+
+                        <!-- Pricing Table -->
+                        <div class="bg-slate-800/40 border border-border-dark rounded-xl p-4">
+                            <p class="text-xs font-semibold text-white mb-2 flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-blue-400 text-[16px]">payments</span>
+                                ElevenLabs 요금제 비교
+                            </p>
+                            <p class="text-[11px] text-slate-400 mb-2">예시: 3,000자 대본 × 60개 영상 = 월 180,000자 기준</p>
+                            <table class="w-full text-[11px] border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-700/50">
+                                        <th class="p-2 text-left text-white font-semibold border border-border-dark">플랜</th>
+                                        <th class="p-2 text-center text-white font-semibold border border-border-dark">월 요금</th>
+                                        <th class="p-2 text-center text-white font-semibold border border-border-dark">포함 글자수</th>
+                                        <th class="p-2 text-center text-white font-semibold border border-border-dark">예상 총 비용</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="p-2 text-slate-300 border border-border-dark">Free</td>
+                                        <td class="p-2 text-center border border-border-dark">$0</td>
+                                        <td class="p-2 text-center border border-border-dark">10,000자</td>
+                                        <td class="p-2 text-center border border-border-dark text-slate-500">한도 부족</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2 text-slate-300 border border-border-dark">Starter</td>
+                                        <td class="p-2 text-center border border-border-dark">$5</td>
+                                        <td class="p-2 text-center border border-border-dark">30,000자</td>
+                                        <td class="p-2 text-center border border-border-dark">~$50</td>
+                                    </tr>
+                                    <tr class="bg-emerald-500/5">
+                                        <td class="p-2 text-emerald-300 font-semibold border border-border-dark">Creator ✅</td>
+                                        <td class="p-2 text-center text-emerald-300 font-semibold border border-border-dark">$22</td>
+                                        <td class="p-2 text-center border border-border-dark">100,000자</td>
+                                        <td class="p-2 text-center text-emerald-300 font-semibold border border-border-dark">~$41 추천</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2 text-slate-300 border border-border-dark">Pro</td>
+                                        <td class="p-2 text-center border border-border-dark">$99</td>
+                                        <td class="p-2 text-center border border-border-dark">500,000자</td>
+                                        <td class="p-2 text-center border border-border-dark">$99</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="text-[10px] text-slate-500 mt-2">💡 어떤 모델(multilingual_v2 등)을 선택해도 비용은 동일합니다 (글자 수 기반 과금).</p>
+                        </div>
+
+                        <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
+                            <p class="text-amber-200 text-[11px]">
+                                <span class="font-bold">💡 참고:</span> OpenAI TTS는 긴 나레이션에서 간헐적으로 문장을 생략할 수 있어 자막과 음성이 일치하지 않는 경우가 있습니다. 자막 정확도가 중요하다면 ElevenLabs를 추천합니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. 고품질 대본생성 팁 -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark overflow-hidden shadow-lg">
+                    <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-amber-400 text-[22px]">auto_awesome</span>
+                        <h3 class="font-bold text-white">고품질 대본생성 활용 팁</h3>
+                    </div>
+                    <div class="p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-amber-400 text-[20px] mt-0.5 shrink-0">lightbulb</span>
+                            <div>
+                                <p class="font-semibold text-white mb-1">고품질 대본 생성은 위자드 안에서</p>
+                                <p><strong class="text-amber-300">AI 영상 생성 → 1단계 대본 → '고품질 대본 생성 Pro' 탭</strong>에서 이용하세요.
+                                    3단계(입력 → 리서치 → 대본) 진행 후 "이 대본으로 영상 생성 →" 버튼을 누르면 자동으로 위자드에 반영됩니다.
+                                    <strong class="text-amber-300">메모장이나 별도 문서에 저장해두고 활용</strong>하시길 추천합니다.</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="bg-slate-800/50 rounded-xl p-3 border border-border-dark text-center">
+                                <span class="material-symbols-outlined text-primary text-[28px] mb-1">description</span>
+                                <p class="text-xs text-white font-semibold">대본</p>
+                            </div>
+                            <div class="bg-slate-800/50 rounded-xl p-3 border border-border-dark text-center">
+                                <span class="material-symbols-outlined text-green-400 text-[28px] mb-1">title</span>
+                                <p class="text-xs text-white font-semibold">추천 제목</p>
+                            </div>
+                            <div class="bg-slate-800/50 rounded-xl p-3 border border-border-dark text-center">
+                                <span class="material-symbols-outlined text-blue-400 text-[28px] mb-1">tag</span>
+                                <p class="text-xs text-white font-semibold">메타데이터</p>
+                            </div>
+                            <div class="bg-slate-800/50 rounded-xl p-3 border border-border-dark text-center">
+                                <span class="material-symbols-outlined text-purple-400 text-[28px] mb-1">notes</span>
+                                <p class="text-xs text-white font-semibold">영상 설명</p>
+                            </div>
+                        </div>
+                        <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
+                            <p class="text-xs text-amber-200">
+                                💡 <strong>팁:</strong> 대본은 바로 「AI 영상 생성」에 붙여넣어 영상을 만들 수 있고,
+                                제목·설명·메타데이터는 유튜브 업로드 시 그대로 활용하면 됩니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. CapCut 내보내기 -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark overflow-hidden shadow-lg">
+                    <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-cyan-400 text-[22px]">movie_edit</span>
+                        <h3 class="font-bold text-white">CapCut으로 내보내기</h3>
+                        <span class="ml-auto text-[10px] font-bold bg-cyan-500 text-black px-1.5 py-0.5 rounded-full">New</span>
+                    </div>
+                    <div class="p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-cyan-400 text-[20px] mt-0.5 shrink-0">open_in_new</span>
+                            <div>
+                                <p class="font-semibold text-white mb-1">생성된 결과물을 CapCut에서 바로 편집하세요</p>
+                                <p>AI 영상 자동 생성이 완료되거나, <strong class="text-white">이전 작업 불러오기</strong>로 작업을 로드한 후
+                                    <strong class="text-cyan-300">「CapCut으로 내보내기」</strong> 버튼을 누르면
+                                    Grok 동영상·이미지·TTS 음성·자막이 포함된 CapCut 프로젝트가 자동으로 생성됩니다.</p>
+                            </div>
+                        </div>
+
+                        <!-- 사용 방법 -->
+                        <div class="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-4">
+                            <p class="text-xs font-semibold text-white mb-2 flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-cyan-400 text-[16px]">play_circle</span>
+                                사용 방법
+                            </p>
+                            <ol class="text-xs text-cyan-200/80 space-y-1.5 ml-5 list-decimal">
+                                <li>AI 영상 생성 완료 <strong class="text-white">또는</strong> 이전 작업 불러오기로 작업 로드</li>
+                                <li>편집기 하단의 <strong class="text-white">「CapCut으로 내보내기」</strong> 버튼 클릭</li>
+                                <li>CapCut을 실행하면 <strong class="text-white">자동으로 프로젝트가 로드</strong>되어 편집 가능한 상태로 열림</li>
+                                <li>자막·음성·영상 클립이 타임라인에 배치된 상태로 제공되므로 <strong class="text-white">바로 추가 편집 가능</strong></li>
+                            </ol>
+                        </div>
+
+                        <!-- 포함 내용 -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="bg-slate-800/50 rounded-xl p-3 border border-border-dark text-center">
+                                <span class="material-symbols-outlined text-violet-400 text-[28px] mb-1">slow_motion_video</span>
+                                <p class="text-xs text-white font-semibold">Grok 동영상</p>
+                            </div>
+                            <div class="bg-slate-800/50 rounded-xl p-3 border border-border-dark text-center">
+                                <span class="material-symbols-outlined text-blue-400 text-[28px] mb-1">image</span>
+                                <p class="text-xs text-white font-semibold">생성 이미지</p>
+                            </div>
+                            <div class="bg-slate-800/50 rounded-xl p-3 border border-border-dark text-center">
+                                <span class="material-symbols-outlined text-emerald-400 text-[28px] mb-1">record_voice_over</span>
+                                <p class="text-xs text-white font-semibold">TTS 음성</p>
+                            </div>
+                            <div class="bg-slate-800/50 rounded-xl p-3 border border-border-dark text-center">
+                                <span class="material-symbols-outlined text-amber-400 text-[28px] mb-1">subtitles</span>
+                                <p class="text-xs text-white font-semibold">자막</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-800/40 border border-border-dark rounded-xl p-3">
+                            <p class="text-[11px] text-slate-400">
+                                💡 <strong class="text-white">CapCut이 설치된 경우</strong>에만 정상적으로 열립니다.
+                                CapCut이 없다면 <a href="https://www.capcut.com" target="_blank" class="text-cyan-400 underline">capcut.com</a>에서 무료로 다운로드 받으세요.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. 화풍 설정 & 캐릭터 레퍼런스 -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark overflow-hidden shadow-lg">
+                    <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-pink-400 text-[22px]">palette</span>
+                        <h3 class="font-bold text-white">화풍 설정 & 캐릭터 레퍼런스</h3>
+                        <span class="ml-auto text-[10px] font-bold bg-pink-500 text-white px-1.5 py-0.5 rounded-full">New</span>
+                    </div>
+                    <div class="p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="bg-slate-800/50 rounded-xl p-4 border border-border-dark">
+                                <p class="text-xs font-semibold text-white mb-2 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-pink-400 text-[16px]">brush</span>
+                                    화풍 선택
+                                </p>
+                                <p class="text-xs text-slate-400">로우폴리 3D, 수채화, 웹툰 등 20여 가지 화풍 중 하나를 드롭다운에서 선택할 수 있습니다.</p>
+                            </div>
+                            <div class="bg-slate-800/50 rounded-xl p-4 border border-border-dark">
+                                <p class="text-xs font-semibold text-white mb-2 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-purple-400 text-[16px]">image</span>
+                                    커스텀 화풍 이미지
+                                </p>
+                                <p class="text-xs text-slate-400">원하는 그림체나 색감의 이미지를 직접 업로드하면, 해당 분위기·색감·텍스처가 모든 씬에 자동 적용됩니다.</p>
+                            </div>
+                            <div class="bg-slate-800/50 rounded-xl p-4 border border-border-dark">
+                                <p class="text-xs font-semibold text-white mb-2 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-blue-400 text-[16px]">face</span>
+                                    캐릭터 레퍼런스
+                                </p>
+                                <p class="text-xs text-slate-400">인물 사진을 업로드하면 등장인물의 얼굴·체형·스타일이 씬 전체에 일관되게 유지됩니다. 화풍 설정과 함께 사용 가능합니다.</p>
+                            </div>
+                        </div>
+                        <div class="bg-pink-500/10 border border-pink-500/20 rounded-xl p-3">
+                            <p class="text-[11px] text-pink-200">💡 <strong>화풍 선택</strong>과 <strong>커스텀 이미지 업로드</strong>는 둘 중 하나만 선택 가능합니다. 동시에 사용하면 충돌이 발생할 수 있습니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 9. 유튜브 영상 다운로드 -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark overflow-hidden shadow-lg">
+                    <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-red-400 text-[22px]">download</span>
+                        <h3 class="font-bold text-white">유튜브 영상 다운로드</h3>
+                    </div>
+                    <div class="p-5 space-y-3 text-sm text-slate-300 leading-relaxed">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-red-400 text-[20px] mt-0.5 shrink-0">download_for_offline</span>
+                            <div>
+                                <p class="font-semibold text-white mb-1">링크만 넣으면 로컬 PC에 직접 저장</p>
+                                <p>좌측 메뉴 <strong class="text-white">「영상 다운로드」</strong> 버튼을 클릭하고, 유튜브 영상 링크를 입력하기만 하면 영상을 로컬 PC에 바로 다운로드할 수 있습니다.</p>
+                                <p class="mt-1 text-slate-400 text-xs">별도 프로그램 설치 없이 TubeUp 영상생성기 안에서 바로 사용 가능합니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom spacer -->
+                <div class="h-8"></div>
+            </div>
+        </main>
+    </div>
+    <script>
+        function loadTheme() {
+            const saved = localStorage.getItem('theme');
+            const isDark = saved !== 'light';
+            document.documentElement.classList.toggle('dark', isDark);
+            const label = document.getElementById('theme-label');
+            if (label) label.textContent = isDark ? '다크 모드' : '라이트 모드';
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            const label = document.getElementById('theme-label');
+            if (label) label.textContent = isDark ? '다크 모드' : '라이트 모드';
+        }
+        loadTheme();
+    </script>
+</body>
+
+</html>

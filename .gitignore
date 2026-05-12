@@ -1,0 +1,10 @@
+# 대용량 바이너리/빌드 산출물 제외 (GitHub 100MB 단일파일 제한)
+
+# AI PD - 언팩된 네이티브 바이너리 (ffmpeg, ffprobe 등)
+AI PD/05_언팩된_네이티브/
+
+# AI PD - 실행가능 구조 (node_modules, electron 등)
+AI PD/06_실행가능_구조/
+
+# TudeUp - 실행가능 구조 (PyInstaller 산출물, cv2.pyd, ffmpeg 등)
+TudeUp/05_실행가능_구조/

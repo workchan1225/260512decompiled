@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>결제 실패 - 튜브업(떡상영상추출기)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#e53e3e',
+                        'background-dark': '#0f1117',
+                        'card-dark': '#181b23',
+                        'border-dark': '#2d3348',
+                        'text-muted': '#8892a8',
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: #0f1117;
+            font-family: 'Inter', sans-serif;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .animate-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center text-white">
+    <div class="max-w-md w-full mx-4 animate-shake">
+        <div class="bg-card-dark border border-primary/30 rounded-2xl p-8 text-center">
+            <!-- Error Icon -->
+            <div
+                class="w-16 h-16 bg-primary/15 rounded-full flex items-center justify-center mx-auto mb-5 border border-primary/30">
+                <span class="material-symbols-outlined text-primary text-3xl">error</span>
+            </div>
+
+            <h1 class="text-2xl font-extrabold text-white mb-2">😥 결제 실패</h1>
+            <p class="text-sm text-text-muted mb-6">결제 처리를 완료하지 못했습니다.<br>잠시 후 다시 시도해 주세요.</p>
+
+            <!-- Error Details -->
+            <div class="bg-primary/5 rounded-xl p-4 mb-6 border border-primary/20 text-left">
+                <p class="text-xs text-primary font-bold mb-1">CODE: {{ code }}</p>
+                <p class="text-sm text-white">{{ message }}</p>
+            </div>
+
+            <a href="/pricing"
+                class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-white border border-border-dark transition-colors">
+                <span class="material-symbols-outlined text-[18px]">refresh</span>
+                다시 시도하기
+            </a>
+        </div>
+    </div>
+
+    <div style="position:fixed;top:16px;right:16px;z-index:999">
+        <button class="theme-toggle" onclick="toggleTheme()" title="테마 전환" aria-label="테마 전환">
+            <div class="toggle-thumb">
+                <span class="icon-sun">☀️</span>
+                <span class="icon-moon">🌙</span>
+            </div>
+        </button>
+    </div>
+<script>
+        // Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.add('theme-transition');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateThemeLabel();
+            setTimeout(() => html.classList.remove('theme-transition'), 400);
+        }
+        function updateThemeLabel() {
+            const label = document.getElementById('theme-label');
+            const icon = document.querySelector('.theme-toggle')?.parentElement?.querySelector('.material-symbols-outlined');
+            if (label) label.textContent = document.documentElement.classList.contains('dark') ? '다크 모드' : '라이트 모드';
+            if (icon) icon.textContent = document.documentElement.classList.contains('dark') ? 'dark_mode' : 'light_mode';
+        }
+        document.addEventListener('DOMContentLoaded', updateThemeLabel);
+</script>
+</body>
+
+</html>

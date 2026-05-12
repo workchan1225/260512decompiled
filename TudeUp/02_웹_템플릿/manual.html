@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사용 가이드 - 튜브업 | 떡상영상 발굴 & AI 영상 생성 매뉴얼</title>
+    <meta name="description" content="튜브업 완전정복 가이드. 키워드 검색, 트렌드 발굴, AI 영상 생성, API 키 발급까지 모든 기능을 단계별로 안내합니다.">
+    <link rel="canonical" href="https://tubeup.kr/manual">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400" rel="stylesheet">
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="/static/theme.css">
+    <!-- Theme init (prevent flash) -->
+    <script>if (localStorage.getItem('theme') !== 'light') { document.documentElement.classList.add('dark') }</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#e53e3e',
+                        'primary-hover': '#c53030',
+                        'background-dark': '#0f1117',
+                        'card-dark': '#181b23',
+                        'border-dark': '#2d3348',
+                        'text-muted': '#8892a8',
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: var(--bg-main);
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-white">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-background-dark/80 backdrop-blur-md border-b border-border-dark">
+        <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="/" class="flex items-center gap-2 text-text-muted hover:text-white transition-colors text-sm">
+                    <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                    메인으로
+                </a>
+                <span class="text-border-dark">|</span>
+                <span class="text-white font-bold text-sm">사용 가이드</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-text-muted">
+                <span class="material-symbols-outlined text-primary text-[18px]">trending_up</span>
+                <span class="font-bold text-white">Tube-Up</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-6 py-12">
+        <!-- Hero -->
+        <div class="text-center mb-12">
+            <div
+                class="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 text-xs text-primary font-medium mb-4">
+                <span class="material-symbols-outlined text-[14px]">local_library</span>
+                공식 매뉴얼 v2.1
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                튜브업 <span class="text-primary">완전정복 가이드</span>
+            </h1>
+            <p class="text-text-muted text-base max-w-lg mx-auto">뜨는 영상 발굴 → 저장 → AI 영상 제작까지, 모든 기능을 쉽게 따라할 수 있도록 안내합니다.
+            </p>
+        </div>
+
+        <!-- Quick Nav -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+            <a href="#sec-1"
+                class="bg-card-dark border border-border-dark rounded-xl p-4 hover:border-primary/40 transition-all group text-center block">
+                <span
+                    class="material-symbols-outlined text-2xl text-blue-400 mb-2 block group-hover:scale-110 transition-transform">search</span>
+                <span class="text-sm text-text-muted font-bold group-hover:text-white transition-colors">1. 키워드
+                    검색엔진</span>
+            </a>
+            <a href="#sec-2"
+                class="bg-card-dark border border-border-dark rounded-xl p-4 hover:border-primary/40 transition-all group text-center block">
+                <span
+                    class="material-symbols-outlined text-2xl text-primary mb-2 block group-hover:scale-110 transition-transform">local_fire_department</span>
+                <span class="text-sm text-text-muted font-bold group-hover:text-white transition-colors">2. 트렌드
+                    키워드</span>
+            </a>
+            <a href="#sec-3"
+                class="bg-card-dark border border-border-dark rounded-xl p-4 hover:border-primary/40 transition-all group text-center block">
+                <span
+                    class="material-symbols-outlined text-2xl text-emerald-400 mb-2 block group-hover:scale-110 transition-transform">shopping_cart</span>
+                <span class="text-sm text-text-muted font-bold group-hover:text-white transition-colors">3. 글로벌
+                    쇼핑템</span>
+            </a>
+            <a href="#sec-4"
+                class="bg-card-dark border border-border-dark rounded-xl p-4 hover:border-primary/40 transition-all group text-center block">
+                <span
+                    class="material-symbols-outlined text-2xl text-purple-400 mb-2 block group-hover:scale-110 transition-transform">person</span>
+                <span class="text-sm text-text-muted font-bold group-hover:text-white transition-colors">4. 마이페이지</span>
+            </a>
+            <a href="#sec-6"
+                class="bg-card-dark border border-border-dark rounded-xl p-4 hover:border-primary/40 transition-all group text-center block">
+                <span
+                    class="material-symbols-outlined text-2xl text-orange-400 mb-2 block group-hover:scale-110 transition-transform">account_balance_wallet</span>
+                <span class="text-sm text-text-muted font-bold group-hover:text-white transition-colors">5. 지갑
+                    사용법</span>
+            </a>
+            <a href="#sec-7"
+                class="bg-card-dark border border-border-dark rounded-xl p-4 hover:border-primary/40 transition-all group text-center block">
+                <span
+                    class="material-symbols-outlined text-2xl text-red-400 mb-2 block group-hover:scale-110 transition-transform">movie_creation</span>
+                <span class="text-sm text-text-muted font-bold group-hover:text-white transition-colors">6. AI 영상
+                    생성</span>
+            </a>
+            <a href="#sec-8"
+                class="bg-card-dark border border-border-dark rounded-xl p-4 hover:border-primary/40 transition-all group text-center block">
+                <span
+                    class="material-symbols-outlined text-2xl text-amber-300 mb-2 block group-hover:scale-110 transition-transform">tips_and_updates</span>
+                <span class="text-sm text-text-muted font-bold group-hover:text-white transition-colors">7. 꿀팁</span>
+            </a>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mb-12">
+            <a href="#sec-5"
+                class="bg-card-dark border border-border-dark rounded-xl p-4 hover:border-yellow-400/40 transition-all group text-center block">
+                <span
+                    class="material-symbols-outlined text-2xl text-yellow-400 mb-2 block group-hover:scale-110 transition-transform">vpn_key</span>
+                <span class="text-sm text-text-muted font-bold group-hover:text-white transition-colors">8. YouTube API
+                    발급</span>
+            </a>
+            <a href="#gemini-api-key"
+                class="bg-card-dark border border-border-dark rounded-xl p-4 hover:border-amber-400/40 transition-all group text-center block">
+                <span
+                    class="material-symbols-outlined text-2xl text-amber-400 mb-2 block group-hover:scale-110 transition-transform">key</span>
+                <span class="text-sm text-text-muted font-bold group-hover:text-white transition-colors">9. Gemini API
+                    발급</span>
+            </a>
+            <a href="#chrome-extension"
+                class="bg-card-dark border border-border-dark rounded-xl p-4 hover:border-blue-400/40 transition-all group text-center block">
+                <span
+                    class="material-symbols-outlined text-2xl text-blue-400 mb-2 block group-hover:scale-110 transition-transform">extension</span>
+                <span class="text-sm text-text-muted font-bold group-hover:text-white transition-colors">10. Grok
+                    확장프로그램</span>
+            </a>
+        </div>
+
+        <!-- 1. 키워드 검색엔진 -->
+        <section id="sec-1" class="mb-14 scroll-mt-20">
+            <div class="bg-card-dark border border-border-dark rounded-2xl overflow-hidden p-6 sm:p-8 relative">
+                <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-3xl text-blue-400">search</span>
+                    <h2
+                        class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-blue-200">
+                        1. 키워드 검색엔진</h2>
+                </div>
+
+                <p class="text-text-muted text-base leading-relaxed mb-6">원하는 키워드를 입력하면, 유튜브에서 <strong
+                        class="text-white">조회수 대비 구독자 수가 비정상적으로 높은 '떡상 영상'</strong>을 자동으로 찾아줍니다. 홈 화면 첫 번째 탭에 있는 메인
+                    기능입니다.</p>
+
+                <div class="space-y-4">
+                    <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50">
+                        <h4 class="font-bold text-white mb-2 flex items-center gap-2"><span
+                                class="text-blue-400">❶</span> 검색창에 키워드 입력</h4>
+                        <p class="text-sm text-text-muted mb-3">홈 화면 상단 검색창에 찾고 싶은 주제를 입력하세요 (예: "30대 직장인 홈트", "자취생 1만원
+                            식단").
+                            <b>구체적으로 적을수록</b> 대형 채널 사이에 숨어있는 급성장 중인 중소형 채널을 더 쉽게 발굴할 수 있습니다.
+                        </p>
+                        <p class="text-sm text-text-muted border-l-2 border-primary pl-2">💡 <b>해외 검색 자동 번역:</b> 검색창 옆
+                            국가 드롭다운에서 미국·일본 등을 선택하면, 한국어 키워드를 <b>자동으로 현지 언어로 번역</b>해서 검색합니다. 해외 트렌드 벤치마킹에 유용!</p>
+                    </div>
+
+                    <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50">
+                        <h4 class="font-bold text-white mb-2 flex items-center gap-2"><span
+                                class="text-blue-400">❷</span> 검색 기간과 필터 조건 설정</h4>
+                        <p class="text-sm text-text-muted">검색창 아래 옵션에서 <b>업로드 기간</b>(1주일/1개월/3개월 등)을 선택하세요. 최근에 올라온 떡상
+                            영상을 먼저 잡을 수 있습니다. 조회수·구독자 범위 필터도 있어서 원하는 규모의 채널만 골라볼 수 있습니다.</p>
+                    </div>
+
+                    <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50">
+                        <h4 class="font-bold text-white mb-2 flex items-center gap-2"><span
+                                class="text-blue-400">❸</span> 더보기로 더 깊이 탐색</h4>
+                        <p class="text-sm text-text-muted">검색 결과 맨 아래 <button
+                                class="bg-card-dark text-text-muted border border-border-dark px-2 py-0.5 rounded text-xs mx-1">더보기
+                                v</button> 버튼을 누르면, 유튜브에서 추가 영상을 계속 불러옵니다. 한 번의 검색으로 수십~수백 개의 영상을 탐색할 수 있습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 트렌드 키워드 발굴 -->
+        <section id="sec-2" class="mb-14 scroll-mt-20">
+            <div class="bg-card-dark border border-border-dark rounded-2xl overflow-hidden p-6 sm:p-8 relative">
+                <div class="absolute top-0 left-0 w-1 h-full bg-primary"></div>
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-3xl text-primary">local_fire_department</span>
+                    <h2
+                        class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-orange-400">
+                        2. 트렌드 키워드 발굴</h2>
+                </div>
+
+                <p class="text-text-muted text-base leading-relaxed mb-6">"지금 뭐가 뜨고 있지?" 궁금할 때 클릭 한 번이면 끝! 홈 화면 두 번째 탭에서
+                    <strong class="text-white">오늘의 핫 키워드를 자동으로 큐레이션</strong>해줍니다.
+                </p>
+
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4">
+                        <div
+                            class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/30">
+                            <span class="material-symbols-outlined text-primary text-[20px]">explore</span>
+                        </div>
+                        <div class="pt-1">
+                            <h4 class="font-bold text-white mb-1">내 API 소모 0, 클릭 즉시 확인</h4>
+                            <p class="text-sm text-text-muted">튜브업 서버가 <b>12시간마다 자동으로</b> 한국·영어권·일본의 유튜브 트렌드를 분석해서 핫
+                                키워드를 미리 정리해둡니다. 탭을 누르면 즉시 결과가 표시되고, 내 YouTube API 할당량은 전혀 소모되지 않습니다.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                        <div
+                            class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/30">
+                            <span class="material-symbols-outlined text-primary text-[20px]">video_library</span>
+                        </div>
+                        <div class="pt-1">
+                            <h4 class="font-bold text-white mb-1">키워드 카드 클릭 → 관련 영상 바로 보기</h4>
+                            <p class="text-sm text-text-muted">각 트렌드 키워드 카드를 클릭하면, 그 키워드로 떡상 중인 <b>대표 영상들의
+                                    썸네일·조회수·성과지표(조회수÷구독자 배수)</b>를 한눈에 확인할 수 있습니다. 마음에 드는 영상은 바로 시청·분석·저장도 가능!</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-card-dark border border-primary/20 p-4 rounded-xl mt-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex flex-col">
+                                <span class="text-white font-bold text-sm">💡 저장 & 분석 활용법</span>
+                                <span class="text-sm text-text-muted mt-1">영상 카드의 ☆ 저장 버튼을 눌러 마이페이지에 모아두세요. 분석 버튼을 누르면
+                                    해당 영상의 대본·구성을 AI가 분석해줍니다. (프리미엄 기능)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 글로벌 쇼핑템 발굴 -->
+        <section id="sec-3" class="mb-14 scroll-mt-20">
+            <div class="bg-card-dark border border-border-dark rounded-2xl overflow-hidden p-6 sm:p-8 relative">
+                <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-3xl text-emerald-400">shopping_cart</span>
+                    <h2
+                        class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-green-200">
+                        3. 글로벌 쇼핑템 발굴</h2>
+                </div>
+
+                <p class="text-text-muted text-base leading-relaxed mb-6">홈 화면 세 번째 탭에서 <strong class="text-white">해외 쇼핑
+                        유튜버들이 리뷰하는 핫한 상품 영상</strong>을 자동으로 수집해줍니다. 쿠팡·알리 등 판매에 활용할 아이템 소싱에 유용합니다.
+                </p>
+
+                <div class="space-y-4">
+                    <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50">
+                        <h4 class="font-bold text-white mb-2">언어별 탭으로 원클릭 탐색</h4>
+                        <p class="text-sm text-text-muted">상단에 <b>영어 / 일본어 / 중국어</b> 3개 언어 탭이 있습니다. 원하는 언어를 클릭하면 해당 언어권의
+                            쇼핑 바이럴 영상을 바로 확인할 수 있습니다. 트렌드 탭과 마찬가지로 <b>서버가 12시간마다 자동 수집</b>하므로 내 API 소모 없이 즉시 로딩됩니다.
+                        </p>
+                    </div>
+                    <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50">
+                        <h4 class="font-bold text-white mb-2">쇼츠 / 롱폼 자동 구분</h4>
+                        <p class="text-sm text-text-muted">각 영상 카드에 <b>쇼츠·롱폼 뱃지</b>가 자동 표시됩니다. 성과지표(조회수÷구독자 배수)도 함께
+                            보여주어, 구독자 대비 조회수가 터진 영상을 한눈에 파악할 수 있습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 마이페이지 -->
+        <section id="sec-4" class="mb-14 scroll-mt-20">
+            <div class="bg-card-dark border border-border-dark rounded-2xl overflow-hidden p-6 sm:p-8 relative">
+                <div class="absolute top-0 left-0 w-1 h-full bg-purple-500"></div>
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-3xl text-purple-400">person</span>
+                    <h2
+                        class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-300">
+                        4. 마이페이지 관리</h2>
+                </div>
+
+                <p class="text-text-muted text-base leading-relaxed mb-6">★ 저장한 영상들이 모이는 곳입니다. 상단 메뉴의 <strong
+                        class="text-white">마이페이지</strong>를 눌러 이동하세요. (프리미엄 전용)</p>
+
+                <ul class="space-y-3 text-sm text-text-muted">
+                    <li class="flex items-start gap-2">
+                        <span class="text-purple-400 mt-0.5">✔</span>
+                        <span><b>클라우드 영구 보관:</b> 구글 로그인 상태에서 저장한 영상은 Firebase 클라우드에 안전하게 보관됩니다. 기기를 바꿔도 로그인만 하면 그대로
+                            유지됩니다.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-purple-400 mt-0.5">✔</span>
+                        <span><b>4단 탭으로 자동 분류:</b> 저장된 영상들이 <b>전체 / 쇼핑 / 쇼츠 / 롱폼</b> 4개 탭으로 자동 분류되어, 원하는 유형만 골라서 볼 수
+                            있습니다.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-purple-400 mt-0.5">✔</span>
+                        <span><b>URL로 직접 저장:</b> 유튜브를 보다 괜찮은 영상을 발견했다면? 마이페이지 상단의 <strong class="text-white">'URL로 영상
+                                가져오기'</strong> 입력창에 영상 주소를 붙여넣으면, 검색 없이도 바로 마이페이지에 저장할 수 있습니다.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-purple-400 mt-0.5">✔</span>
+                        <span><b>AI 대본 분석 & 번역:</b> 저장된 영상 카드에서 <b>분석</b> 버튼을 누르면 AI가 영상 대본과 구성을 분석해주고, <b>번역</b> 기능으로
+                            외국어 영상 내용도 한국어로 확인할 수 있습니다.</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 5. API 키 발급가이드 -->
+        <section id="sec-5" class="mb-14 scroll-mt-20">
+            <div class="bg-card-dark border border-border-dark rounded-2xl overflow-hidden p-6 sm:p-8 relative">
+                <div class="absolute top-0 left-0 w-1 h-full bg-yellow-400"></div>
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-3xl text-yellow-400">key</span>
+                    <h2
+                        class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-yellow-400 to-orange-300">
+                        5. 1분만에 YouTube API Key 발급받기</h2>
+                </div>
+
+                <p class="text-text-muted text-base leading-relaxed mb-6">홈 화면의 <b>키워드 검색엔진</b>을 사용하려면 <strong
+                        class="text-white">개인 YouTube API 키</strong>가 필요합니다.
+                    구글 계정만 있으면 누구나 무료로 발급받을 수 있고, 하루 10,000 포인트의 넉넉한 할당량이 제공됩니다.
+                </p>
+
+                <div class="space-y-5">
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-yellow-400/10 flex items-center justify-center shrink-0 font-bold text-yellow-400 border border-yellow-400/20">
+                            1</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1"><a href="https://console.cloud.google.com/"
+                                    target="_blank"
+                                    class="text-blue-400 underline decoration-blue-400/30 hover:decoration-blue-400">Google
+                                    Cloud Console</a> 에 로그인합니다.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-yellow-400/10 flex items-center justify-center shrink-0 font-bold text-yellow-400 border border-yellow-400/20">
+                            2</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1">상단 좌측 프로젝트 선택 > [새 프로젝트 만들기]</p>
+                            <p class="text-xs text-text-muted">이름은 tubeup1 같이 대충 적으셔도 무방합니다.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-yellow-400/10 flex items-center justify-center shrink-0 font-bold text-yellow-400 border border-yellow-400/20">
+                            3</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1">좌측 [API 및 서비스] > [라이브러리]</p>
+                            <p class="text-xs text-text-muted">'YouTube Data API v3' 를 검색하여 클릭한 후 파란색 <b>[사용]</b> 버튼을
+                                누릅니다.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-yellow-400/10 flex items-center justify-center shrink-0 font-bold text-yellow-400 border border-yellow-400/20">
+                            4</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1">좌측 [API 및 서비스] > [사용자인증정보] > 상단 [+ 사용자 인증 정보 만들기] > [API 키] > 우측사이드바 > 이 키를 사용하여 액세스할 수 있는 API 에 YouTube Data API v3를 검색하여 클릭한 후 [만들기] 클릭
+                            </p>
+                            <p class="text-xs text-text-muted">AIzaSy... 로 시작하는 39자리의 긴 문자가 튀어나옵니다. 이것을 복사합니다.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 p-4 bg-yellow-400/10 border border-yellow-400/20 rounded-xl">
+                    <span class="text-xs text-yellow-400">※ 팁: 구글 계정 하나당 프로젝트를 2~3개(예: tubeup1, tubeup2, tubeup3) 정도만
+                        만들어서 API 키를 발급받는 것을 권장합니다. 너무 많은 프로젝트를 무작위로 생성할 경우 계정 제재 등 문제가 생길 수 있으니 3개 정도의 키로 지갑에 여유 있게 두고
+                        사용하세요.</span>
+                </div>
+                <div class="mt-6 text-center">
+                    <a href="https://youtu.be/gQiJfEn1-Fs?si=0B2Da_MsOXN_wK3I" target="_blank"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 hover:bg-red-500/20 transition-colors text-sm font-medium">
+                        <span class="material-symbols-outlined text-lg">play_circle</span>
+                        YouTube API Key 발급받기 가이드 영상 보기
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. API 키 지갑 사용법 -->
+        <section id="sec-6" class="mb-14 scroll-mt-20">
+            <div class="bg-card-dark border border-border-dark rounded-2xl overflow-hidden p-6 sm:p-8 relative">
+                <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-3xl text-orange-400">account_balance_wallet</span>
+                    <h2
+                        class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-amber-300">
+                        6. 혁신적인 API 키 지갑 (Key Wallet)</h2>
+                </div>
+
+                <p class="text-text-muted text-base leading-relaxed mb-6">발급받은 API 키를 안전하게 관리하세요! 홈 화면 좌측 사이드바 하단의
+                    <strong class="text-white">키 지갑</strong> 버튼을 눌러 API 키를 등록·관리할 수 있습니다.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-900/50 p-5 rounded-xl border border-border-dark/50">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-bold text-white">🔄 오토 로테이션 시스템</span>
+                            <span class="material-symbols-outlined text-green-400">autorenew</span>
+                        </div>
+                        <p class="text-sm text-text-muted">사용 중인 키가 하루 한도(10,000 포인트)를 다 쓰면, 지갑에 등록된 다음 키로 <strong
+                                class="text-white">자동 교체</strong>됩니다. 에러 없이 검색이 자연스럽게 이어집니다.</p>
+                    </div>
+
+                    <div class="bg-slate-900/50 p-5 rounded-xl border border-border-dark/50">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-bold text-white">👆 수동 선택 버튼</span>
+                            <span class="material-symbols-outlined text-blue-400">touch_app</span>
+                        </div>
+                        <p class="text-sm text-text-muted">키 지갑 목록에서 원하는 키 옆의 <button
+                                class="bg-blue-600/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded text-xs ml-1">사용</button>
+                            버튼을 누르면 즉시 해당 키가 메인 키로 적용됩니다. 여러 키를 등록해두고 상황에 맞게 선택하세요.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. AI 영상 생성 -->
+        <section id="sec-7" class="mb-14 scroll-mt-20">
+            <div class="bg-card-dark border border-border-dark rounded-2xl overflow-hidden p-6 sm:p-8 relative">
+                <div class="absolute top-0 left-0 w-1 h-full bg-red-500"></div>
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-3xl text-red-400">movie_creation</span>
+                    <h2
+                        class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-red-400 to-pink-300">
+                        7. AI 영상 생성</h2>
+                </div>
+
+                <p class="text-text-muted text-base leading-relaxed mb-6">대본만 넣으면 <strong class="text-white">AI가 이미지 +
+                        나레이션(음성) + 자막을 자동으로 합성</strong>하여 완성된 영상을 만들어줍니다. 좌측 메뉴의 <b>'AI 영상 생성'</b>에서 이용할 수 있으며, <strong
+                        class="text-amber-400">크리에이터
+                        요금제</strong> 전용 기능입니다.</p>
+
+                <div class="space-y-4">
+                    <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50">
+                        <h4 class="font-bold text-white mb-2 flex items-center gap-2"><span
+                                class="text-red-400">❶</span> 대본 준비 (3가지 방식)</h4>
+                        <div class="text-sm text-text-muted space-y-1">
+                            <p>• <b class="text-white">직접 입력:</b> 대본을 텍스트로 직접 작성</p>
+                            <p>• <b class="text-white">URL 추출 + AI 재창작:</b> 유튜브 영상 URL을 넣으면 자막을 추출하여 AI가 새로운 대본으로 재창작
+                            </p>
+                            <p>• <b class="text-white">키워드 → AI 대본 자동 생성:</b> 키워드만 입력하면 AI가 처음부터 대본을 작성</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50">
+                        <h4 class="font-bold text-white mb-2 flex items-center gap-2"><span
+                                class="text-red-400">❷</span> 생성 모드 선택</h4>
+                        <div class="text-sm text-text-muted space-y-2">
+                            <p><b class="text-white">✨ AI 자동 영상 생성:</b> 대본 → 이미지 → 나레이션 → 자막 합성까지 <b
+                                    class="text-green-400">버튼 하나로 전자동</b>. 가장 간편한 모드</p>
+                            <p><b class="text-white">🎬 AI 반자동 제작:</b> 씬별로 이미지·나레이션을 하나씩 확인하며 수정 가능. 퀄리티를 직접 조정하고 싶을 때
+                            </p>
+                            <p><b class="text-white">🌐 AI 에셋만 생성 (ZIP):</b> 이미지·음성 파일만 ZIP으로 다운로드. 프리미어 등 외부 편집기에서 직접
+                                작업하고 싶을 때</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50">
+                        <h4 class="font-bold text-white mb-2 flex items-center gap-2"><span
+                                class="text-red-400">❸</span> 나레이션 설정 (AI TTS)</h4>
+                        <div class="text-sm text-text-muted space-y-2">
+                            <p><b class="text-white">🎙️ OpenAI TTS 11가지 음성:</b> 여성 4종(Nova·Shimmer·Coral·Alloy), 남성
+                                4종(Onyx·Echo·Ash·Sage), 특수 3종(Ballad·Fable·Verse)</p>
+                            <p><b class="text-white">⏩ 속도 5단계:</b> 0.8x / 0.9x / 1.0x / 1.2x / 1.5x 버튼으로 간편 선택</p>
+                            <p><b class="text-white">👂 미리듣기:</b> 음성 선택 드롭다운 옆 ▶ 버튼으로 선택한 목소리를 바로 들어볼 수 있음</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50">
+                        <h4 class="font-bold text-white mb-2 flex items-center gap-2"><span
+                                class="text-red-400">❹</span> 이미지 생성 (Gemini API)</h4>
+                        <div class="text-sm text-text-muted space-y-1">
+                            <p>각 씬별 이미지는 <b class="text-white">Google Gemini API</b>를 사용하여 자동 생성됩니다.</p>
+                            <p><b class="text-amber-400">⚠️ Gemini API Key 필요:</b> <a href="#gemini-api-key"
+                                    class="text-primary hover:text-red-400 underline">9. Gemini API Key 발급 가이드</a>를 참고하여
+                                키를 등록해야 합니다.</p>
+                            <p>이미지 1장당 약 ₩55, 영상 1편(20씬) 기준 약 ₩1,100</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50">
+                        <h4 class="font-bold text-white mb-2 flex items-center gap-2"><span
+                                class="text-red-400">❺</span> 동영상 변환 (크롬 확장프로그램)</h4>
+                        <div class="text-sm text-text-muted space-y-2">
+                            <p>생성된 이미지를 동영상 클립으로 변환할 때 <b class="text-white">크롬 확장프로그램</b>을 사용합니다.</p>
+                            <p><b class="text-amber-400">⚠️ 유료 구독 필요!</b> <strong class="text-amber-300">2025년 3월 19일부터 Grok이 유료로 전환</strong>되어, grok.com에서 <strong class="text-white">유료 구독($30/월)</strong>을 진행 후 로그인 상태를 유지해야 합니다.</p>
+                            <p>유료 구독 시 하루 약 <b class="text-white">50~100개</b>의 이미지→동영상 변환이 가능합니다.</p>
+                            <p>사전 준비: <a href="#chrome-extension" class="text-primary hover:text-red-400 underline">10.
+                                    Grok 확장프로그램</a> 섹션에서 설치 후, grok.com에 유료 구독 및 로그인 상태를 유지하세요.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50">
+                        <h4 class="font-bold text-white mb-2 flex items-center gap-2"><span
+                                class="text-red-400">❻</span> 워크스페이스 (편집 + 렌더링)</h4>
+                        <div class="text-sm text-text-muted space-y-1">
+                            <p>• <b class="text-white">씬별 편집:</b> 반자동 모드에서 각 씬의 이미지, 동영상, 자막을 개별 수정/재생성</p>
+                            <p>• <b class="text-white">자동 자막 싱크:</b> Whisper 기반 음성 인식으로 나레이션과 자막을 정확하게 동기화</p>
+                            <p>• <b class="text-white">FFmpeg 합성:</b> 모든 씬이 완성되면 자동으로 최종 영상을 렌더링</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50">
+                        <h4 class="font-bold text-white mb-2 flex items-center gap-2"><span
+                                class="text-red-400">❼</span> 캡컷(CapCut) 프로젝트 내보내기</h4>
+                        <div class="text-sm text-text-muted space-y-1">
+                            <p>• <b class="text-white">가장 추천하는 마무리:</b> 자동 완성된 영상의 자막 싱크나 전환을 더 세밀하게 조정하고 싶을 때 매우 유용합니다.</p>
+                            <p>• <b class="text-white">원클릭 타임라인 연동:</b> 워크스페이스의 <b>캡컷으로 내보내기</b> 버튼을 누르면, 만들어진 이미지/동영상, 음성, 자막이 모두 타임라인에 배치된 캡컷(PC) 전용 프로젝트가 생성됩니다.</p>
+                            <p>• <b class="text-white">손쉬운 퀄리티업:</b> 생성된 프로젝트를 캡컷에서 불러와 화려한 트랜지션, 스티커, 효과음을 추가하여 영상 퀄리티를 극대화할 수 있습니다.</p>
+                        </div>
+                    </div>
+
+                        <span class="text-xs text-amber-400">⚠️ <b>Tip:</b> 2025년 3월 19일부터 Grok이 유료화(월 $30)되었습니다. 유료 구독 후 grok.com에 로그인 상태를 유지하세요. 계정을 2~3개 준비해두면 할당량 소진 시 빠르게 이어서 사용할 수 있습니다.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. 꿀팁들 -->
+        <section id="sec-8" class="mb-14 scroll-mt-20">
+            <div
+                class="bg-gradient-to-br from-card-dark to-[#1d212b] border border-border-dark rounded-2xl overflow-hidden p-6 sm:p-8 relative mt-16 shadow-2xl shadow-amber-900/10">
+                <div class="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+                    <span class="material-symbols-outlined text-9xl text-amber-300">tips_and_updates</span>
+                </div>
+                <div class="flex items-center gap-3 mb-6 relative z-10">
+                    <span class="material-symbols-outlined text-3xl text-amber-300">workspace_premium</span>
+                    <h2
+                        class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-amber-200 to-yellow-500">
+                        8. 성공적인 발굴을 위한 꿀팁</h2>
+                </div>
+
+                <div class="relative z-10 space-y-4">
+                    <div class="flex items-start gap-4">
+                        <div class="mt-1"><span
+                                class="material-symbols-outlined text-xl text-amber-500">check_circle</span></div>
+                        <div>
+                            <h4 class="font-bold text-white text-base">API 할당량은 매일 오후 5시에 리셋</h4>
+                            <p class="text-sm text-text-muted mt-1">YouTube API의 하루 할당량(10,000 포인트)은 한국 시간 기준 <b>매일 오후
+                                    4시 59분</b>에 리셋됩니다. 어제 다 써버린 키도 오후 5시가 되면 다시 사용할 수 있습니다!</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                        <div class="mt-1"><span
+                                class="material-symbols-outlined text-xl text-amber-500">check_circle</span></div>
+                        <div>
+                            <h4 class="font-bold text-white text-base">검색어를 구체적으로 쓰세요</h4>
+                            <p class="text-sm text-text-muted mt-1">"운동" → "30대 직장인 홈트", "요리" → "자취생 1만원 가성비 식단"처럼 구체적으로
+                                입력하면, 대형 채널 사이에 숨어있는 성장 중인 중소형 채널을 더 높은 확률로 발견할 수 있습니다.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                        <div class="mt-1"><span
+                                class="material-symbols-outlined text-xl text-amber-500">check_circle</span></div>
+                        <div>
+                            <h4 class="font-bold text-white text-base">트렌드 → 검색엔진 = 무한 확장</h4>
+                            <p class="text-sm text-text-muted mt-1">트렌드 탭이나 쇼핑템 탭에서 발견한 핫 키워드를 복사해서, 첫 번째 탭인 <b>'키워드
+                                    검색엔진'</b>에 다시 입력해보세요. 그 키워드와 관련된 수많은 떡상 영상들이 추가로 쏟아집니다!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. Gemini API Key 발급 가이드 -->
+        <section id="gemini-api-key" class="mb-14 scroll-mt-20">
+            <div class="bg-card-dark border border-border-dark rounded-2xl overflow-hidden p-6 sm:p-8 relative">
+                <div class="absolute top-0 left-0 w-1 h-full bg-amber-400"></div>
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-3xl text-amber-400">key</span>
+                    <h2
+                        class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-amber-400 to-yellow-200">
+                        9. 1분만에 Gemini API Key 발급받기</h2>
+                </div>
+
+                <p class="text-text-muted text-base leading-relaxed mb-4">AI 영상 생성 시 각 씬의 이미지를 만드는 데 <strong
+                        class="text-white">Google Gemini API</strong>를 사용합니다.
+                    이미지 생성은 <strong class="text-red-400">유료 API</strong>이므로 결제 카드 등록이 필요합니다.</p>
+
+                <!-- 비용 안내 -->
+                <div class="bg-slate-900/50 rounded-xl p-5 border border-border-dark/50 mb-6">
+                    <h4 class="font-bold text-white mb-3 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-amber-400 text-[20px]">payments</span> 비용 안내
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-card-dark p-4 rounded-xl border border-border-dark text-center">
+                            <p class="text-xs text-text-muted mb-1">이미지 1장당</p>
+                            <p class="text-lg font-bold text-white">약 ₩55</p>
+                            <p class="text-[10px] text-text-muted">($0.039 / 1024px)</p>
+                        </div>
+                        <div class="bg-card-dark p-4 rounded-xl border border-border-dark text-center">
+                            <p class="text-xs text-text-muted mb-1">영상 1편 (20씬)</p>
+                            <p class="text-lg font-bold text-white">약 ₩1,100</p>
+                            <p class="text-[10px] text-text-muted">20장 × ₩55</p>
+                        </div>
+                        <div class="bg-card-dark p-4 rounded-xl border border-border-dark text-center">
+                            <p class="text-xs text-text-muted mb-1">매월 기본 제공</p>
+                            <p class="text-lg font-bold text-white">무료 티어 한도</p>
+                            <p class="text-[10px] text-text-muted">일일 호출 수 제한 있음</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PART 1: API Key 발급 -->
+                <h4 class="font-bold text-white mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-amber-400 text-[20px]">task_alt</span>
+                    PART 1 — AI Studio에서 API Key 발급
+                </h4>
+                <div class="space-y-4 mb-8">
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-amber-400/10 flex items-center justify-center shrink-0 font-bold text-amber-400 border border-amber-400/20">
+                            1</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1"><a href="https://aistudio.google.com"
+                                    target="_blank"
+                                    class="text-blue-400 underline hover:decoration-blue-400">aistudio.google.com</a> 접속
+                                → 좌측 하단 <strong class="text-white">Get API key</strong> 클릭</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-amber-400/10 flex items-center justify-center shrink-0 font-bold text-amber-400 border border-amber-400/20">
+                            2</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1">우측 상단 <strong class="text-blue-400">API 키
+                                    만들기</strong> 클릭 → <strong class="text-white">프로젝트 만들기</strong> 선택</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-amber-400/10 flex items-center justify-center shrink-0 font-bold text-amber-400 border border-amber-400/20">
+                            3</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1">프로젝트 이름 입력 (ex. tubeup) → <strong
+                                    class="text-white">프로젝트 만들기</strong> 클릭</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-amber-400/10 flex items-center justify-center shrink-0 font-bold text-amber-400 border border-amber-400/20">
+                            4</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1">새 키 만들기 창에서 <strong class="text-blue-400">키
+                                    만들기</strong> 클릭 → API Key 생성 완료</p>
+                            <p class="text-xs text-text-muted">목록 우측 <strong class="text-white">복사 버튼</strong>으로 키 확인 —
+                                <code class="bg-slate-700 px-1.5 py-0.5 rounded">AIzaSy...</code> 로 시작하는 문자열
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-amber-400/10 flex items-center justify-center shrink-0 font-bold text-amber-400 border border-amber-400/20">
+                            5</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1">마이페이지 → <strong class="text-amber-400">Gemini
+                                    API Key</strong> 입력란에 붙여넣기</p>
+                            <p class="text-xs text-text-muted">한 번 입력하면 서버에 안전하게 저장되어 다음 방문 시에도 유지됩니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PART 2: 결제 설정 -->
+                <h4 class="font-bold text-white mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-green-400 text-[20px]">payment</span>
+                    PART 2 — API 할당량 해제를 위한 결제 카드 등록 (필수)
+                </h4>
+
+                <div class="bg-green-500/10 border border-green-500/20 rounded-xl p-4 mb-5">
+                    <p class="text-xs text-green-400">💡 <strong>API 일일 제한을 풀려면 카드 등록이 필요합니다.</strong> 카드를 등록하면 즉시 Tier 1으로 변경되어 일일 이미지 생성을 250회 이상으로 늘릴 수 있습니다.</p>
+                </div>
+
+                <div class="space-y-4 mb-6">
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-green-400/10 flex items-center justify-center shrink-0 font-bold text-green-400 border border-green-400/20">
+                            1</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1">AI Studio → API 키 목록에서 <strong
+                                    class="text-amber-300">결제 등급 > 결제 설정</strong> 클릭</p>
+                            <p class="text-xs text-text-muted">Google Cloud 결제 등록 페이지로 이동됩니다.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-green-400/10 flex items-center justify-center shrink-0 font-bold text-green-400 border border-green-400/20">
+                            2</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1"><strong class="text-white">1단계</strong> 에서 계정
+                                정보 입력 → 체크 후 <strong class="text-blue-400">계속</strong> 클릭</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-green-400/10 flex items-center justify-center shrink-0 font-bold text-green-400 border border-green-400/20">
+                            3</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1"><strong class="text-white">2단계</strong> 에서
+                                이름/주소/카드 정보 입력 → <strong class="text-blue-400">무료로 시작하기</strong> 클릭</p>
+                            <p class="text-xs text-text-muted">$1 정도의 테스트 결제가 발생했다가 곧 취소됩니다 — 정상 과정입니다.</p>
+                            <div
+                                class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 mt-2 space-y-1 text-xs">
+                                <p class="text-text-muted">• 카드 등록만 하면 <strong class="text-white">Tier 1(한도
+                                        해제)</strong>이 적용되어 API를 원활하게 사용할 수 있습니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-green-400/10 flex items-center justify-center shrink-0 font-bold text-green-400 border border-green-400/20">
+                            4</div>
+                        <div class="pt-1">
+                            <p class="text-sm font-bold text-white mb-1">AI Studio로 돌아와 <strong class="text-white">F5
+                                    새로고침</strong> → 할당량 등급이 <strong class="text-green-400">Tier 1</strong>으로 변경되면 완료 ✅
+                            </p>
+                            <div class="bg-slate-800/50 rounded-lg p-3 mt-2 space-y-1 text-xs text-text-muted">
+                                <p class="font-bold text-amber-300">✅ 이렇게 확인하세요</p>
+                                <p>• AI Studio 좌측 하단 <strong class="text-white">Get API key</strong> → 키 목록에서 Quota tier
+                                    확인</p>
+                                <p>• Quota tier가 <strong class="text-green-400">Pay-as-you-go</strong>, <strong
+                                        class="text-green-400">Free Trial</strong>, 또는 <strong
+                                        class="text-green-400">Tier 1</strong> 중 하나로 표시되면 성공 <span
+                                        class="text-slate-400">— 사람마다 표시가 다를 수 있습니다</span></p>
+                                <p>• 카드 등록 즉시 <strong class="text-white">Tier 1</strong>으로 전환 — 일일 이미지 생성 <strong
+                                        class="text-white">2~3회 → 250회 이상</strong>으로 늘어납니다</p>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 크레딧 정책 변경 안내 -->
+                <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-4 mb-4">
+                    <p class="text-xs font-bold text-red-400 mb-2">⚠️ $300 크레딧 정책 변경 안내 (2026년 3월 2일 기준)</p>
+                    <ul class="text-xs text-slate-300 space-y-1.5">
+                        <li>• <strong class="text-white">3월 2일 이전</strong> 크레딧 수령 계정: 크레딧이 정상 소모되어 무료로 사용 가능합니다.</li>
+                        <li>• <strong class="text-red-300">3월 2일 이후</strong> 크레딧 수령 계정: 구글 정책 변경으로 크레딧이 소모되지 않아 API 사용량이 <strong class="text-red-300">카드로 직접 청구됩니다.</strong></li>
+                    </ul>
+                </div>
+
+                <!-- 주의사항 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl space-y-1.5">
+                        <p class="text-xs text-amber-400">⚠️ <strong>종량제 결제 대상:</strong> 더 쓰지 않으려면 <strong>API
+                                키를 삭제하거나 사용 중단하면 요금이 나가지 않습니다.</strong></p>
+                        <p class="text-xs text-amber-400">⚠️ <strong>구독과 별개:</strong> 월 29,000원 Gemini Premium 구독과는 지갑이
+                            다릅니다. API 한도는 이 클라우드 결제 설정으로만 해제됩니다.</p>
+                    </div>
+                    <div class="p-4 bg-slate-800/50 border border-border-dark rounded-xl">
+                        <p class="text-xs text-text-muted">🔒 <strong class="text-white">보안 안내:</strong> Gemini API Key는
+                            서버 세션에 안전하게 저장됩니다. 공용 컴퓨터 사용 시에는 작업 후 반드시 로그아웃하세요.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+
+
+
+        <!-- CTA -->
+        <!-- Chrome Extension Download -->
+        <section class="mb-12" id="chrome-extension">
+            <div class="bg-card-dark border border-border-dark rounded-2xl overflow-hidden">
+                <div class="p-6 border-b border-border-dark bg-gradient-to-r from-blue-500/10 to-purple-500/10">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-3xl text-blue-400">extension</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">🎬 Grok 영상 생성 확장프로그램 <span class="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full ml-1">유료 구독 필요</span></h3>
+                            <p class="text-sm text-text-muted mt-1">AI 영상 생성 기능을 사용하려면 Chrome 확장프로그램 설치 + <strong class="text-amber-400">grok.com 유료 구독($30/월)</strong>이 필요합니다</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6 space-y-6">
+                    <!-- Installation Steps -->
+                    <div>
+                        <h4 class="font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-blue-400">install_desktop</span>
+                            설치 방법
+                        </h4>
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-3 bg-slate-800/30 rounded-lg p-3">
+                                <span
+                                    class="bg-blue-500/20 text-blue-400 font-bold text-sm w-7 h-7 rounded-full flex items-center justify-center shrink-0">1</span>
+                                <div>
+                                    <p class="text-sm text-white font-medium">ZIP 파일 다운로드 후 압축 해제</p>
+                                    <p class="text-xs text-text-muted mt-0.5">원하는 위치에 폴더를 풀어주세요</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3 bg-slate-800/30 rounded-lg p-3">
+                                <span
+                                    class="bg-blue-500/20 text-blue-400 font-bold text-sm w-7 h-7 rounded-full flex items-center justify-center shrink-0">2</span>
+                                <div>
+                                    <p class="text-sm text-white font-medium">Chrome 주소창에 <code
+                                            class="bg-slate-700 px-1.5 py-0.5 rounded text-xs">chrome://extensions</code>
+                                        입력</p>
+                                    <p class="text-xs text-text-muted mt-0.5">확장프로그램 관리 페이지가 열립니다</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3 bg-slate-800/30 rounded-lg p-3">
+                                <span
+                                    class="bg-blue-500/20 text-blue-400 font-bold text-sm w-7 h-7 rounded-full flex items-center justify-center shrink-0">3</span>
+                                <div>
+                                    <p class="text-sm text-white font-medium">우측 상단 <strong class="text-blue-400">개발자
+                                            모드</strong> 토글 ON</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3 bg-slate-800/30 rounded-lg p-3">
+                                <span
+                                    class="bg-blue-500/20 text-blue-400 font-bold text-sm w-7 h-7 rounded-full flex items-center justify-center shrink-0">4</span>
+                                <div>
+                                    <p class="text-sm text-white font-medium"><strong class="text-blue-400">압축해제된 확장
+                                            프로그램을 로드합니다</strong> 클릭</p>
+                                    <p class="text-xs text-text-muted mt-0.5">1번에서 압축 해제한 폴더를 선택하세요</p>
+                                </div>
+                        </div>
+                    </div>
+
+                    <!-- Important Notes -->
+                    <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
+                        <h4 class="font-bold text-amber-400 mb-2 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[18px]">warning</span>
+                            중요 안내
+                        </h4>
+                        <ul class="space-y-2 text-sm text-text-muted">
+                            <li class="flex items-start gap-2">
+                                <span class="text-red-400">•</span>
+                                <span>Grok 사이트의 <strong class="text-red-400">자동 영상 생성 (Auto-generate video) 버튼은 반드시 꺼두세요
+                                        (OFF)</strong>. 이 옵션이 켜져 있으면 확장프로그램이 정상 작동하지 않습니다.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-amber-400">•</span>
+                                영상 생성 중에는 <strong class="text-white">Grok 탭이 보이는 상태</strong>로 유지하세요 (별도 창으로 분리 추천)
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-amber-400">•</span>
+                                <a href="https://grok.com" target="_blank"
+                                    class="text-blue-400 hover:underline">grok.com</a>에 로그인된 상태여야 합니다
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-amber-400">•</span>
+                                유료 구독 계정은 하루 약 50~100개의 영상 변환이 가능합니다 (피크 시간에는 느려질 수 있음)
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-red-400">•</span>
+                                <span><strong class="text-red-400">⚠️ 면책 고지:</strong> 크롬 확장프로그램을 통한 자동화 사용은 Grok의 이용약관에 위배될 수 있으며, 이로 인한 <strong class="text-white">Grok 계정 정지</strong>에 대해 TubeUp은 책임을 지지 않습니다. 사용에 따른 위험은 사용자 본인이 감수해야 합니다.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <div class="text-center py-10 pb-20">
+            <a href="/"
+                class="inline-flex items-center gap-2 bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary text-white font-bold py-4 px-10 rounded-2xl shadow-xl shadow-primary/25 transition-all hover:-translate-y-1 active:scale-95 text-lg">
+                <span class="material-symbols-outlined">rocket_launch</span>
+                떡상영상 찾으러 가기
+            </a>
+        </div>
+    </main>
+    {% include 'chatbot_widget.html' %}
+
+    <div style="position:fixed;top:16px;right:16px;z-index:999">
+        <button class="theme-toggle" onclick="toggleTheme()" title="테마 전환" aria-label="테마 전환">
+            <div class="toggle-thumb">
+                <span class="icon-sun">☀️</span>
+                <span class="icon-moon">🌙</span>
+            </div>
+        </button>
+    </div>
+    <script>
+        // Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.add('theme-transition');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateThemeLabel();
+            setTimeout(() => html.classList.remove('theme-transition'), 400);
+        }
+        function updateThemeLabel() {
+            const label = document.getElementById('theme-label');
+            const icon = document.querySelector('.theme-toggle')?.parentElement?.querySelector('.material-symbols-outlined');
+            if (label) label.textContent = document.documentElement.classList.contains('dark') ? '다크 모드' : '라이트 모드';
+            if (icon) icon.textContent = document.documentElement.classList.contains('dark') ? 'dark_mode' : 'light_mode';
+        }
+        document.addEventListener('DOMContentLoaded', updateThemeLabel);
+    </script>
+</body>
+
+</html>

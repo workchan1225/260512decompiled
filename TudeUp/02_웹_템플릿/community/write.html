@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+{# [community-v1] 글 작성 전용 페이지 — 페이지 1~3 동일 디자인 시스템으로 직접 제작 #}
+<html lang="ko">
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>✍ 글쓰기 · 튜브업 광장</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    {# [community-v1] Quill WYSIWYG 에디터 #}
+    <link href="https://cdn.quilljs.com/2.0.2/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/2.0.2/quill.js"></script>
+
+    <link rel="stylesheet" href="/static/theme.css">
+    <script>if (localStorage.getItem('theme') !== 'light') { document.documentElement.classList.add('dark') }</script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: { extend: {
+                colors: { "primary":"#FF0000","primary-hover":"#CC0000","accent":"#FF0000",
+                    "background-dark":"var(--bg-main)","sidebar-dark":"var(--bg-sidebar)",
+                    "card-dark":"var(--bg-card)","card-hover":"var(--bg-card-hover)",
+                    "text-main":"var(--text-main)","text-muted":"var(--text-muted)","border-dark":"var(--border-main)" },
+                fontFamily: { "display":["Inter","sans-serif"], "body":["Inter","sans-serif"] }
+            }}
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter','Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Segoe UI',sans-serif;
+            background: var(--bg-main); color: var(--text-main);
+            font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+        }
+        h1 { font-size: 28px; font-weight: 700; color: var(--text-heading); letter-spacing: -0.01em; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align: -3px; }
+
+        :root {
+            --chip-brag-bg:#fff1e0; --chip-brag-fg:#c2570a;
+            --chip-slump-bg:#e2eaff; --chip-slump-fg:#1d4ed8;
+            --chip-review-bg:#f1e7ff; --chip-review-fg:#6e3fb7;
+            --chip-tip-bg:#d8f3e2; --chip-tip-fg:#065f46;
+            --plat-yt-bg:#ffe5e5; --plat-yt-fg:#b91c1c;
+            --plat-shorts-bg:#ffe2ec; --plat-shorts-fg:#be1356;
+            --plat-reels-bg:#fae0f3; --plat-reels-fg:#9d2585;
+            --plat-tiktok-bg:#d6f4f4; --plat-tiktok-fg:#006666;
+            --plat-all-bg:#e8ecf1; --plat-all-fg:#475569;
+            --primary-soft: rgba(255,0,0,0.08);
+        }
+        .dark {
+            --chip-brag-bg:rgba(255,138,0,.16); --chip-brag-fg:#ffb060;
+            --chip-slump-bg:rgba(96,140,255,.16); --chip-slump-fg:#8aaaff;
+            --chip-review-bg:rgba(180,120,255,.16); --chip-review-fg:#c7a4ff;
+            --chip-tip-bg:rgba(34,197,143,.18); --chip-tip-fg:#68d8a4;
+            --plat-yt-bg:rgba(255,0,0,.16); --plat-yt-fg:#ff5252;
+            --plat-shorts-bg:rgba(255,40,120,.18); --plat-shorts-fg:#ff6f9c;
+            --plat-reels-bg:rgba(220,60,200,.18); --plat-reels-fg:#e681d3;
+            --plat-tiktok-bg:rgba(0,200,200,.14); --plat-tiktok-fg:#6ce6e6;
+            --plat-all-bg:rgba(160,170,200,.14); --plat-all-fg:#c2c8d6;
+            --primary-soft: rgba(255,0,0,0.12);
+        }
+
+        .write-wrap { max-width: 800px; margin: 0 auto; padding: 28px 32px 80px; }
+        @media (max-width: 720px) { .write-wrap { padding: 18px 16px 80px; } }
+
+        .ccard {
+            background: var(--bg-card); border: 1px solid var(--border-main);
+            border-radius: 12px; padding: 20px; box-shadow: var(--shadow-card);
+        }
+        .dark .ccard { border-color: transparent; }
+
+        .cbtn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 20px; border-radius: 8px;
+            font-weight: 600; font-size: 14px; cursor: pointer;
+            transition: all .15s ease; border: 1px solid transparent; white-space: nowrap;
+        }
+        .cbtn:active { transform: scale(0.98); }
+        .cbtn-primary { background:#FF0000; color:#fff; }
+        .cbtn-primary:hover { background:#CC0000; }
+        .cbtn-primary:disabled { background:#9ca3af; cursor:not-allowed; opacity:.6; }
+        .cbtn-secondary { background: var(--bg-elevated); color: var(--text-main); border-color: var(--border-main); }
+        .cbtn-secondary:hover { background: var(--bg-card-hover); }
+        .cbtn-ghost { background: transparent; color: var(--text-muted); border: none; }
+        .cbtn-ghost:hover { background: var(--bg-card-hover); color: var(--text-main); }
+
+        /* Field group */
+        .field { margin-bottom: 26px; }
+        .field-label {
+            display: flex; align-items: center; gap: 4px;
+            font-size: 14px; font-weight: 600; color: var(--text-heading);
+            margin-bottom: 10px;
+        }
+        .field-label .req { color:#FF0000; font-weight:700; }
+        .field-help { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+
+        /* Board option cards */
+        .board-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 540px) { .board-grid { grid-template-columns: 1fr; } }
+        .board-opt {
+            cursor: pointer; padding: 14px 16px; border-radius: 12px;
+            background: var(--bg-card); border: 2px solid var(--border-main);
+            transition: all .15s ease; display: flex; flex-direction: column; gap: 4px;
+            position: relative;
+        }
+        .dark .board-opt { background: var(--bg-card); border-color: var(--border-light); }
+        .board-opt:hover { transform: translateY(-1px); box-shadow: var(--shadow-card); }
+        .board-opt.selected { border-color: #FF0000; background: var(--primary-soft); }
+        .board-opt .b-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: var(--text-heading); }
+        .board-opt .b-emoji { font-size: 18px; line-height: 1; }
+        .board-opt .b-desc { font-size: 12.5px; color: var(--text-muted); padding-left: 26px; }
+        .board-opt input { display: none; }
+
+        /* Platform pills */
+        .plat-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .plat-opt {
+            cursor: pointer; padding: 8px 14px; border-radius: 999px;
+            background: var(--bg-card); border: 1.5px solid var(--border-main);
+            font-size: 13.5px; font-weight: 600; color: var(--text-muted);
+            transition: all .15s ease;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .plat-opt:hover { background: var(--bg-card-hover); color: var(--text-main); }
+        .plat-opt.selected { border-color: #FF0000; background: var(--primary-soft); color: var(--text-heading); }
+        .plat-opt input { display: none; }
+
+        .input, .textarea {
+            width: 100%; background: var(--bg-input);
+            border: 1px solid var(--border-main); color: var(--text-main);
+            padding: 12px 14px; border-radius: 10px; font-size: 15px;
+            outline: none; font-family: inherit;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .input:focus, .textarea:focus { border-color:#FF0000; box-shadow: 0 0 0 2px rgba(255,0,0,0.1); }
+        .textarea { resize: vertical; min-height: 360px; line-height: 1.6; }
+
+        .char-counter { text-align: right; font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        .char-counter.warn { color: #f59e0b; }
+        .char-counter.over { color: #ef4444; }
+
+        /* === Quill 에디터 다크/라이트 통합 === */
+        .ql-toolbar {
+            background: var(--bg-elevated) !important;
+            border: 1px solid var(--border-main) !important;
+            border-bottom: none !important;
+            border-radius: 8px 8px 0 0 !important;
+        }
+        .ql-toolbar .ql-stroke { stroke: var(--text-main) !important; }
+        .ql-toolbar .ql-fill { fill: var(--text-main) !important; }
+        .ql-toolbar .ql-picker-label { color: var(--text-main) !important; }
+        .ql-toolbar button:hover .ql-stroke { stroke: #FF0000 !important; }
+        .ql-toolbar button:hover .ql-fill { fill: #FF0000 !important; }
+        .ql-toolbar button.ql-active .ql-stroke { stroke: #FF0000 !important; }
+        .ql-toolbar button.ql-active .ql-fill { fill: #FF0000 !important; }
+        .ql-toolbar .ql-picker-options { background: var(--bg-modal) !important; border: 1px solid var(--border-main) !important; }
+        .ql-toolbar .ql-picker-item { color: var(--text-main) !important; }
+        .ql-container {
+            background: var(--bg-input) !important;
+            border: 1px solid var(--border-main) !important;
+            border-radius: 0 0 8px 8px !important;
+            color: var(--text-main) !important;
+            font-family: 'Inter','Pretendard','Apple SD Gothic Neo',sans-serif !important;
+            font-size: 15px !important;
+            min-height: 340px;
+        }
+        .ql-editor { line-height: 1.7 !important; padding: 16px !important; min-height: 320px; }
+        .ql-editor.ql-blank::before { color: var(--text-muted) !important; font-style: normal !important; font-size: 15px; }
+        /* [community-v1] 한글 IME 조합 placeholder 잔존 fix — focus 시 즉시 숨김 */
+        .ql-editor:focus::before { display: none !important; }
+        .ql-container.ql-snow:focus-within .ql-editor::before { display: none !important; }
+        .ql-editor img { max-width: 100%; border-radius: 8px; margin: 8px 0; cursor: pointer; }
+        .ql-editor iframe { width: 100%; aspect-ratio: 16/9; border-radius: 8px; border: none; margin: 8px 0; }
+        .ql-editor blockquote { border-left: 3px solid #FF0000; padding: 4px 14px; background: var(--primary-soft); border-radius: 0 6px 6px 0; }
+        .ql-snow .ql-tooltip { background: var(--bg-modal) !important; border: 1px solid var(--border-main) !important; color: var(--text-main) !important; }
+        .ql-snow .ql-tooltip input[type=text] { background: var(--bg-input) !important; color: var(--text-main) !important; border: 1px solid var(--border-main) !important; }
+
+        .toolbar-md {
+            display: flex; gap: 4px; flex-wrap: wrap;
+            background: var(--bg-elevated); padding: 6px; border-radius: 10px 10px 0 0;
+            border: 1px solid var(--border-main); border-bottom: none;
+        }
+        .toolbar-md button {
+            padding: 6px 10px; border-radius: 6px;
+            background: transparent; color: var(--text-muted);
+            border: none; cursor: pointer; font-size: 13px; font-weight: 500;
+            transition: background .15s ease, color .15s ease;
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+        .toolbar-md button:hover { background: var(--bg-card-hover); color: var(--text-main); }
+        .toolbar-md button .material-symbols-outlined { font-size: 16px; }
+        .editor-with-toolbar { border-radius: 10px; overflow: hidden; }
+        .editor-with-toolbar .textarea { border-radius: 0 0 10px 10px; border-top-left-radius: 0; border-top-right-radius: 0; }
+
+        .error-banner {
+            background: rgba(239,68,68,.12); color:#dc2626;
+            padding: 12px 16px; border-radius: 10px; font-size: 14px;
+            margin-bottom: 16px; display: none;
+            border: 1px solid rgba(239,68,68,.24);
+        }
+        .dark .error-banner { color:#f87171; }
+        .error-banner.show { display: block; }
+
+        .footer-bar {
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-light);
+        }
+        .footer-bar .spacer { flex: 1; }
+        .rate-hint { font-size: 12px; color: var(--text-muted); }
+    </style>
+</head>
+
+<body class="bg-background-dark text-text-main flex">    {# [community-v1] 사이드바 — 모든 community 페이지 동일 (templates/community/_sidebar.html) #}
+    {% include 'community/_sidebar.html' %}
+
+    <!-- Mobile topbar -->
+    <div class="lg:hidden flex items-center justify-between px-4 py-3 bg-sidebar-dark border-b border-border-dark sticky top-0 z-40 w-full">
+        <button id="mobileMenuBtn" class="p-2 -ml-2" aria-label="menu">
+            <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div class="flex items-center gap-2">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-hover text-white">
+                <span class="material-symbols-outlined text-[18px]">trending_up</span>
+            </div>
+            <span class="font-bold">TubeUp</span>
+        </div>
+        <button onclick="toggleTheme()" class="p-2 -mr-2" aria-label="theme">
+            <span class="material-symbols-outlined">dark_mode</span>
+        </button>
+    </div>
+<!-- Main -->
+    <div class="flex-1 lg:ml-64 min-w-0">
+        <div class="write-wrap">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:10px;">
+                <div>
+                    <h1>✍ 글쓰기</h1>
+                    <p style="color:var(--text-muted);font-size:14.5px;margin-top:6px;">
+                        {{ community_nickname }} 으로 작성합니다 ·
+                        <a href="/community" style="color:#FF0000;text-decoration:underline;">광장으로 돌아가기</a>
+                    </p>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button class="cbtn cbtn-ghost" onclick="if(confirm('작성 중인 내용이 사라집니다. 취소할까요?')) location.href='/community';">취소</button>
+                    <button class="cbtn cbtn-primary" id="submitBtn" onclick="submitPost()">
+                        <span class="material-symbols-outlined" style="font-size:18px;">send</span>
+                        게시
+                    </button>
+                </div>
+            </div>
+
+            <div class="ccard">
+
+                <div class="error-banner" id="errorBanner"></div>
+
+                <!-- 1. 게시판 -->
+                <div class="field">
+                    <div class="field-label">어느 게시판에 올릴까요? <span class="req">*</span></div>
+                    <div class="board-grid" id="boardGrid">
+                        <label class="board-opt" data-board="brag">
+                            <input type="radio" name="board" value="brag" {% if pre_board == 'brag' %}checked{% endif %}>
+                            <span class="b-title"><span class="b-emoji">🔥</span> 수익/성과 인증</span>
+                            <span class="b-desc">수익/구독자/조회수 인증, 채널 성장기</span>
+                        </label>
+                        <label class="board-opt" data-board="slump">
+                            <input type="radio" name="board" value="slump" {% if pre_board == 'slump' %}checked{% endif %}>
+                            <span class="b-title"><span class="b-emoji">🌧</span> 슬럼프방</span>
+                            <span class="b-desc">고민, 한탄, 위로 받기</span>
+                        </label>
+                        <label class="board-opt" data-board="review">
+                            <input type="radio" name="board" value="review" {% if pre_board == 'review' %}checked{% endif %}>
+                            <span class="b-title"><span class="b-emoji">🎬</span> 제작후기</span>
+                            <span class="b-desc">이렇게 만들었어요 + 노하우</span>
+                        </label>
+                        <label class="board-opt" data-board="tip">
+                            <input type="radio" name="board" value="tip" {% if pre_board == 'tip' %}checked{% endif %}>
+                            <span class="b-title"><span class="b-emoji">💡</span> 꿀팁&amp;질문</span>
+                            <span class="b-desc">팁 공유 / 질문</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 2. 플랫폼 -->
+                <div class="field">
+                    <div class="field-label">어느 플랫폼 이야기인가요? <span class="req">*</span></div>
+                    <div class="plat-row" id="platRow">
+                        <label class="plat-opt" data-plat="yt"><input type="radio" name="platform" value="yt"> 📺 유튜브</label>
+                        <label class="plat-opt" data-plat="reels"><input type="radio" name="platform" value="reels"> 📸 인스타</label>
+                        <label class="plat-opt" data-plat="tiktok"><input type="radio" name="platform" value="tiktok"> 🎵 틱톡</label>
+                        {# [community-v1] '🌐 멀티 통합' 옵션 제거 — '📌 기타' 와 의미 통합 #}
+                        <label class="plat-opt" data-plat="etc"><input type="radio" name="platform" value="etc"> 📌 기타</label>
+                    </div>
+                    <div class="field-help">1개만 선택할 수 있어요. 나중에 검색/필터에 사용됩니다.</div>
+                </div>
+
+                <!-- 3. 제목 -->
+                <div class="field">
+                    <div class="field-label">제목 <span class="req">*</span></div>
+                    <input type="text" id="titleInput" class="input" maxlength="80" placeholder="제목을 입력하세요. 사람들이 클릭하고 싶어지게 작성해보세요." autocomplete="off">
+                    <div class="char-counter" id="titleCounter">0 / 80</div>
+                </div>
+
+                <!-- 4. 본문 -->
+                <div class="field">
+                    <div class="field-label">본문 <span class="req">*</span></div>
+                    {# [community-v1] Quill 에디터 — 이미지/영상 자유 배치, 굵게/크기/색상/형광펜 #}
+                    <div id="quillToolbar"></div>
+                    <div id="quillEditor" style="min-height:340px;"></div>
+                    <input type="file" id="imageUploadInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden onchange="uploadImage(this)">
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                        <span id="draftIndicator">자동 임시저장됩니다</span>
+                        <button type="button" onclick="saveDraftManual()" class="cbtn cbtn-secondary" style="padding:5px 12px;font-size:12px;">
+                            <span class="material-symbols-outlined" style="font-size:14px;">save</span> 임시저장
+                        </button>
+                    </div>
+                </div>
+
+                {# [community-v1] 유튜브 링크 모달 #}
+                <div id="ytLinkModal" class="fixed inset-0 hidden z-[150] items-center justify-center" style="background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:20px;">
+                    <div style="background:var(--bg-modal);border:1px solid var(--border-main);border-radius:12px;padding:24px;max-width:480px;width:100%;box-shadow:var(--shadow-modal);">
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+                            <span class="material-symbols-outlined" style="font-size:22px;color:#FF0000;">smart_display</span>
+                            <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--text-heading);">유튜브 영상 첨부</h3>
+                            <button onclick="closeYoutubeLinkModal()" style="margin-left:auto;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:22px;line-height:1;padding:2px 8px;">×</button>
+                        </div>
+                        <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.55;">
+                            유튜브 영상 URL 을 붙여넣으세요. 본문에 자동으로 영상 플레이어가 임베드됩니다.
+                        </div>
+                        <input id="ytLinkInput" type="text" placeholder="https://youtu.be/xxxxxxxxxxx"
+                            style="width:100%;padding:11px 14px;border:1px solid var(--border-main);background:var(--bg-input);color:var(--text-main);border-radius:8px;font-size:14px;outline:none;" />
+                        <div id="ytLinkMsg" style="font-size:12.5px;margin-top:8px;color:var(--text-muted);min-height:18px;"></div>
+                        <div style="margin-top:8px;font-size:11.5px;color:var(--text-muted);line-height:1.5;">
+                            예시 → https://www.youtube.com/watch?v=xxx · https://youtu.be/xxx
+                        </div>
+                        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px;">
+                            <button onclick="closeYoutubeLinkModal()" class="cbtn cbtn-secondary">취소</button>
+                            <button onclick="confirmYoutubeLink()" class="cbtn cbtn-primary">첨부</button>
+                        </div>
+                    </div>
+                </div>
+
+                {# [community-v1] 이미지 업로드 진행 모달 #}
+                <div id="imgUploadModal" class="fixed inset-0 hidden z-[150] items-center justify-center" style="background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:20px;">
+                    <div style="background:var(--bg-modal);border:1px solid var(--border-main);border-radius:12px;padding:24px;max-width:480px;width:100%;box-shadow:var(--shadow-modal);">
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+                            <span class="material-symbols-outlined" style="font-size:22px;color:#FF0000;">image</span>
+                            <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--text-heading);" id="imgModalTitle">이미지 업로드</h3>
+                            <button onclick="closeImageModal()" style="margin-left:auto;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:22px;line-height:1;padding:2px 8px;">×</button>
+                        </div>
+                        <div id="imgModalBody" style="font-size:14px;color:var(--text-main);text-align:center;padding:20px 0;">
+                            <div id="imgModalSpinner" class="img-spin" style="margin:0 auto 14px;border:3px solid var(--border-main);border-left-color:#FF0000;border-radius:50%;width:32px;height:32px;animation:imgspin 1s linear infinite;"></div>
+                            <div id="imgModalMsg" style="color:var(--text-muted);font-size:13.5px;">파일 업로드 중...</div>
+                        </div>
+                        <div style="font-size:11.5px;color:var(--text-muted);text-align:center;line-height:1.5;border-top:1px solid var(--border-light);padding-top:12px;margin-top:8px;">
+                            지원: PNG · JPG · GIF · WebP / 최대 5MB
+                        </div>
+                    </div>
+                </div>
+                <style>@keyframes imgspin {0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}</style>
+
+                <!-- 도배 방지 안내 -->
+                <div class="footer-bar">
+                    <div class="rate-hint">
+                        💬 1시간에 게시글 3개까지 작성 가능합니다.
+                        도배 방지를 위해 같은 글 반복 게시는 차단됩니다.
+                    </div>
+                    <div class="spacer"></div>
+                    <button class="cbtn cbtn-secondary" onclick="if(confirm('작성 중인 내용이 사라집니다. 취소할까요?')) location.href='/community';">취소</button>
+                    <button class="cbtn cbtn-primary" id="submitBtn2" onclick="submitPost()">
+                        <span class="material-symbols-outlined" style="font-size:18px;">send</span>
+                        게시
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* [community-v1] 글 작성 페이지 인터랙션 */
+
+        // 1. 게시판 선택 시각화 + 데이터 바인딩
+        function bindRadioVisual(rootSel, selectedClass) {
+            const root = document.querySelector(rootSel);
+            if (!root) return;
+            root.querySelectorAll('label').forEach(l => {
+                const update = () => {
+                    root.querySelectorAll('label').forEach(x => x.classList.remove(selectedClass));
+                    if (l.querySelector('input').checked) l.classList.add(selectedClass);
+                };
+                l.addEventListener('click', () => {
+                    const input = l.querySelector('input');
+                    input.checked = true;
+                    root.querySelectorAll('label').forEach(x => x.classList.remove(selectedClass));
+                    l.classList.add(selectedClass);
+                });
+                if (l.querySelector('input').checked) l.classList.add(selectedClass);
+            });
+        }
+        bindRadioVisual('#boardGrid', 'selected');
+        bindRadioVisual('#platRow', 'selected');
+
+        // 2. 글자 수 카운터
+        const titleInput = document.getElementById('titleInput');
+        const titleCounter = document.getElementById('titleCounter');
+        titleInput.addEventListener('input', () => {
+            const n = titleInput.value.length;
+            titleCounter.textContent = n + ' / 80';
+            titleCounter.classList.toggle('warn', n > 60);
+        });
+
+        /* [community-v1] Quill 에디터 초기화 */
+        const quill = new Quill('#quillEditor', {
+            theme: 'snow',
+            placeholder: '내용을 자유롭게 작성해주세요. 이미지·영상은 툴바에서 첨부하거나 드래그-드롭 할 수 있어요.',
+            modules: {
+                toolbar: {
+                    container: [
+                        [{ 'header': [1, 2, 3, false] }],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{ 'size': ['small', false, 'large', 'huge'] }],
+                        [{ 'color': [] }, { 'background': [] }],
+                        [{ 'align': [] }],
+                        [{ 'list': 'ordered' }, { 'list': 'bullet' }, 'blockquote'],
+                        ['link', 'image', 'video'],
+                        ['clean'],
+                    ],
+                    handlers: {
+                        image: () => document.getElementById('imageUploadInput').click(),
+                        video: () => openYoutubeLinkModal(),
+                    },
+                },
+            },
+        });
+
+        /* === 이미지 업로드 모달 === */
+        function showImageModal(state) {
+            const m = document.getElementById('imgUploadModal');
+            const sp = document.getElementById('imgModalSpinner');
+            const msg = document.getElementById('imgModalMsg');
+            const title = document.getElementById('imgModalTitle');
+            m.classList.remove('hidden'); m.style.display = 'flex';
+            if (state.uploading) { title.textContent = '이미지 업로드'; sp.style.display = 'block'; msg.style.color = 'var(--text-muted)'; msg.textContent = state.message || '파일 업로드 중...'; }
+            else if (state.success) { title.textContent = '✅ 업로드 완료'; sp.style.display = 'none'; msg.style.color = '#16a34a'; msg.textContent = '본문에 이미지가 첨부됐어요.'; setTimeout(closeImageModal, 1000); }
+            else { title.textContent = '❌ 업로드 실패'; sp.style.display = 'none'; msg.style.color = '#ef4444'; msg.textContent = state.error || '업로드 중 오류가 발생했어요.'; }
+        }
+        function closeImageModal() {
+            const m = document.getElementById('imgUploadModal');
+            m.classList.add('hidden'); m.style.display = 'none';
+        }
+        /* [community-v1] 클라이언트 이미지 리사이즈 (max 1920px, JPEG 0.85) */
+        async function resizeImageIfNeeded(file) {
+            if (file.size < 1024 * 1024 && file.type !== 'image/png') return file;
+            const MAX_DIM = 1920;
+            return new Promise((resolve) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    let { width, height } = img;
+                    if (width <= MAX_DIM && height <= MAX_DIM && file.size < 1.5*1024*1024) { resolve(file); return; }
+                    if (width > height) {
+                        if (width > MAX_DIM) { height = Math.round(height * MAX_DIM / width); width = MAX_DIM; }
+                    } else {
+                        if (height > MAX_DIM) { width = Math.round(width * MAX_DIM / height); height = MAX_DIM; }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width; canvas.height = height;
+                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                    const isPng = file.type === 'image/png';
+                    const outType = isPng ? 'image/png' : 'image/jpeg';
+                    canvas.toBlob((blob) => {
+                        if (!blob) { resolve(file); return; }
+                        const ext = isPng ? 'png' : 'jpg';
+                        resolve(new File([blob], (file.name||'image').replace(/\.[^.]+$/, '') + '.' + ext, { type: outType }));
+                    }, outType, isPng ? undefined : 0.85);
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+                img.src = url;
+            });
+        }
+        async function uploadImage(input) {
+            const files = Array.from(input.files || []);
+            for (const rawFile of files) {
+                showImageModal({uploading:true, message: rawFile.name + ' 처리 중...'});
+                const file = await resizeImageIfNeeded(rawFile);
+                if (file.size > 5 * 1024 * 1024) { showImageModal({uploading:false, success:false, error: rawFile.name + ' — 5MB 초과'}); continue; }
+                showImageModal({uploading:true, message: file.name + ' 업로드 중... (' + Math.round(file.size/1024) + 'KB)'});
+                const fd = new FormData(); fd.append('file', file);
+                try {
+                    const res = await fetch('/api/community/upload', { method:'POST', body: fd });
+                    const data = await res.json();
+                    if (data.success) {
+                        const range = quill.getSelection(true);
+                        quill.insertEmbed(range.index, 'image', data.url, 'user');
+                        quill.setSelection(range.index + 1);
+                        showImageModal({uploading:false, success:true});
+                    } else {
+                        showImageModal({uploading:false, success:false, error: data.error || '업로드 실패'});
+                    }
+                } catch(e) { showImageModal({uploading:false, success:false, error:'서버 오류'}); }
+            }
+            input.value = '';
+        }
+
+        /* === 유튜브 링크 모달 === */
+        function openYoutubeLinkModal() {
+            const m = document.getElementById('ytLinkModal');
+            m.classList.remove('hidden'); m.style.display = 'flex';
+            const input = document.getElementById('ytLinkInput');
+            input.value = ''; input.focus();
+            document.getElementById('ytLinkMsg').textContent = '';
+        }
+        function closeYoutubeLinkModal() {
+            const m = document.getElementById('ytLinkModal');
+            m.classList.add('hidden'); m.style.display = 'none';
+        }
+        function youtubeIdFromUrl(url) {
+            const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|v\/)|youtu\.be\/)([\w-]{11})/);
+            return m ? m[1] : null;
+        }
+        function confirmYoutubeLink() {
+            const input = document.getElementById('ytLinkInput');
+            const msg = document.getElementById('ytLinkMsg');
+            const url = (input.value || '').trim();
+            if (!url) { msg.textContent = 'URL 을 입력해주세요.'; msg.style.color = '#ef4444'; return; }
+            const vid = youtubeIdFromUrl(url);
+            if (!vid) { msg.textContent = '유튜브 링크만 첨부 가능합니다.'; msg.style.color = '#ef4444'; return; }
+            const range = quill.getSelection(true);
+            quill.insertEmbed(range.index, 'video', 'https://www.youtube.com/embed/' + vid, 'user');
+            quill.setSelection(range.index + 1);
+            closeYoutubeLinkModal();
+        }
+        document.addEventListener('keydown', e => {
+            const m = document.getElementById('ytLinkModal');
+            if (m && !m.classList.contains('hidden') && e.key === 'Enter') { e.preventDefault(); confirmYoutubeLink(); }
+        });
+
+        /* === 임시저장 (localStorage) === */
+        const DRAFT_KEY = 'tubeup_draft_post_writepage';
+        function saveDraft() {
+            const html = quill.root.innerHTML;
+            const title = titleInput.value;
+            const board = document.querySelector('#boardGrid input:checked')?.value || '';
+            const platform = document.querySelector('#platRow input:checked')?.value || '';
+            const text = quill.getText().trim();
+            if (text.length < 5 && !title) return;
+            try { localStorage.setItem(DRAFT_KEY, JSON.stringify({title, board, platform, html, savedAt: Date.now()})); } catch(e){}
+            const ind = document.getElementById('draftIndicator');
+            if (ind) {
+                ind.textContent = '✅ 임시저장됨 ' + new Date().toLocaleTimeString('ko-KR', {hour:'2-digit',minute:'2-digit'});
+                ind.style.color = '#16a34a';
+                setTimeout(() => { ind.textContent = '자동 임시저장됩니다'; ind.style.color = ''; }, 3000);
+            }
+        }
+        function saveDraftManual() { saveDraft(); }
+        setInterval(saveDraft, 30000);
+
+        // 페이지 로드 시 임시저장 불러오기 프롬프트
+        (function() {
+            try {
+                const raw = localStorage.getItem(DRAFT_KEY);
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                const ageMin = Math.floor((Date.now() - d.savedAt) / 60000);
+                if (confirm(`이전에 작성하던 임시저장 글이 있어요 (${ageMin < 60 ? ageMin + '분 전' : Math.floor(ageMin/60) + '시간 전'} 저장)\n\n불러올까요?`)) {
+                    titleInput.value = d.title || '';
+                    titleCounter.textContent = (d.title||'').length + ' / 80';
+                    if (d.board) {
+                        const r = document.querySelector(`#boardGrid input[value="${d.board}"]`);
+                        if (r) { r.checked = true; r.dispatchEvent(new Event('change')); }
+                    }
+                    if (d.platform) {
+                        const r = document.querySelector(`#platRow input[value="${d.platform}"]`);
+                        if (r) { r.checked = true; r.dispatchEvent(new Event('change')); }
+                    }
+                    if (d.html) quill.root.innerHTML = d.html;
+                } else {
+                    localStorage.removeItem(DRAFT_KEY);
+                }
+            } catch(e){}
+        })();
+
+        // 4. 게시
+        function showError(msg) {
+            const eb = document.getElementById('errorBanner');
+            eb.textContent = '⚠ ' + msg;
+            eb.classList.add('show');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+        function hideError() { document.getElementById('errorBanner').classList.remove('show'); }
+        async function submitPost() {
+            hideError();
+            const board = document.querySelector('#boardGrid input:checked')?.value;
+            const platform = document.querySelector('#platRow input:checked')?.value;
+            const title = titleInput.value.trim();
+            const content = quill.root.innerHTML;
+            const textOnly = quill.getText().trim();
+
+            if (!board) return showError('게시판을 선택해주세요.');
+            if (!platform) return showError('플랫폼을 선택해주세요.');
+            if (title.length < 2) return showError('제목이 너무 짧아요.');
+            if (title.length > 80) return showError('제목은 80자까지만 가능해요.');
+            if (textOnly.length < 20) return showError('본문은 최소 20자 이상 작성해주세요.');
+
+            const btn1 = document.getElementById('submitBtn');
+            const btn2 = document.getElementById('submitBtn2');
+            [btn1, btn2].forEach(b => { b.disabled = true; b.style.opacity = '0.6'; });
+
+            try {
+                const res = await fetch('/api/community/posts', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({board, platform, title, content}),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    try { localStorage.removeItem(DRAFT_KEY); } catch(e){}
+                    location.href = '/community/post/' + data.id;
+                } else {
+                    showError(data.error || '게시 실패');
+                    [btn1, btn2].forEach(b => { b.disabled = false; b.style.opacity = '1'; });
+                }
+            } catch (e) {
+                showError('서버 오류가 발생했어요. 잠시 후 다시 시도해주세요.');
+                [btn1, btn2].forEach(b => { b.disabled = false; b.style.opacity = '1'; });
+            }
+        }
+
+        // 키보드: Cmd/Ctrl + Enter 로 게시
+        document.addEventListener('keydown', e => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); submitPost(); }
+        });
+    </script>
+</body>
+</html>

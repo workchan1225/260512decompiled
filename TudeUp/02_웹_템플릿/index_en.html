@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Tube-Up Pro Analytics</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="/static/theme.css">
+    <!-- Theme init (prevent flash) -->
+    <script>if (localStorage.getItem('theme') !== 'light') { document.documentElement.classList.add('dark') }</script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#FF0000",
+                        "primary-hover": "#CC0000",
+                        "primary-light": "#FF4444",
+                        "accent": "#FF0000",
+                        "background-light": "var(--bg-main)",
+                        "background-dark": "var(--bg-main)",
+                        "sidebar-dark": "var(--bg-sidebar)",
+                        "card-dark": "var(--bg-card)",
+                        "card-hover": "var(--bg-card-hover)",
+                        "text-main": "var(--text-main)",
+                        "text-muted": "var(--text-muted)",
+                        "border-dark": "var(--border-main)",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Select/Option Dark Styling */
+        select option {
+            background-color: var(--bg-card);
+            color: #ffffff;
+            padding: 8px 12px;
+        }
+
+        select option:checked {
+            background-color: #e53e3e;
+            color: #ffffff;
+        }
+
+        select option:hover {
+            background-color: #2d3348;
+        }
+
+        select {
+            color-scheme: dark;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f0f13;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Tailwind provides .hidden natively — do NOT override with !important */
+
+        /* Modal Utilities */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid #2d2d3b;
+            border-radius: 12px;
+            padding: 24px;
+            width: 90%;
+            max-width: 500px;
+            color: white;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #FF0000;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-text-main min-h-screen flex font-display overflow-hidden selection:bg-primary selection:text-white">
+
+    <!-- Sidebar -->
+    <aside
+        class="w-64 bg-sidebar-dark border-r border-border-dark hidden lg:flex flex-col h-screen fixed left-0 top-0 z-50 overflow-y-auto">
+        <div class="p-6 flex items-center gap-3">
+            <div
+                class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-hover text-white shadow-lg shadow-primary/20">
+                <span class="material-symbols-outlined text-[24px]">trending_up</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white leading-none">Tube-Up</h1>
+                <span class="text-xs text-text-muted font-medium block leading-tight mt-1">Viral Video Finder<br>Pro
+                    Analytics Tool</span>
+            </div>
+        </div>
+
+        <div class="px-4 py-2">
+            <!-- User Profile Card -->
+            <div class="bg-card-dark rounded-xl p-3 border border-border-dark flex items-center gap-3 mb-6">
+                <div class="h-10 w-10 rounded-full bg-slate-700 overflow-hidden ring-2 ring-primary/20">
+                    <img alt="User Avatar" class="h-full w-full object-cover"
+                        src="{{ user_info.picture if user_info else 'https://ui-avatars.com/api/?name=Guest&background=random' }}" />
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-white truncate">{{ community_nickname or (user_info.name if user_info else 'Guest') }}
+                    </p>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <p class="text-xs text-text-muted truncate">
+                            {% if remaining_days > 0 %}{% if plan_info and plan_info.plan == 'creator' %}Creator{% elif plan_info and plan_info.plan == 'trial' %}Creator Trial{% else %}Premium{% endif %} (D-{{ remaining_days }}){% else %}Free Plan{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="space-y-1">
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-white bg-primary/10 rounded-lg border border-primary/20 transition-colors"
+                    href="/">
+                    <span class="material-symbols-outlined text-[20px] text-primary">search</span>
+                    Search Engine
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/pricing">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">diamond</span>
+                    Pricing / Upgrade
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/manual">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">menu_book</span>
+                    User Manual
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="javascript:void(0)" onclick="premiumGate(() => window.location.href='/video_create')">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">movie_creation</span>
+                    AI Video Generation </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/manual#sec-5">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">key</span>
+                    API Key Guide
+                </a>
+                <!-- [community-v1] TubeUp Community menu -->
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/community">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">forum</span>
+                    Community </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/notices">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">campaign</span>
+                    Announcements
+                </a>
+                <div class="pt-4 mt-4 border-t border-border-dark">
+                    <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                        href="/logout">
+                        <span
+                            class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">logout</span>
+                        Logout
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group mt-2"
+                        href="/">
+                        <span
+                            class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">language</span>
+                        한국어 모드 (Korean)
+                    </a>
+
+                </div>
+            </nav>
+        </div>
+
+        <div class="mt-auto p-4 border-t border-border-dark flex flex-col gap-3">
+            <div class="bg-card-dark rounded-xl p-4 border border-border-dark">
+                <div class="flex justify-between items-end mb-2">
+                    <span class="text-xs font-semibold text-text-muted" id="usage-label-text">API Usage</span>
+                    <span id="usage-text-percent" class="text-xs font-bold text-primary">0%</span>
+                </div>
+                <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden mb-2">
+                    <div id="usage-fill"
+                        class="h-full bg-gradient-to-r from-primary to-primary-light w-[0%] rounded-full transition-all duration-500">
+                    </div>
+                </div>
+                <div class="flex justify-between items-center text-[10px] text-text-muted mb-1">
+                    <span id="usage-text">0 / 0</span>
+                </div>
+                <p class="text-xs font-bold text-blue-400 mb-2 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">schedule</span>
+                    Resets daily at 5 PM (KST)
+                </p>
+                <button onclick="openKeyWallet()"
+                    class="w-full py-2 text-xs font-medium text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[14px]">key</span> Key Wallet
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 lg:ml-64 flex flex-col h-screen overflow-hidden">
+
+        <!-- Top Header -->
+        <header
+            class="h-16 border-b border-border-dark bg-background-dark/80 backdrop-blur-md flex items-center justify-between px-6 lg:px-8 shrink-0 z-40">
+            <div class="flex items-center gap-3 text-text-muted text-sm">
+                <span class="text-white font-medium">Search Engine</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="plan-info-card"
+                    class="hidden flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/50 border border-slate-700 text-xs text-text-muted">
+                    <span class="text-green-400">●</span> <span id="plan-usage-text">Free Plan</span>
+                </div>
+                <!-- Active API Key Display -->
+                <div
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/50 border border-slate-700 text-xs font-medium text-text-muted">
+                    <span class="material-symbols-outlined text-[14px]">key</span>
+                    Current Key
+                    <input type="password" id="api-key" value="{{ saved_api_key }}"
+                        class="bg-transparent border-none text-white w-24 focus:ring-0 text-xs p-0 ml-2 font-mono"
+                        readonly>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto overflow-x-hidden p-6 lg:p-8 relative" id="main-scroll-area">
+
+            <!-- Helper Hidden Inputs -->
+            <input type="hidden" id="target-count" value="100">
+
+            <!-- API Key Notice Banner (Premium/Creator only) -->
+            {% if remaining_days > 0 %}
+            <div id="api-key-notice-banner" class="max-w-7xl mx-auto mb-4">
+                <div
+                    class="relative flex items-start gap-4 bg-gradient-to-r from-amber-900/30 to-orange-900/20 border border-amber-500/40 rounded-xl px-5 py-4 shadow-lg shadow-amber-900/10">
+                    <!-- Icon -->
+                    <div class="shrink-0 mt-0.5 w-9 h-9 rounded-lg bg-amber-500/20 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-amber-400 text-[20px]">key</span>
+                    </div>
+                    <!-- Text -->
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold text-amber-300 mb-1">
+                            🔑 Two API Keys Required for Video Analysis & Subtitle Extraction
+                        </p>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Please register your <span class="text-white font-semibold">YouTube API Key</span> (video
+                            search & analysis) and
+                            <span class="text-white font-semibold">Gemini API Key</span> (AI subtitle extraction &
+                            translation)
+                            in My Page to use these features.
+                        </p>
+                    </div>
+                    <!-- CTA Button -->
+                    <a href="/mypage"
+                        class="shrink-0 self-center flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs rounded-lg transition-colors whitespace-nowrap shadow-sm">
+                        <span class="material-symbols-outlined text-[14px]">settings</span>
+                        Register in My Page
+                    </a>
+                    <!-- Close button -->
+                    <button onclick="document.getElementById('api-key-notice-banner').remove()"
+                        class="shrink-0 self-start text-slate-500 hover:text-slate-300 transition-colors ml-1 mt-0.5"
+                        title="Dismiss">
+                        <span class="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Search Section -->
+            <section class="mb-8 space-y-3 max-w-7xl mx-auto">
+                <!-- Row 1: Search Input + Analyze Button -->
+                <div class="flex gap-3">
+                    <div
+                        class="flex-1 bg-card-dark rounded-xl p-1 border border-border-dark flex items-center shadow-sm focus-within:ring-2 focus-within:ring-primary/50 transition-shadow">
+                        <span class="material-symbols-outlined text-text-muted ml-3 mr-2">search</span>
+                        <input id="keyword"
+                            class="w-full bg-transparent border-none text-white placeholder-text-muted focus:ring-0 text-sm py-2.5"
+                            placeholder="Enter keyword (e.g. Investment, Vlog)..." type="text"
+                            onkeydown="if(event.key==='Enter') analyze()" />
+                    </div>
+                    <button id="analyze-btn" onclick="analyze()"
+                        class="bg-gradient-to-r from-primary to-primary-hover hover:from-primary-hover hover:to-primary text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-primary/25 flex items-center justify-center gap-2 transition-all whitespace-nowrap active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined">rocket_launch</span>
+                        Discover Viral Videos
+                    </button>
+                </div>
+
+                <!-- Row 2: Filters -->
+                <div class="flex gap-3 overflow-x-auto hide-scrollbar">
+                    <div class="min-w-[140px] bg-card-dark rounded-xl border border-border-dark relative">
+                        <select id="sub-filter"
+                            class="w-full bg-transparent text-white text-sm pl-3 pr-8 py-3 appearance-none border-none focus:ring-0 cursor-pointer">
+                            <option value="all">All Channels</option>
+                            <option value="0-1000">0 ~ 1,000 (Micro)</option>
+                            <option value="1000-10000">1,000 ~ 10,000</option>
+                            <option value="10000-100000">10,000 ~ 100,000</option>
+                            <option value="100000-500000">100,000 ~ 500,000</option>
+                            <option value="500000-1000000">500,000 ~ 1,000,000</option>
+                            <option value="1000000-inf">1,000,000+ (Mega)</option>
+                        </select>
+                        <span
+                            class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none text-[20px]">expand_more</span>
+                    </div>
+
+                    <div class="min-w-[140px] bg-card-dark rounded-xl border border-border-dark relative">
+                        <select id="date-filter"
+                            class="w-full bg-transparent text-white text-sm pl-3 pr-8 py-3 appearance-none border-none focus:ring-0 cursor-pointer">
+                            <option value="all">All Time</option>
+                            <option value="1w">Last 1 Week</option>
+                            <option value="1m">Last 1 Month</option>
+                            <option value="3m">Last 3 Months</option>
+                            <option value="6m">Last 6 Months</option>
+                            <option value="1y">Last 1 Year</option>
+                        </select>
+                        <span
+                            class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none text-[20px]">calendar_today</span>
+                    </div>
+
+                    <div class="min-w-[140px] bg-card-dark rounded-xl border border-border-dark relative">
+                        <select id="video-duration"
+                            class="w-full bg-transparent text-white text-sm pl-3 pr-8 py-3 appearance-none border-none focus:ring-0 cursor-pointer">
+                            <option value="any">Any Duration</option>
+                            <option value="short">Shorts (< 1 min)</option>
+                            <option value="long">Long-form (> 1 min)</option>
+                        </select>
+                        <span
+                            class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none text-[20px]">schedule</span>
+                    </div>
+
+                    <div class="min-w-[140px] bg-card-dark rounded-xl border border-border-dark relative">
+                        <select id="country-filter" onchange="updateTranslationInfo()"
+                            class="w-full bg-transparent text-white text-sm pl-3 pr-8 py-3 appearance-none border-none focus:ring-0 cursor-pointer">
+                            <option value="all">Worldwide (All)</option>
+                            <option value="KR" selected>Korea (KR)</option>
+                            <option value="US">USA (US)</option>
+                            <option value="JP">Japan (JP)</option>
+                            <option value="foreign">Foreign (Excl. KR)</option>
+                        </select>
+                        <span
+                            class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none text-[20px]">public</span>
+                    </div>
+
+                    <div class="min-w-[140px] bg-card-dark rounded-xl border border-border-dark relative">
+                        <select id="sort-order"
+                            class="w-full bg-transparent text-white text-sm pl-3 pr-8 py-3 appearance-none border-none focus:ring-0 cursor-pointer">
+                            <option value="relevance" selected>Relevance</option>
+                            <option value="viewCount">View Count</option>
+                            <option value="date">Date</option>
+                            <option value="rating">Rating</option>
+                        </select>
+                        <span
+                            class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none text-[20px]">sort</span>
+                    </div>
+                </div>
+
+                <!-- Toggle Row -->
+                <div class="flex flex-wrap items-center gap-6 px-1">
+                    <div class="flex items-center gap-3">
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="auto-translate" class="sr-only peer" checked
+                                onchange="updateTranslationInfo()">
+                            <div
+                                class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary">
+                            </div>
+                            <span class="ml-3 text-xs font-medium text-text-muted">Auto-Translate Keyword</span>
+                        </label>
+                    </div>
+                    <small id="translation-info" class="text-xs text-primary italic"></small>
+                </div>
+            </section>
+
+            <!-- Results Header & Stats -->
+            <div id="results-section" class="hidden max-w-7xl mx-auto mb-8">
+                <h2 id="result-title" class="text-lg font-bold text-white mb-2">Search Results</h2>
+                <div class="mb-4 space-y-1">
+                    <p class="text-sm text-text-muted">Extracting viral videos from collected data.</p>
+                    <p class="text-xs text-text-muted/70">* Videos are sorted by performance metrics (Efficiency)
+                        compared to their channel average.</p>
+                </div>
+
+                <div
+                    class="grid grid-cols-1 md:grid-cols-3 gap-0 rounded-xl border border-border-dark bg-card-dark overflow-hidden divide-y md:divide-y-0 md:divide-x divide-border-dark">
+                    <!-- Collected -->
+                    <div class="p-5 flex items-center justify-between group">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="h-10 w-10 rounded-lg bg-slate-800 flex items-center justify-center text-text-muted">
+                                <span class="material-symbols-outlined">movie</span>
+                            </div>
+                            <div>
+                                <p class="text-xs uppercase tracking-wider font-semibold text-text-muted mb-0.5">
+                                    Collected Videos</p>
+                                <p id="total-collected" class="text-2xl font-black text-white">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Outliers -->
+                    <div class="p-5 flex items-center gap-4 group">
+                        <div class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined">trending_up</span>
+                        </div>
+                        <div>
+                            <p class="text-xs uppercase tracking-wider font-semibold text-primary mb-0.5">Viral Videos
+                                Found</p>
+                            <p class="text-2xl font-black text-white"><span id="outliers-found">0</span> <span
+                                    class="text-sm font-normal text-text-muted">videos</span></p>
+                        </div>
+                    </div>
+                    <!-- Filtered -->
+                    <div class="p-5 bg-slate-900/30">
+                        <p class="text-sm text-text-muted mb-2">
+                            Filtered Out <span id="filtered-out" class="font-bold text-white mx-1">0</span> videos
+                        </p>
+                        <div id="filter-breakdown" class="space-y-1 text-xs text-text-muted hidden">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loading" class="hidden flex-col items-center justify-center py-20">
+                <div class="spinner mb-4"></div>
+                <p id="loading-status" class="text-text-muted animate-pulse font-medium">Analyzing YouTube Data...</p>
+                <p id="loading-timer" class="text-sm text-text-muted/70 mt-2 font-mono">0.0s</p>
+            </div>
+
+            <!-- Video Grid -->
+            <div id="video-list"
+                class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6 max-w-7xl mx-auto">
+                <!-- Videos Injected Here -->
+            </div>
+
+            <!-- Load More -->
+            <div id="load-more-container" class="hidden mt-10 text-center pb-10">
+                <button id="load-more-btn" onclick="loadMore()"
+                    class="bg-card-dark hover:bg-slate-800 text-text-muted hover:text-white font-medium py-3 px-8 rounded-xl border border-border-dark transition-colors inline-flex items-center gap-2">
+                    <span class="material-symbols-outlined">refresh</span>
+                    Load More
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <footer class="mt-12 py-6 text-center">
+                <p class="text-xs text-text-muted/50 font-medium">
+                    Powered by <a href="https://developers.google.com/youtube/v3" target="_blank"
+                        class="hover:text-primary transition-colors">YouTube Data API</a>
+                </p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Key Wallet Modal -->
+    <div id="key-wallet-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-3xl">key</span> API Key Wallet
+            </h3>
+            <p class="text-sm text-slate-300 mb-4">Manage multiple API keys to extend your daily limit.
+                <br>Automatically switches to the next key when quota is exceeded.
+            </p>
+
+            <div id="key-list" class="flex flex-col gap-2 mb-4 max-h-60 overflow-y-auto pr-1">
+                <!-- Keys -->
+            </div>
+
+            <div class="flex px-1 mb-4">
+                <input type="text" id="new-api-key" placeholder="Paste New API Key (AIza...)"
+                    class="flex-1 bg-slate-800 border-none rounded-l-lg px-3 py-2 text-xs text-white focus:ring-1 focus:ring-primary placeholder-text-muted" />
+                <button onclick="addApiKey()"
+                    class="px-3 py-2 rounded-r-lg text-xs font-bold bg-primary hover:bg-primary-hover text-white transition-colors">Add</button>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-border-dark">
+                <button onclick="closeKeyWallet()"
+                    class="px-4 py-2 rounded-lg text-xs font-medium text-text-muted hover:text-white hover:bg-white/5 transition-colors">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spell Check Modal -->
+    <div id="spell-check-modal" class="modal-overlay hidden">
+        <div class="modal-content text-center">
+            <div
+                class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-4 text-yellow-500">
+                <span class="material-symbols-outlined text-2xl">spellcheck</span>
+            </div>
+            <h3 class="text-lg font-bold mb-2">Typo Detected</h3>
+            <p class="text-sm text-text-muted mb-6">Did you mean <span class="text-white font-bold"
+                    id="text-corrected"></span>?</p>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button id="btn-use-original"
+                    class="py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-text-muted hover:text-white transition-colors text-sm">
+                    Search Original<br><span class="text-xs opacity-50" id="text-original"></span>
+                </button>
+                <button id="btn-use-corrected"
+                    class="py-3 rounded-lg bg-primary hover:bg-primary-hover text-white transition-colors text-sm font-bold">
+                    Use Corrected Keyword<br><span class="text-xs opacity-80">Recommended</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Translation Confirmation Modal -->
+    <div id="translation-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-blue-400">translate</span> Translation Confirmation
+            </h3>
+
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label class="text-xs text-text-muted block mb-1">Original Input</label>
+                    <div id="trans-original" class="bg-slate-800 p-3 rounded-lg text-sm text-white"></div>
+                </div>
+                <div>
+                    <label class="text-xs text-text-muted block mb-1">Translated Keyword</label>
+                    <input type="text" id="trans-input"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-white focus:border-primary focus:ring-1 focus:ring-primary" />
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <button id="btn-trans-cancel"
+                    class="px-4 py-2 rounded-lg text-sm text-text-muted hover:text-white hover:bg-white/5">Search
+                    Original</button>
+                <button id="btn-trans-confirm"
+                    class="px-4 py-2 rounded-lg text-sm bg-primary hover:bg-primary-hover text-white font-medium">Search
+                    with this</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis Modal -->
+    <div id="analysis-modal" class="modal-overlay hidden">
+        <div class="modal-content !max-w-5xl w-full flex flex-col max-h-[90vh]">
+            <h3 class="text-xl font-bold mb-4 flex items-center gap-2 shrink-0">
+                <span class="material-symbols-outlined text-primary">analytics</span> Video Analysis
+            </h3>
+
+            <div class="grid grid-cols-2 gap-4 mb-4 shrink-0">
+                <div class="bg-slate-900/50 p-3 rounded-lg border border-border-dark flex items-center justify-between">
+                    <span class="text-text-muted text-xs font-semibold">Duration</span>
+                    <span id="anl-duration" class="font-mono text-white text-sm font-bold">-</span>
+                </div>
+                <div class="bg-slate-900/50 p-3 rounded-lg border border-border-dark flex items-center justify-between">
+                    <span class="text-text-muted text-xs font-semibold">Format</span>
+                    <span id="anl-form-factor" class="font-mono text-white text-sm font-bold">-</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4 flex-1 min-h-[420px]">
+
+                <!-- Transcript Section (Left) -->
+                <div class="flex flex-col h-full overflow-hidden">
+                    <div class="flex items-center justify-between mb-2 shrink-0">
+                        <label class="block text-xs font-bold text-slate-300">Transcript / Content</label>
+                        <div class="flex gap-2">
+                            <button onclick="translateTranscriptWithAI()" id="btn-ai-translate"
+                                class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-md border border-blue-500 transition-colors text-[11px] font-bold shadow-sm shadow-blue-500/20">
+                                <span class="material-symbols-outlined text-[14px]">translate</span> AI Translate
+                            </button>
+                            <button onclick="copyToClipboard('anl-transcript')"
+                                class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md transition-colors text-[11px] font-medium border border-border-dark shadow-sm">
+                                <span class="material-symbols-outlined text-[14px]">content_copy</span> Transcript Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="anl-transcript"
+                        class="flex-1 bg-slate-900/40 rounded-xl p-4 overflow-y-auto text-sm text-slate-400 leading-relaxed border border-border-dark font-mono whitespace-pre-wrap selection:bg-primary/30 outline-none">
+                        Loading transcript...</div>
+                </div>
+
+                <!-- AI Analysis Section (Right) -->
+                <div class="flex flex-col h-full overflow-hidden">
+                    <div class="flex items-center justify-between mb-2 shrink-0">
+                        <label class="block text-xs font-bold text-slate-300">AI Transcript Output</label>
+                        <button onclick="analyzeTranscriptWithAI()" id="btn-ai-analyze"
+                            class="flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary-hover text-white rounded-md border border-primary transition-colors text-[11px] font-bold shadow-sm shadow-primary/20">
+                            <span class="material-symbols-outlined text-[14px]">auto_awesome</span> AI Analysis
+                        </button>
+                    </div>
+
+                    <div
+                        class="flex-1 bg-slate-900/40 rounded-xl border border-border-dark overflow-hidden relative group">
+                        <!-- Placeholder -->
+                        <div
+                            class="absolute inset-0 flex flex-col items-center justify-center text-text-muted p-6 text-center z-0">
+                            <span class="material-symbols-outlined text-4xl mb-3 opacity-30">auto_awesome</span>
+                            <p class="text-sm">Click the button below<br>to start AI Transcript Analysis.</p>
+                        </div>
+
+                        <!-- Result Box (Initially hidden) -->
+                        <div id="ai-analysis-result"
+                            class="hidden absolute inset-0 bg-[#0f1117]/95 backdrop-blur-md z-10 flex flex-col border border-blue-500/20 rounded-xl">
+                            <div
+                                class="flex items-center justify-between p-3 border-b border-blue-500/20 bg-blue-900/20 shrink-0">
+                                <div class="flex items-center gap-2">
+                                    <span
+                                        class="material-symbols-outlined text-blue-400 text-[18px]">auto_awesome</span>
+                                    <span class="font-bold text-blue-100 text-sm">Analysis Result</span>
+                                </div>
+                                <button onclick="copyAIResult()" id="btn-copy-ai"
+                                    class="flex items-center gap-1.5 px-2.5 py-1 bg-blue-800/40 hover:bg-blue-600/60 text-blue-200 hover:text-white rounded border border-blue-500/30 transition-colors text-[10px] font-medium">
+                                    <span class="material-symbols-outlined text-[14px]">content_copy</span> Copy Result
+                                </button>
+                            </div>
+
+                            <!-- Scrollable Content Areas -->
+                            <div
+                                class="p-4 space-y-4 text-sm text-slate-200 overflow-y-auto custom-scrollbar flex-1 pb-6">
+                                <div>
+                                    <span class="text-xs text-blue-400 block mb-1.5 font-bold">Video Style</span>
+                                    <span id="ai-style"
+                                        class="font-medium text-white bg-blue-900/30 px-2 py-0.5 rounded border border-blue-500/20">-</span>
+                                </div>
+                                <div class="bg-blue-900/10 p-3.5 rounded-lg border border-blue-500/10">
+                                    <span class="text-xs text-blue-400 block mb-2 font-bold">Key Summary</span>
+                                    <p id="ai-summary" class="leading-relaxed text-slate-300">-</p>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-blue-400 block mb-2 font-bold">Key Points</span>
+                                    <ul id="ai-points" class="list-disc list-inside space-y-2 ml-1 text-slate-300">-
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-3 border-t border-border-dark shrink-0">
+                <button onclick="document.getElementById('analysis-modal').classList.add('hidden')"
+                    class="px-5 py-2.5 rounded-lg text-sm font-bold bg-slate-800 hover:bg-slate-700 text-white transition-colors border border-border-dark flex items-center gap-1.5 shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">close</span> Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Use Global Vars
+        let currentMode = 'keyword';
+        let nextPageToken = null;
+        let allVideos = [];
+        let globalTotalCollected = 0;
+        let globalTotalFiltered = 0;
+        let globalStats = { duplicate: 0, date_filtered: 0, language_filtered: 0, duration_filtered: 0, subscriber_filtered: 0, published_after_filtered: 0, low_efficiency_filtered: 0, live_filtered: 0, unavailable_filtered: 0, duplicate_frontend: 0 };
+
+        async function loadMore() {
+            const btn = document.getElementById('load-more-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-sm">refresh</span> Loading...';
+            btn.disabled = true;
+            await analyze(nextPageToken);
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
+        let loadingTimerInterval;
+
+        async function analyze(token = null, skipSpellcheck = false, skipAutoTranslate = false) {
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results-section');
+            const videoList = document.getElementById('video-list');
+            const btn = document.getElementById('analyze-btn');
+
+            if (!token) {
+                // New Search Reset
+                videoList.innerHTML = '';
+                results.classList.add('hidden');
+                document.getElementById('load-more-container').classList.add('hidden');
+                loading.classList.remove('hidden');
+
+                // Start Timer
+                if (loadingTimerInterval) clearInterval(loadingTimerInterval);
+                const startTime = Date.now();
+                const timerEl = document.getElementById('loading-timer');
+                if (timerEl) timerEl.innerText = "0.0s";
+                loadingTimerInterval = setInterval(() => {
+                    if (timerEl) {
+                        const elapsed = (Date.now() - startTime) / 1000;
+                        timerEl.innerText = elapsed.toFixed(1) + "s elapsed";
+                    }
+                }, 100);
+
+                btn.disabled = true;
+                btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-sm">rocket_launch</span> Analyzing...';
+
+                // Reset Globals
+                allVideos = [];
+                globalTotalCollected = 0;
+                globalTotalFiltered = 0;
+                globalStats = { duplicate: 0, date_filtered: 0, language_filtered: 0, duration_filtered: 0, subscriber_filtered: 0, published_after_filtered: 0, low_efficiency_filtered: 0, live_filtered: 0, unavailable_filtered: 0, duplicate_frontend: 0 };
+                sessionStorage.removeItem('en_search_state');
+            }
+
+            try {
+                // Construct Payload
+                const keywordEl = document.getElementById('keyword');
+                const subFilterVal = document.getElementById('sub-filter').value;
+                let minSubs = null, maxSubs = null;
+
+                if (subFilterVal !== 'all') {
+                    const parts = subFilterVal.split('-');
+                    minSubs = parseInt(parts[0]);
+                    maxSubs = parts[1] === 'inf' ? null : parseInt(parts[1]);
+                }
+
+                const payload = {
+                    keyword: keywordEl ? keywordEl.value : '',
+                    min_subs: minSubs,
+                    max_subs: maxSubs,
+                    date_filter: document.getElementById('date-filter').value,
+                    country_code: document.getElementById('country-filter').value,
+                    video_duration: document.getElementById('video-duration').value,
+                    order: document.getElementById('sort-order').value,
+                    auto_translate: skipAutoTranslate ? false : document.getElementById('auto-translate').checked,
+                    skip_spellcheck: skipSpellcheck,
+                    target_count: 50,
+                    next_page_token: token
+                };
+
+                console.log("Analyze Payload:", payload);
+
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                // Handle Confirmation Flows
+                if (data.status === 'confirmation_needed') {
+                    document.getElementById('text-original').innerText = data.original;
+                    document.getElementById('text-corrected').innerText = data.corrected;
+                    const modal = document.getElementById('spell-check-modal');
+                    modal.classList.remove('hidden');
+
+                    document.getElementById('btn-use-original').onclick = () => {
+                        modal.classList.add('hidden');
+                        analyze(token, true); // retry skipping check
+                    };
+                    document.getElementById('btn-use-corrected').onclick = () => {
+                        modal.classList.add('hidden');
+                        document.getElementById('keyword').value = data.corrected;
+                        analyze(token); // retry with new keyword
+                    };
+                    return;
+                }
+
+                if (data.status === 'translation_needed') {
+                    document.getElementById('trans-original').innerText = data.original;
+                    document.getElementById('trans-input').value = data.translated;
+                    const modal = document.getElementById('translation-modal');
+                    modal.classList.remove('hidden');
+
+                    document.getElementById('btn-trans-cancel').onclick = () => {
+                        modal.classList.add('hidden');
+                        analyze(token, false, true); // retry skipping translation
+                    };
+                    document.getElementById('btn-trans-confirm').onclick = () => {
+                        modal.classList.add('hidden');
+                        document.getElementById('keyword').value = document.getElementById('trans-input').value;
+                        analyze(token); // retry with new keyword
+                    };
+                    return;
+                }
+
+                if (data.error === 'SEARCH_LIMIT' || data.error === 'QUOTA_EXCEEDED') {
+                    alert(data.message || "Quota Exceeded");
+                    return;
+                }
+
+                if (!response.ok) throw new Error(data.message || "Unknown Server Error");
+
+                // Success Path
+                results.classList.remove('hidden');
+                handleSuccess(data, token);
+
+            } catch (e) {
+                console.error(e);
+                // Only alert if it's a real error, not a flow interruption
+                if (btn.disabled) alert("Error: " + e.message);
+            } finally {
+                // Restore UI State if not in a partial flow
+                // Check if modals are open? No, simpler to just restore if we are done.
+                if (!document.getElementById('spell-check-modal').classList.contains('hidden')) return;
+                if (!document.getElementById('translation-modal').classList.contains('hidden')) return;
+
+                if (loadingTimerInterval) clearInterval(loadingTimerInterval);
+                loading.classList.add('hidden');
+
+                if (token) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<span class="material-symbols-outlined">rocket_launch</span> Discover Viral Videos';
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = '<span class="material-symbols-outlined">rocket_launch</span> Discover Viral Videos';
+                }
+
+                updateUsage();
+            }
+        }
+
+        function handleSuccess(data, token) {
+            // 1. Accumulate Totals
+            if (data.total_candidates) globalTotalCollected += data.total_candidates;
+
+            // 2. Process Videos (Update allVideos first)
+            if (data.videos && data.videos.length > 0) {
+                const newVideos = data.videos.filter(nv => !allVideos.some(ov => ov.video_id === nv.video_id));
+                const frontendDups = data.videos.length - newVideos.length;
+                if (frontendDups > 0) globalStats.duplicate_frontend += frontendDups;
+                allVideos = [...allVideos, ...newVideos];
+                allVideos.sort((a, b) => parseFloat(b.surge_factor) - parseFloat(a.surge_factor));
+
+                const videoList = document.getElementById('video-list');
+                videoList.innerHTML = '';
+                allVideos.forEach((v, i) => {
+                    videoList.appendChild(createVideoCard(v, i + 1));
+                });
+                document.getElementById('outliers-found').innerText = allVideos.length.toLocaleString();
+            }
+
+            // 3. Update Stats Display (Using updated counts)
+            document.getElementById('total-collected').innerText = globalTotalCollected.toLocaleString();
+
+            if (data.stats) {
+                const s = data.stats;
+                // Accumulate Global Stats
+                if (s.subscriber_filtered) globalStats.subscriber_filtered += s.subscriber_filtered;
+                if (s.language_filtered) globalStats.language_filtered += s.language_filtered;
+                if (s.duration_filtered) globalStats.duration_filtered += s.duration_filtered;
+                if (s.date_filtered) globalStats.date_filtered += s.date_filtered;
+                if (s.published_after_filtered) globalStats.published_after_filtered += s.published_after_filtered;
+                if (s.duplicate) globalStats.duplicate += s.duplicate;
+                if (s.low_efficiency_filtered) globalStats.low_efficiency_filtered += s.low_efficiency_filtered;
+                if (s.live_filtered) globalStats.live_filtered += s.live_filtered;
+                if (s.unavailable_filtered) globalStats.unavailable_filtered += s.unavailable_filtered;
+
+                renderFilterBreakdown();
+            }
+
+            // Pagination
+            nextPageToken = data.next_page_token || null;
+            if (nextPageToken) document.getElementById('load-more-container').classList.remove('hidden');
+            else document.getElementById('load-more-container').classList.add('hidden');
+
+            // Key Update
+            if (data.active_api_key) {
+                const ky = document.getElementById('api-key');
+                if (ky.value !== data.active_api_key) ky.value = data.active_api_key;
+            }
+
+            // Plan Info Update
+            // Plan Info Update (removed - search is now unlimited for all users)
+
+            saveSearchState();
+        }
+
+        function renderFilterBreakdown() {
+            const breakdown = document.getElementById('filter-breakdown');
+            const items = [];
+            // Use Global Stats for Display
+            if (globalStats.subscriber_filtered > 0) items.push(`Subs Condition: ${globalStats.subscriber_filtered.toLocaleString()}`);
+            if (globalStats.language_filtered > 0) items.push(`Lang Filter: ${globalStats.language_filtered.toLocaleString()}`);
+            if (globalStats.duration_filtered > 0) items.push(`Length Filter: ${globalStats.duration_filtered.toLocaleString()}`);
+            if (globalStats.date_filtered > 0) items.push(`Date Filter: ${globalStats.date_filtered.toLocaleString()}`);
+            if (globalStats.published_after_filtered > 0) items.push(`Upload Date Filter: ${globalStats.published_after_filtered.toLocaleString()}`);
+            if (globalStats.duplicate > 0) items.push(`Duplicates: ${globalStats.duplicate.toLocaleString()}`);
+            if (globalStats.low_efficiency_filtered > 0) items.push(`Low Efficiency: ${globalStats.low_efficiency_filtered.toLocaleString()}`);
+            if (globalStats.live_filtered > 0) items.push(`Live Excluded: ${globalStats.live_filtered.toLocaleString()}`);
+            if (globalStats.unavailable_filtered > 0) items.push(`Unavailable/Private: ${globalStats.unavailable_filtered.toLocaleString()}`);
+            if (globalStats.duplicate_frontend > 0) items.push(`UI Duplicates: ${globalStats.duplicate_frontend.toLocaleString()}`);
+
+            // Calculate total filtered out: Total Collected - Valid Outliers
+            const currentOutliers = allVideos.length;
+            const currentFiltered = Math.max(0, globalTotalCollected - currentOutliers);
+
+            document.getElementById('filtered-out').innerText = currentFiltered.toLocaleString();
+
+            if (items.length > 0) {
+                breakdown.innerHTML = items.map(item => `<p class="flex items-center gap-1.5"><span class="text-text-muted/40">·</span> ${item}</p>`).join('');
+                breakdown.classList.remove('hidden');
+            } else {
+                breakdown.classList.add('hidden');
+            }
+        }
+
+        function saveSearchState() {
+            const state = {
+                keyword: document.getElementById('keyword')?.value || '',
+                subFilter: document.getElementById('sub-filter')?.value || 'all',
+                dateFilter: document.getElementById('date-filter')?.value || 'all',
+                durationFilter: document.getElementById('video-duration')?.value || 'any',
+                countryFilter: document.getElementById('country-filter')?.value || 'KR',
+                sortOrder: document.getElementById('sort-order')?.value || 'relevance',
+                autoTranslate: document.getElementById('auto-translate')?.checked || false,
+
+                allVideos: allVideos,
+                globalTotalCollected: globalTotalCollected,
+                globalTotalFiltered: globalTotalFiltered,
+                globalStats: globalStats,
+                nextPageToken: nextPageToken
+            };
+            sessionStorage.setItem('en_search_state', JSON.stringify(state));
+        }
+
+        function restoreSearchState() {
+            const stateStr = sessionStorage.getItem('en_search_state');
+            if (!stateStr) return;
+
+            try {
+                const state = JSON.parse(stateStr);
+
+                // Restore inputs
+                if (document.getElementById('keyword')) document.getElementById('keyword').value = state.keyword;
+                if (document.getElementById('sub-filter')) document.getElementById('sub-filter').value = state.subFilter;
+                if (document.getElementById('date-filter')) document.getElementById('date-filter').value = state.dateFilter;
+                if (document.getElementById('video-duration')) document.getElementById('video-duration').value = state.durationFilter;
+                if (document.getElementById('country-filter')) document.getElementById('country-filter').value = state.countryFilter;
+                if (document.getElementById('sort-order')) document.getElementById('sort-order').value = state.sortOrder;
+                if (document.getElementById('auto-translate') && state.autoTranslate !== undefined) {
+                    document.getElementById('auto-translate').checked = state.autoTranslate;
+                }
+                if (typeof updateTranslationInfo === 'function') updateTranslationInfo();
+
+                // Restore globals
+                allVideos = state.allVideos || [];
+                globalTotalCollected = state.globalTotalCollected || 0;
+                globalTotalFiltered = state.globalTotalFiltered || 0;
+                globalStats = state.globalStats || { duplicate: 0, date_filtered: 0, language_filtered: 0, duration_filtered: 0, subscriber_filtered: 0, published_after_filtered: 0, low_efficiency_filtered: 0, live_filtered: 0, unavailable_filtered: 0, duplicate_frontend: 0 };
+                nextPageToken = state.nextPageToken || null;
+
+                // Render UI
+                if (allVideos.length > 0) {
+                    document.getElementById('results-section').classList.remove('hidden');
+                    const videoList = document.getElementById('video-list');
+                    videoList.innerHTML = '';
+                    allVideos.forEach((v, i) => {
+                        videoList.appendChild(createVideoCard(v, i + 1));
+                    });
+                    document.getElementById('outliers-found').innerText = allVideos.length.toLocaleString();
+                    document.getElementById('total-collected').innerText = globalTotalCollected.toLocaleString();
+
+                    renderFilterBreakdown();
+
+                    if (nextPageToken) {
+                        document.getElementById('load-more-container').classList.remove('hidden');
+                    } else {
+                        document.getElementById('load-more-container').classList.add('hidden');
+                    }
+                }
+            } catch (e) {
+                console.error("Failed to restore search state", e);
+            }
+        }
+
+        function createVideoCard(video, rank) {
+            // Helper to format large numbers
+            const formatNum = (num) => num ? num.toLocaleString() : '0';
+
+            // Calculate Efficiency Badge Color
+            let badgeClass = "bg-primary/20 text-primary border-primary/20"; // High (default red)
+            const sf = parseFloat(video.surge_factor);
+
+            // Channel Avg Views
+            const channelAvg = formatNum(video.channel_average_views);
+
+            return document.createElement('div'); // Using innerHTML below for simplicity
+        }
+
+        // Override createVideoCard to return element properly
+        function createVideoCard(video, rank) {
+            const div = document.createElement('div');
+            div.className = "bg-card-dark rounded-xl overflow-hidden border border-border-dark group hover:border-primary/50 transition-all hover:shadow-lg hover:shadow-primary/10 flex flex-col h-full";
+
+            const sf = parseFloat(video.surge_factor);
+            const channelAvg = video.channel_average_views ? video.channel_average_views.toLocaleString() : '0';
+
+            div.innerHTML = `
+                <!-- Thumbnail -->
+                <div class="relative aspect-video bg-slate-800 overflow-hidden cursor-pointer" onclick="premiumGate(() => window.open('https://www.youtube.com/watch?v=${video.video_id}', '_blank'))">
+                    <img src="${video.thumbnail}" alt="Thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute top-2 left-2 bg-black/80 backdrop-blur-sm text-white text-xs font-bold px-2 py-1 rounded-md border border-white/10">
+                        #${rank}
+                    </div>
+                    <div class="absolute bottom-2 right-2 bg-black/80 backdrop-blur-sm text-white text-[10px] font-medium px-1.5 py-0.5 rounded flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[12px]">schedule</span> ${video.published_at.substring(0, 10)}
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="p-4 flex flex-col flex-1">
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                        <h3 class="text-sm font-bold text-white line-clamp-2 leading-snug group-hover:text-primary transition-colors cursor-pointer" onclick="premiumGate(() => window.open('https://www.youtube.com/watch?v=${video.video_id}', '_blank'))">
+                            ${video.title}
+                        </h3>
+                    </div>
+
+                    <div class="flex items-center gap-2 mb-3">
+
+                        <span class="text-[10px] items-center px-1.5 py-0.5 rounded bg-slate-800 text-text-muted border border-border-dark" title="Format">
+                             ${isShort ? 'Shorts' : 'Video'}
+                        </span>
+                    </div>
+
+                    <div class="mt-auto pt-3 border-t border-border-dark">
+                        <div class="flex items-center justify-between mb-2">
+                             <div class="text-center">
+                                <p class="text-[10px] text-text-muted">Views</p>
+                                <p class="text-sm font-bold text-white">${video.view_count.toLocaleString()}</p>
+                             </div>
+                             <div class="h-6 w-px bg-border-dark"></div>
+                             <div class="text-center">
+                                <p class="text-[10px] text-text-muted">Subs</p>
+                                <p class="text-sm font-bold text-text-muted">${channelAvg}</p>
+                             </div>
+                             <div class="h-6 w-px bg-border-dark"></div>
+                             <div class="text-center">
+                                <p class="text-[10px] text-primary font-bold">Efficiency</p>
+                                <p class="text-sm font-black text-primary">x${sf.toFixed(1)}</p>
+                             </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 mt-2">
+                            <a href="javascript:void(0)" onclick="premiumGate(() => window.open('https://www.youtube.com/watch?v=${video.video_id}', '_blank'))"
+                                class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white transition-colors border border-border-dark">
+                                <span class="material-symbols-outlined text-[14px]">play_circle</span> Watch
+                            </a>
+                            <button onclick="premiumGate(() => analyzeVideo('${video.video_id}'))"
+                                class="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors border border-blue-500/20 hover:border-blue-500/40">
+                                <span class="material-symbols-outlined text-[14px]">analytics</span> Analyze
+                            </button>
+                        </div>
+                    </div>
+                </div>
+             `;
+            return div;
+        }
+
+        function updateTranslationInfo() {
+            const countryCode = document.getElementById('country-filter').value;
+            const autoTranslate = document.getElementById('auto-translate').checked;
+            const infoText = document.getElementById('translation-info');
+
+            if (!autoTranslate) {
+                infoText.innerHTML = "";
+                return;
+            }
+
+            if (countryCode === 'US' || countryCode === 'foreign') {
+                infoText.innerHTML = "💡 Keyword will be translated to <strong>English</strong>.";
+            } else if (countryCode === 'JP') {
+                infoText.innerHTML = "💡 Keyword will be translated to <strong>Japanese</strong>.";
+            } else if (countryCode === 'KR') {
+                infoText.innerHTML = "💡 Keyword will be translated to <strong>Korean</strong>.";
+            } else {
+                infoText.innerHTML = "";
+            }
+        }
+
+        async function updateUsage() {
+            const usageText = document.getElementById('usage-text');
+            const usageFill = document.getElementById('usage-fill');
+            const usageLabelSpan = document.getElementById('usage-label-text');
+
+            try {
+                const apiKeyInput = document.getElementById('api-key');
+                const response = await fetch('/get_usage?api_key=' + encodeURIComponent(apiKeyInput.value) + '&_t=' + new Date().getTime());
+                const data = await response.json();
+
+                if (data.current_usage !== undefined) {
+                    const limit = data.limit || 2500;
+                    const usageType = data.type || 'personal';
+                    const currentUsage = data.current_usage;
+
+                    if (usageType === 'system') {
+                        if (usageLabelSpan) usageLabelSpan.textContent = "System Quota";
+                        usageText.title = "Using System Key (Limit 50/day)";
+                    } else {
+                        if (usageLabelSpan) usageLabelSpan.textContent = "API Key Usage";
+                        usageText.title = "Using Personal API Key";
+                    }
+
+                    usageText.textContent = `${currentUsage.toLocaleString()} / ${limit.toLocaleString()}`;
+
+                    const percent = Math.min((currentUsage / limit) * 100, 100);
+                    if (usageFill) usageFill.style.width = percent + '%';
+
+                    if (percent >= 90) {
+                        usageFill.style.backgroundColor = '#e74c3c';
+                    } else if (percent >= 50) {
+                        usageFill.style.backgroundColor = '#f1c40f';
+                    } else {
+                        usageFill.style.backgroundColor = '#FF0000'; // Primary color
+                    }
+
+                    // Update percentage text
+                    const percentText = document.getElementById('usage-text-percent');
+                    if (percentText) percentText.innerText = `${percent.toFixed(1)}%`;
+
+                    if (data.active_api_key) {
+                        // console.log("Active Key Used:", data.active_api_key);
+                    }
+                }
+            } catch (error) {
+                console.error("Failed to fetch usage:", error);
+            }
+        }
+
+        async function analyzeVideo(videoId) {
+            const modal = document.getElementById('analysis-modal');
+            const transcriptBox = document.getElementById('anl-transcript');
+
+            // Reset UI
+            document.getElementById('anl-duration').textContent = '-';
+            document.getElementById('anl-form-factor').textContent = '-';
+            transcriptBox.textContent = 'Loading...';
+
+            // Reset AI box
+            document.getElementById('ai-analysis-result').classList.add('hidden');
+
+            const aiBtn = document.getElementById('btn-ai-analyze');
+            if (aiBtn) {
+                aiBtn.style.display = 'flex';
+                aiBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]">auto_awesome</span> AI Analysis';
+                aiBtn.disabled = false;
+            }
+
+            const trBtn = document.getElementById('btn-ai-translate');
+            if (trBtn) {
+                trBtn.style.display = 'flex';
+                trBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]">translate</span> AI Translate';
+                trBtn.disabled = false;
+            }
+
+            modal.classList.remove('hidden');
+
+            try {
+                const response = await fetch('/analyze_video', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ video_id: videoId })
+                });
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    const d = data.details;
+                    document.getElementById('anl-duration').textContent = d.duration || 'Unknown';
+                    document.getElementById('anl-form-factor').textContent = d.form_factor || 'Unknown';
+
+                    // Check if server failed to get transcript
+                    const serverTranscript = d.transcript || "";
+                    const isFailed = !serverTranscript || serverTranscript.includes('가져올 수 없습니다') || serverTranscript.includes('제공되지 않') || serverTranscript.includes('No transcript') || serverTranscript.length < 20;
+
+                    if (isFailed) {
+                        transcriptBox.textContent = 'Server failed → Fetching from browser...';
+                        const clientTranscript = await fetchSubtitleFromBrowser(videoId);
+                        if (clientTranscript && clientTranscript.length > 20) {
+                            transcriptBox.textContent = clientTranscript;
+                        } else {
+                            transcriptBox.textContent = serverTranscript || '(No transcript available)';
+                        }
+                    } else {
+                        transcriptBox.textContent = serverTranscript;
+                    }
+                } else {
+                    transcriptBox.textContent = "Error: " + data.message;
+                }
+            } catch (e) {
+                console.error(e);
+                transcriptBox.textContent = "Analysis failed.";
+            }
+        }
+
+        // ─── Extension detection via PING (no timing issue) ───
+        function checkExtensionReady(timeoutMs = 500) {
+            return new Promise((resolve) => {
+                const id = 'ping-' + Date.now();
+                const timer = setTimeout(() => {
+                    window.removeEventListener('message', onMsg);
+                    console.log('[TubeUp] Extension PING timeout');
+                    resolve(false);
+                }, timeoutMs);
+                const onMsg = (e) => {
+                    if (e.data && e.data.target === 'tube-up-page' && e.data.type === 'PONG' && e.data.id === id) {
+                        clearTimeout(timer);
+                        window.removeEventListener('message', onMsg);
+                        console.log('[TubeUp] Extension PONG received ✅');
+                        resolve(true);
+                    }
+                };
+                window.addEventListener('message', onMsg);
+                console.log('[TubeUp] Sending PING to extension...');
+                window.postMessage({ target: 'tube-up-extension', type: 'PING', id }, '*');
+            });
+        }
+
+        // Fetch YouTube transcript via extension (background.js, no CORS)
+        async function fetchSubtitleFromBrowser(videoId) {
+            const extReady = await checkExtensionReady(1000);
+            console.log('[TubeUp] extReady:', extReady);
+            if (!extReady) return null;
+            return new Promise((resolve) => {
+                const id = 'yt-tr-' + Date.now();
+                const onMsg = (e) => {
+                    if (e.data && e.data.target === 'tube-up-page' && e.data.id === id) {
+                        window.removeEventListener('message', onMsg);
+                        const r = e.data.response;
+                        console.log('[TubeUp] Transcript response:', r);
+                        resolve(r && r.success ? r.transcript : null);
+                    }
+                };
+                window.addEventListener('message', onMsg);
+                window.postMessage({ target: 'tube-up-extension', id, message: { type: 'FETCH_YT_TRANSCRIPT', videoId } }, '*');
+                setTimeout(() => { window.removeEventListener('message', onMsg); resolve(null); }, 15000);
+            });
+        }
+
+
+
+        function copyAIResult() {
+            const style = document.getElementById('ai-style').innerText;
+            const summary = document.getElementById('ai-summary').innerText;
+            const pointsList = document.getElementById('ai-points');
+            const points = Array.from(pointsList.getElementsByTagName('li')).map(li => "- " + li.innerText).join('\n');
+
+            const textToCopy = `[AI Video Analysis Result]\n\n■ Video Style\n${style}\n\n■ Key Summary\n${summary}\n\n■ Key Points\n${points}`;
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const btn = document.getElementById('btn-copy-ai');
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span> Copied';
+                btn.classList.add('text-green-400', 'border-green-500/50');
+                btn.classList.remove('text-blue-300', 'border-blue-500/30');
+
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.classList.add('text-blue-300', 'border-blue-500/30');
+                    btn.classList.remove('text-green-400', 'border-green-500/50');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                alert('Failed to copy AI result.');
+            });
+        }
+
+        function copyTranscript() {
+            const transcriptEl = document.getElementById('anl-transcript');
+            if (!transcriptEl || transcriptEl.innerText.includes('Loading') || transcriptEl.innerText.includes('(No transcript')) return;
+
+            navigator.clipboard.writeText(transcriptEl.innerText).then(() => {
+                const btn = document.getElementById('btn-copy-transcript');
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span> Copied';
+                btn.classList.add('text-green-400', 'border-green-500/50');
+
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.classList.remove('text-green-400', 'border-green-500/50');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                alert('Failed to copy transcript.');
+            });
+        }
+
+        async function translateTranscriptWithAI() {
+            const transcriptBox = document.getElementById('anl-transcript');
+            const transcriptText = transcriptBox.innerText;
+            const btn = document.getElementById('btn-ai-translate');
+
+            if (!transcriptText || transcriptText.includes('Loading') || transcriptText.includes('No') || transcriptText.length < 50) {
+                alert('Insufficient transcript content for translation. (Minimum 50 characters)');
+                return;
+            }
+
+            // Loading state
+            btn.innerHTML = '<span class="material-symbols-outlined text-[14px] animate-spin">sync</span> Translating...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/translate_transcript', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ transcript: transcriptText })
+                });
+
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    const translation = data.translation;
+                    transcriptBox.innerText = "[AI Korean Translation]\n\n" + translation;
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span> Translation Complete';
+                } else {
+                    alert('AI Translation Failed: ' + data.message);
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">translate</span> Retry Translation';
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                console.error("AI Translation Error:", e);
+                alert('Network error occurred during AI translation.');
+                btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">translate</span> Retry Translation';
+                btn.disabled = false;
+            }
+        }
+
+        async function analyzeTranscriptWithAI() {
+            const transcriptText = document.getElementById('anl-transcript').innerText;
+            const btn = document.getElementById('btn-ai-analyze');
+            const resultBox = document.getElementById('ai-analysis-result');
+
+            if (!transcriptText || transcriptText.includes('Loading') || transcriptText.includes('No transcript') || transcriptText.length < 50) {
+                alert('Not enough valid transcript content to analyze.');
+                return;
+            }
+
+            // Loading state
+            btn.innerHTML = '<span class="material-symbols-outlined text-[14px] animate-spin">sync</span> Analyzing...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/analyze_transcript', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ transcript: transcriptText })
+                });
+
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    const analysis = data.analysis;
+
+                    document.getElementById('ai-style').innerText = analysis.style_format || "N/A";
+                    document.getElementById('ai-summary').innerText = analysis.summary_ko || "N/A";
+
+                    const pointsHtml = (analysis.key_points || []).map(p => `<li>${p}</li>`).join('');
+                    document.getElementById('ai-points').innerHTML = pointsHtml;
+
+                    resultBox.classList.remove('hidden');
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span> Analysis Complete';
+                } else {
+                    alert('AI Analysis failed: ' + data.message);
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">auto_awesome</span> Retry AI Analysis';
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                console.error("AI Analysis Error:", e);
+                alert('Network error during AI analysis.');
+                btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">auto_awesome</span> Retry AI Analysis';
+                btn.disabled = false;
+            }
+        }
+
+        // Key Wallet Logic
+        function openKeyWallet() {
+            document.getElementById('key-wallet-modal').classList.remove('hidden');
+            loadKeyWallet();
+        }
+
+        function closeKeyWallet() {
+            document.getElementById('key-wallet-modal').classList.add('hidden');
+        }
+
+        async function loadKeyWallet() {
+            const listEl = document.getElementById('key-list');
+            listEl.innerHTML = '<p class="text-xs text-text-muted">Loading...</p>';
+
+            try {
+                const res = await fetch('/api/keys');
+                const data = await res.json();
+
+                listEl.innerHTML = '';
+                if (!data.keys || data.keys.length === 0) {
+                    listEl.innerHTML = '<p class="text-xs text-text-muted">No keys added yet.</p>';
+                    return;
+                }
+
+                data.keys.forEach(k => {
+                    const div = document.createElement('div');
+                    div.className = "flex items-center justify-between p-2 rounded bg-slate-800 border border-slate-700 mb-1";
+
+                    // [v4.5.10] API key security - show only last 4 chars
+                    const masked = k.key ? '*'.repeat(Math.max(4, k.key.length - 4)) + k.key.substring(k.key.length - 4) : '***';
+
+                    let statusHtml = '';
+                    if (k.usage >= 10000) statusHtml = '<span class="text-red-400 text-[10px] font-bold">Exhausted</span>';
+                    else statusHtml = `<span class="text-green-400 text-[10px]">${k.usage.toLocaleString()} used</span>`;
+
+                    div.innerHTML = `
+                        <div class="flex flex-col">
+                            <span class="text-xs font-mono text-white">${masked}</span>
+                            ${statusHtml}
+                        </div>
+                        <button onclick="deleteKey('${k.key}')" class="text-text-muted hover:text-red-400">
+                             <span class="material-symbols-outlined text-sm">delete</span>
+                        </button>
+                     `;
+                    listEl.appendChild(div);
+                });
+
+            } catch (e) {
+                listEl.innerHTML = '<p class="text-xs text-red-400">Error loading keys</p>';
+            }
+        }
+
+        async function addApiKey() {
+            const input = document.getElementById('new-api-key');
+            const key = input.value.trim();
+            if (!key) return alert("Please enter API Key");
+
+            try {
+                const res = await fetch('/api/keys', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: key })
+                });
+                const data = await res.json();
+                if (data.error) throw new Error(data.error);
+
+                input.value = '';
+                loadKeyWallet();
+                alert("API Key Added!");
+            } catch (e) {
+                alert("Error: " + e.message);
+            }
+        }
+
+        async function deleteKey(key) {
+            if (!confirm("Remove this API Key?")) return;
+            try {
+                const res = await fetch('/api/keys', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: key })
+                });
+                const data = await res.json();
+                if (data.error) throw new Error(data.error);
+
+                loadKeyWallet();
+            } catch (e) {
+                alert("Error: " + e.message);
+            }
+        }
+
+        // Init
+        window.addEventListener('load', () => {
+            restoreSearchState();
+            updateUsage();
+            // Start usage polling
+            setInterval(updateUsage, 60000); // Check every minute
+        });
+
+        // --- Premium Gating ---
+        let isPremiumUser = {% if plan_info and plan_info.plan in ['premium', 'creator'] %}true{% else %} false{% endif %};
+
+        function premiumGate(callback) {
+            if (isPremiumUser) {
+                callback();
+            } else {
+                document.getElementById('premium-modal').classList.remove('hidden');
+            }
+        }
+
+        function closePremiumModal() {
+            document.getElementById('premium-modal').classList.add('hidden');
+        }
+
+    </script>
+
+    <!-- Premium Upgrade Modal -->
+    <div id="premium-modal"
+        class="hidden fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div
+            class="bg-card-dark border border-border-dark rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8 text-center relative">
+            <button onclick="closePremiumModal()"
+                class="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+            <div
+                class="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center mb-5 shadow-lg shadow-amber-500/20">
+                <span class="material-symbols-outlined text-3xl text-white">workspace_premium</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Premium Feature</h3>
+            <p class="text-text-muted text-sm mb-6 leading-relaxed">
+                This feature is only available for <span class="text-amber-400 font-semibold">Premium
+                    members</span>.<br>
+                Unlock video watching, AI analysis, saving, and more<br>
+                with a premium subscription!
+            </p>
+            <div class="flex flex-col gap-3">
+                <a href="/pricing"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-bold text-sm transition-all shadow-lg shadow-amber-500/20 hover:shadow-amber-500/40 flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">rocket_launch</span> Upgrade Now
+                </a>
+                <button onclick="closePremiumModal()"
+                    class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-text-muted text-sm transition-colors border border-border-dark">
+                    Maybe Later
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {% include 'chatbot_widget.html' %}
+
+    <div style="position:fixed;top:16px;right:16px;z-index:999">
+        <button class="theme-toggle" onclick="toggleTheme()" title="테마 전환" aria-label="테마 전환">
+            <div class="toggle-thumb">
+                <span class="icon-sun">☀️</span>
+                <span class="icon-moon">🌙</span>
+            </div>
+        </button>
+    </div>
+    <script>
+        // Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.add('theme-transition');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateThemeLabel();
+            setTimeout(() => html.classList.remove('theme-transition'), 400);
+        }
+        function updateThemeLabel() {
+            const label = document.getElementById('theme-label');
+            const icon = document.querySelector('.theme-toggle')?.parentElement?.querySelector('.material-symbols-outlined');
+            if (label) label.textContent = document.documentElement.classList.contains('dark') ? '다크 모드' : '라이트 모드';
+            if (icon) icon.textContent = document.documentElement.classList.contains('dark') ? 'dark_mode' : 'light_mode';
+        }
+        document.addEventListener('DOMContentLoaded', updateThemeLabel);
+    </script>
+<script>
+    fetch('/api/ping', {method:'POST'});
+    setInterval(() => fetch('/api/ping', {method:'POST'}), 300000);
+</script>
+</body>
+
+</html>

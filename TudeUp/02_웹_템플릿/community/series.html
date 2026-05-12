@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+{# [community-v1] 시리즈 상세 페이지 — 작성자가 묶은 연재형 글 모음 #}
+<html lang="ko">
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>{{ series.title if series else '시리즈' }} · 튜브업 광장</title>
+    <meta name="description" content="{{ series.description if series else '' }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="/static/theme.css">
+    <script>if (localStorage.getItem('theme') !== 'light') { document.documentElement.classList.add('dark') }</script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = { darkMode: "class", theme: { extend: {
+            colors: { "primary":"#FF0000","primary-hover":"#CC0000","accent":"#FF0000",
+                "background-dark":"var(--bg-main)","sidebar-dark":"var(--bg-sidebar)",
+                "card-dark":"var(--bg-card)","card-hover":"var(--bg-card-hover)",
+                "text-main":"var(--text-main)","text-muted":"var(--text-muted)","border-dark":"var(--border-main)" },
+            fontFamily: { "display":["Inter","sans-serif"], "body":["Inter","sans-serif"] }
+        }}};
+    </script>
+    <style>
+        body { font-family: 'Inter','Pretendard','Apple SD Gothic Neo',sans-serif; background: var(--bg-main); color: var(--text-main); font-size: 16px; line-height: 1.6; }
+        h1,h2,h3 { color: var(--text-heading); letter-spacing: -0.01em; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align: -3px; }
+
+        :root { --primary-soft: rgba(255,0,0,0.08); --shadow-card-hover: 0 8px 24px -8px rgba(15,23,42,.16); }
+        .dark { --primary-soft: rgba(255,0,0,0.12); --shadow-card-hover: 0 12px 28px -10px rgba(0,0,0,.6); }
+        .ccard { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 12px; padding: 20px; box-shadow: var(--shadow-card); transition: transform .18s ease, box-shadow .18s ease; }
+        .dark .ccard { border-color: transparent; }
+        .ccard-clickable { cursor: pointer; }
+        .ccard-clickable:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); }
+        .cbtn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; transition: all .15s ease; border: 1px solid transparent; white-space: nowrap; }
+        .cbtn:active { transform: scale(0.98); }
+        .cbtn-primary { background: #FF0000; color: #fff; }
+        .cbtn-primary:hover { background: #CC0000; }
+        .cbtn-secondary { background: var(--bg-elevated); color: var(--text-main); border-color: var(--border-main); }
+        .cbtn-secondary:hover { background: var(--bg-card-hover); }
+
+        .series-wrap { max-width: 920px; margin: 0 auto; padding: 28px 32px 80px; }
+        @media (max-width: 720px) { .series-wrap { padding: 18px 16px 80px; } }
+
+        .series-hero {
+            position: relative; padding: 28px 32px;
+            background: var(--bg-card); border: 1px solid var(--border-main);
+            border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-card);
+            margin-bottom: 24px;
+        }
+        .dark .series-hero { border-color: transparent; }
+        .series-hero::before {
+            content:""; position:absolute; right:-60px; top:-80px;
+            width: 260px; height: 260px; border-radius: 999px;
+            background: radial-gradient(circle, rgba(255,0,0,.35), transparent 65%);
+            filter: blur(40px); opacity: .8; pointer-events: none;
+        }
+        .series-hero h1 { font-size: 30px; font-weight: 800; position: relative; z-index: 1; }
+        .series-hero .desc { color: var(--text-muted); font-size: 15px; margin-top: 8px; position: relative; z-index: 1; }
+        .series-hero .meta { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-size: 13.5px; color: var(--text-muted); position: relative; z-index: 1; }
+        .series-hero .meta b { color: var(--text-heading); font-weight: 700; font-family: 'Outfit','Inter',sans-serif; }
+
+        .post-row {
+            display: flex; gap: 14px; padding: 16px 18px;
+            background: var(--bg-card); border: 1px solid var(--border-main);
+            border-radius: 12px; cursor: pointer;
+            transition: transform .15s ease, box-shadow .15s ease;
+            align-items: center;
+        }
+        .dark .post-row { border-color: transparent; }
+        .post-row:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); }
+        .post-num {
+            width: 36px; height: 36px; border-radius: 50%;
+            display: grid; place-items: center;
+            background: var(--bg-elevated); color: var(--text-muted);
+            font-family: 'Outfit','Inter',sans-serif; font-weight: 700; font-size: 14px;
+            flex: none;
+        }
+        .post-row.current .post-num { background: #FF0000; color: #fff; }
+        .post-info { flex: 1; min-width: 0; }
+        .post-row .post-title { font-size: 16px; font-weight: 600; color: var(--text-heading); }
+        .post-row:hover .post-title { color: #FF0000; }
+        .post-row .post-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); background: var(--bg-card); border: 1px dashed var(--border-main); border-radius: 12px; }
+        .empty-state .material-symbols-outlined { font-size: 48px; color: var(--text-muted); margin-bottom: 12px; }
+    </style>
+</head>
+<body class="bg-background-dark text-text-main flex">
+
+    {% include 'community/_sidebar.html' %}
+
+    <div class="lg:hidden flex items-center justify-between px-4 py-3 bg-sidebar-dark border-b border-border-dark sticky top-0 z-40 w-full">
+        <a href="/community" class="p-2 -ml-2"><span class="material-symbols-outlined">arrow_back</span></a>
+        <span class="font-bold text-sm">📚 시리즈</span>
+        <span></span>
+    </div>
+
+    <div class="flex-1 lg:ml-64 min-w-0">
+        <div class="series-wrap">
+
+            {% if not series %}
+                <div class="empty-state">
+                    <span class="material-symbols-outlined">folder_off</span>
+                    <h2 style="margin-top:12px;">시리즈를 찾을 수 없어요</h2>
+                    <p style="margin-top:6px;">삭제됐거나 잘못된 주소일 수 있습니다.</p>
+                    <a href="/community" class="cbtn cbtn-secondary" style="margin-top:18px;display:inline-flex;">광장으로 돌아가기</a>
+                </div>
+            {% else %}
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;">
+                <a href="/community" style="color:var(--text-muted);text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:4px;">
+                    <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span> 광장으로
+                </a>
+            </div>
+
+            <div class="series-hero">
+                <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+                    <span style="font-size:48px;line-height:1;">📚</span>
+                    <div style="flex:1;min-width:0;">
+                        <h1>{{ series.title }}</h1>
+                        {% if series.description %}<p class="desc">{{ series.description }}</p>{% endif %}
+                        <div class="meta">
+                            <span>by <a href="/instructors/{{ series.author_nickname }}" style="color:var(--text-heading);text-decoration:none;font-weight:600;">{{ series.author_nickname }}</a></span>
+                            <span>· <b>{{ series.post_count or 0 }}</b>편</span>
+                        </div>
+                    </div>
+                    {% if user_info and user_info.email == series.author_email %}
+                    <div style="display:flex;gap:8px;">
+                        <button class="cbtn cbtn-secondary" onclick="editSeries()" style="padding:6px 12px;font-size:12.5px;">
+                            <span class="material-symbols-outlined" style="font-size:15px;">edit</span> 수정
+                        </button>
+                        <button class="cbtn cbtn-secondary" onclick="deleteSeries()" style="padding:6px 12px;font-size:12.5px;color:#ef4444;border-color:rgba(239,68,68,.4);">
+                            <span class="material-symbols-outlined" style="font-size:15px;">delete</span> 삭제
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="postList" style="display:flex;flex-direction:column;gap:10px;">
+                <div class="empty-state" style="padding:30px 20px;">
+                    <span class="material-symbols-outlined" style="font-size:36px;">hourglass_empty</span>
+                    <p style="margin-top:8px;">불러오는 중...</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if series %}
+    <script>
+        const SERIES_ID = {{ series_id | tojson }};
+        const IS_OWNER = {{ 'true' if (user_info and user_info.email == series.author_email) else 'false' }};
+
+        function escapeHtml(s) {
+            return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        async function loadSeriesPosts() {
+            try {
+                const res = await fetch('/api/community/posts?series_id=' + encodeURIComponent(SERIES_ID) + '&limit=50&sort=recent');
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error);
+                const posts = (data.posts || []).slice().sort((a,b) => (a.series_order||0) - (b.series_order||0));
+                const list = document.getElementById('postList');
+                if (!posts.length) {
+                    list.innerHTML = `
+                        <div class="empty-state" style="padding:30px 20px;">
+                            <span class="material-symbols-outlined">forum</span>
+                            <p style="margin-top:8px;">아직 시리즈에 포함된 글이 없어요.</p>
+                            ${IS_OWNER ? '<p style="font-size:12.5px;margin-top:6px;">광장에서 글 작성 시 시리즈에 추가해보세요.</p>' : ''}
+                        </div>`;
+                    return;
+                }
+                list.innerHTML = posts.map((p, i) => `
+                    <div class="post-row" onclick="location.href='/community/post/${escapeHtml(p.id)}'">
+                        <div class="post-num">${p.series_order || (i+1)}</div>
+                        <div class="post-info">
+                            <div class="post-title">${escapeHtml(p.title)}</div>
+                            <div class="post-meta">
+                                <span>❤ ${(p.likes_count||0).toLocaleString()}</span>
+                                <span>💬 ${p.comments_count||0}</span>
+                                <span style="margin-left:auto;">${escapeHtml(p.time_ago||'')}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch(e) {
+                document.getElementById('postList').innerHTML = `
+                    <div class="empty-state" style="padding:30px 20px;">
+                        <span class="material-symbols-outlined">error</span>
+                        <p style="margin-top:8px;">시리즈 글을 불러오지 못했어요.</p>
+                    </div>`;
+            }
+        }
+        loadSeriesPosts();
+
+        async function editSeries() {
+            const newTitle = prompt('시리즈 제목 (2~60자):', {{ (series.title or '') | tojson }});
+            if (!newTitle || newTitle.trim().length < 2) return;
+            const newDesc = prompt('시리즈 설명 (선택, 최대 500자):', {{ (series.description or '') | tojson }}) || '';
+            try {
+                const res = await fetch('/api/community/series/' + encodeURIComponent(SERIES_ID), {
+                    method:'PATCH', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({title: newTitle.trim(), description: newDesc.trim()}),
+                });
+                const data = await res.json();
+                if (data.success) location.reload();
+                else alert('❌ ' + (data.error||'수정 실패'));
+            } catch(e) { alert('❌ 서버 오류'); }
+        }
+        async function deleteSeries() {
+            if (!confirm('시리즈를 삭제할까요?\n시리즈에 포함된 글은 삭제되지 않습니다 (시리즈 연결만 해제됨).')) return;
+            try {
+                const res = await fetch('/api/community/series/' + encodeURIComponent(SERIES_ID), { method:'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    alert('✅ 시리즈가 삭제됐어요.');
+                    location.href = '/community';
+                } else {
+                    alert('❌ ' + (data.error||'삭제 실패'));
+                }
+            } catch(e) { alert('❌ 서버 오류'); }
+        }
+    </script>
+    {% endif %}
+</body>
+</html>

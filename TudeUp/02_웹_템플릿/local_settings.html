@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TubeUp 로컬 설정</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #0f0f1a;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: #1a1a2e;
+            border: 1px solid #2d2d4e;
+            border-radius: 16px;
+            padding: 40px;
+            width: 900px;
+            max-width: 95vw;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 28px;
+        }
+
+        .info-row {
+            background: #111128;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            font-size: 0.88rem;
+            color: #aaa;
+        }
+
+        .info-row span {
+            color: #7b9cff;
+            font-weight: 600;
+        }
+
+        label {
+            display: block;
+            font-size: 0.88rem;
+            color: #ccc;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 14px;
+            background: #111128;
+            border: 1px solid #2d2d4e;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        input:focus {
+            border-color: #5b6fff;
+        }
+
+        .btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 13px;
+            background: linear-gradient(135deg, #5b6fff, #8b5cf6);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .msg {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            text-align: center;
+            display: none;
+        }
+
+        .msg.success {
+            background: #1a3a2a;
+            color: #4caf88;
+            border: 1px solid #2d5a40;
+        }
+
+        .msg.error {
+            background: #3a1a1a;
+            color: #f08080;
+            border: 1px solid #5a2d2d;
+        }
+
+        .link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #5b6fff;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        .link:hover {
+            text-decoration: underline;
+        }
+
+        .api-columns {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .api-column {
+            flex: 1;
+            min-width: 240px;
+            background: #151530;
+            border: 1px solid #2d2d4e;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .api-column h2 {
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .api-column .col-desc {
+            color: #888;
+            font-size: 0.82rem;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>⚙️ TubeUp 로컬 설정</h1>
+        <p class="subtitle">로컬 영상 생성기 설정 관리</p>
+
+        <div class="info-row">
+            계정: <span>{{ user_email }}</span>
+        </div>
+
+        <div class="api-columns">
+            <!-- Gemini API Key Column -->
+            <div class="api-column">
+                <h2>🔑 Gemini API 키</h2>
+                <p class="col-desc">AI 스크립트 및 영상 생성에 사용됩니다.</p>
+
+                <div style="margin-bottom: 16px;">
+                    <label>현재 키</label>
+                    <div class="info-row" style="margin-bottom: 0; font-family: monospace; color: #7b9cff;">{{ masked_key }}</div>
+                </div>
+
+                <div>
+                    <label for="new-key">새 키 입력</label>
+                    <input type="password" id="new-key" placeholder="AIzaSy..." autocomplete="off">
+                    <p style="margin-top: 8px; font-size: 0.78rem; color: #f59e0b; background: #1a1500; border: 1px solid #78350f; border-radius: 6px; padding: 8px 10px;">
+                        ⚠️ 여기서 변경한 키는 <strong>이 로컬 앱에만</strong> 적용됩니다.<br>
+                        tubeup.kr 웹사이트의 Gemini 키는 별도로 관리됩니다.
+                    </p>
+                    <button class="btn" id="save-btn" onclick="saveKey()">✅ 키 변경 및 저장</button>
+                </div>
+
+                <div class="msg" id="msg"></div>
+            </div>
+
+            <!-- ElevenLabs API Key Column -->
+            <div class="api-column">
+                <h2>🔊 ElevenLabs TTS</h2>
+                <p class="col-desc">자연스러운 한국어 음성과 자막 동기화를 제공합니다.</p>
+
+                <div style="margin-bottom: 16px;">
+                    <label>현재 키</label>
+                    <div class="info-row" style="margin-bottom: 0; font-family: monospace; color: #7b9cff;">{{ el_masked_key }}</div>
+                </div>
+
+                <div>
+                    <label for="el-key">새 키 입력</label>
+                    <input type="password" id="el-key" placeholder="sk_..." autocomplete="off">
+                    <p style="margin-top: 8px; font-size: 0.78rem; color: #60a5fa; background: #0f172a; border: 1px solid #1e3a5f; border-radius: 6px; padding: 8px 10px;">
+                        💡 <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" style="color: #93c5fd; text-decoration: underline;">elevenlabs.io</a>에서 API 키를 발급받으세요.<br>
+                        무료 플랜도 월 10,000 크레딧(약 10분) 제공.
+                    </p>
+                    <!-- [v7.4.4] 사용자 quota_exceeded 401 에러 다발 → API 키 생성 시 기본 Character limit 때문에 발생 → 경고 박스로 키 한도 해제 안내 -->
+                    <div style="margin-top: 10px; font-size: 0.82rem; color: #fecaca; background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%); border: 2px solid #ef4444; border-radius: 6px; padding: 10px 12px; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15);">
+                        <div style="font-weight: 700; color: #fff; font-size: 0.9rem; margin-bottom: 6px;">
+                            ⚠️ 반드시 확인! API 키 사용량 제한 해제
+                        </div>
+                        <div style="line-height: 1.55;">
+                            ElevenLabs는 API 키 생성 시 <b style="color: #fde047;">Character limit(키별 사용량 제한)</b>이 자동으로 걸려있습니다.<br>
+                            이 제한을 해제하지 않으면 <b style="color: #fde047;">크레딧이 남아있어도 "quota_exceeded" 에러</b>가 발생합니다.<br><br>
+                            <b style="color: #fff;">해제 방법:</b><br>
+                            ① <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" style="color: #fde047; text-decoration: underline;">API Keys 페이지</a> 접속<br>
+                            ② 발급한 키 옆 <b>편집(Edit)</b> 버튼 클릭<br>
+                            ③ <b style="color: #fde047;">"Restrict the credits available to this API key"</b> 체크 <b>해제</b> (또는 한도를 최대치로)<br>
+                            ④ 저장
+                        </div>
+                    </div>
+                    <button class="btn" id="el-save-btn" onclick="saveElevenLabsKey()" style="background: linear-gradient(135deg, #10b981, #059669); margin-top: 12px;">🔊 키 저장</button>
+                </div>
+
+                <div class="msg" id="el-msg"></div>
+            </div>
+
+            <!-- Claude API Key Column -->
+            <div class="api-column">
+                <h2>🤖 Claude API 키</h2>
+                <p class="col-desc">AI 영상 생성 위자드의 "고품질 대본 생성 Pro" 탭에서 Claude 모델 사용 시 필요합니다.</p>
+
+                <div style="margin-bottom: 16px;">
+                    <label>현재 키</label>
+                    <div class="info-row" style="margin-bottom: 0; font-family: monospace; color: #7b9cff;">{{ claude_masked_key }}</div>
+                </div>
+
+                <div>
+                    <label for="claude-key">새 키 입력</label>
+                    <input type="password" id="claude-key" placeholder="sk-ant-..." autocomplete="off">
+                    <p style="margin-top: 8px; font-size: 0.78rem; color: #a78bfa; background: #1a0f2e; border: 1px solid #4c1d95; border-radius: 6px; padding: 8px 10px;">
+                        💡 <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color: #c4b5fd; text-decoration: underline;">console.anthropic.com</a>에서 API 키를 발급받으세요.<br>
+                        유료 플랜 필요 · claude-sonnet-4-6 사용 (12분 대본 약 $0.08)
+                    </p>
+                    <button class="btn" id="claude-save-btn" onclick="saveClaudeKey()" style="background: linear-gradient(135deg, #7c3aed, #4f46e5);">🤖 키 저장</button>
+                </div>
+
+                <div class="msg" id="claude-msg"></div>
+            </div>
+        </div>
+
+        <!-- [v4.7.2] 쿠팡 파트너스 API 키 -->
+        <div style="margin-top: 24px; padding: 20px; background: #12121c; border: 1px solid #2a2a3a; border-radius: 12px;">
+            <h2 style="margin: 0 0 6px; font-size: 1.1rem;">🛒 쿠팡 파트너스 API 키</h2>
+            <p style="margin: 0 0 14px; font-size: 0.82rem; color: #94a3b8;">롱폼→숏폼 변환의 <b style="color:#fb923c;">상품 소개 하이라이트 모드</b>에서 affiliate 링크 자동 생성에 사용됩니다.</p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div>
+                    <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:6px;">Access Key (현재)</label>
+                    <div style="font-family: monospace; color: #fb923c; font-size:0.82rem; padding: 6px 10px; background:#1a1a26; border-radius: 6px;">{{ coupang_access_masked }}</div>
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:6px;">Secret Key (현재)</label>
+                    <div style="font-family: monospace; color: #fb923c; font-size:0.82rem; padding: 6px 10px; background:#1a1a26; border-radius: 6px;">{{ coupang_secret_masked }}</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 14px;">
+                <label for="coupang-access" style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:6px;">새 Access Key</label>
+                <input type="password" id="coupang-access" placeholder="발급받은 Access Key" autocomplete="off">
+                <label for="coupang-secret" style="display:block; font-size:0.78rem; color:#cbd5e1; margin: 10px 0 6px;">새 Secret Key</label>
+                <input type="password" id="coupang-secret" placeholder="발급받은 Secret Key" autocomplete="off">
+                <p style="margin-top: 8px; font-size: 0.78rem; color: #fb923c; background: #2a1505; border: 1px solid #7c2d12; border-radius: 6px; padding: 8px 10px;">
+                    💡 <a href="https://partners.coupang.com" target="_blank" style="color: #fdba74; text-decoration: underline;">partners.coupang.com</a> 로그인 → <b>대시보드 → 도구 → Open API 키 발급</b>에서 두 개 키를 발급받아 입력하세요.<br>
+                    저장 시 검증을 위해 1회 테스트 검색을 자동 실행합니다.
+                </p>
+                <button class="btn" id="coupang-save-btn" onclick="saveCoupangKeys()" style="background: linear-gradient(135deg, #ea580c, #c2410c);">🛒 키 저장</button>
+            </div>
+
+            <!-- [v4.7.2] 발급받은 링크가 본인 수수료 귀속인지 확인하는 가이드 -->
+            <div style="margin-top: 14px; padding: 12px 14px; background: #0f1a14; border: 1px solid #14532d; border-radius: 8px;">
+                <p style="margin: 0 0 8px; font-size: 0.82rem; color: #86efac; font-weight: 600;">✅ 발급된 링크가 내 수수료 링크 맞는지 확인하는 법</p>
+                <p style="margin: 0 0 6px; font-size: 0.76rem; color: #cbd5e1; line-height: 1.6;">
+                    상품 소개 모드에서 생성된 쿠팡 링크 안에는 <code style="background:#1a1a26; padding:1px 5px; border-radius:3px; color:#fdba74;">lptag=AF12345678</code> 형태의 파라미터가 들어 있습니다.
+                    여기서 <b style="color:#fdba74;">AF + 숫자</b>가 본인의 <b>채널/Affiliate ID</b>예요.
+                </p>
+                <p style="margin: 0 0 6px; font-size: 0.76rem; color: #cbd5e1; line-height: 1.6;">
+                    본인 ID 확인:
+                    <a href="https://partners.coupang.com" target="_blank" style="color:#fdba74; text-decoration: underline;">partners.coupang.com</a>
+                    로그인 → <b>채널 관리 / 프로필</b>에서 채널 ID 확인 → 링크 안 <code style="background:#1a1a26; padding:1px 5px; border-radius:3px; color:#fdba74;">lptag</code> 값과 일치하면 OK.
+                </p>
+                <p style="margin: 0; font-size: 0.74rem; color: #94a3b8; line-height: 1.5;">
+                    예: 링크에 <code style="background:#1a1a26; padding:1px 4px; border-radius:3px; color:#fdba74;">lptag=AF8842212</code> 가 박혀있고 본인 채널 ID도 <code style="background:#1a1a26; padding:1px 4px; border-radius:3px; color:#fdba74;">AF8842212</code> → 본인 수수료 적립 ✓
+                </p>
+            </div>
+
+            <div class="msg" id="coupang-msg"></div>
+        </div>
+
+        <!-- [Flow 통합] Whisk 서비스 종료 → Flow 계정 연결로 리브랜드 (cookie 추출 API 는 Flow 도 동일하게 사용) -->
+        <div style="margin-top: 24px; padding: 20px; background: #12121c; border: 1px solid #2a2a3a; border-radius: 12px;">
+            <h2 style="margin: 0 0 6px; font-size: 1.1rem;">🌊 Flow 계정 연결</h2>
+            <p style="margin: 0 0 14px; font-size: 0.82rem; color: #94a3b8;">Google Flow(labs.google) 계정 연결 상태를 관리합니다.</p>
+            <div id="whisk-status-text" style="font-size: 0.82rem; color: #94a3b8; margin-bottom: 12px;">확인 중...</div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <button id="whisk-connect-btn" onclick="connectWhisk()" style="display:none; background: #065f46; color: #6ee7b7; border: 1px solid #047857; border-radius: 8px; padding: 8px 18px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+                    🔗 Flow 인증
+                </button>
+                <button id="whisk-disconnect-btn" onclick="disconnectWhisk()" style="display:none; background: #7f1d1d; color: #fca5a5; border: 1px solid #991b1b; border-radius: 8px; padding: 8px 18px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+                    🔗 Flow 연결 해제
+                </button>
+            </div>
+            <div class="msg" id="whisk-msg"></div>
+        </div>
+
+        <a href="/video_create" class="link">← 영상 생성 페이지로 돌아가기</a>
+    </div>
+
+    <script>
+        async function saveKey() {
+            const key = document.getElementById('new-key').value.trim();
+            const btn = document.getElementById('save-btn');
+            const msg = document.getElementById('msg');
+
+            if (!key) { showMsg('키를 입력해주세요.', 'error', 'msg'); return; }
+
+            btn.disabled = true;
+            btn.textContent = '검증 중...';
+            msg.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/local/update_gemini_key', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ gemini_api_key: key })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showMsg('✅ ' + data.message, 'success', 'msg');
+                    document.getElementById('new-key').value = '';
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showMsg('❌ ' + data.error, 'error', 'msg');
+                }
+            } catch (e) {
+                showMsg('❌ 네트워크 오류', 'error', 'msg');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '✅ 키 변경 및 저장';
+            }
+        }
+
+        async function saveElevenLabsKey() {
+            const key = document.getElementById('el-key').value.trim();
+            const btn = document.getElementById('el-save-btn');
+            const msg = document.getElementById('el-msg');
+
+            if (!key) { showMsg('키를 입력해주세요.', 'error', 'el-msg'); return; }
+
+            btn.disabled = true;
+            btn.textContent = '검증 중...';
+            msg.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/local/update_elevenlabs_key', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ elevenlabs_api_key: key })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showMsg('✅ ' + data.message, 'success', 'el-msg');
+                    document.getElementById('el-key').value = '';
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showMsg('❌ ' + data.error, 'error', 'el-msg');
+                }
+            } catch (e) {
+                showMsg('❌ 네트워크 오류', 'error', 'el-msg');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔊 ElevenLabs 키 저장';
+            }
+        }
+
+        async function saveClaudeKey() {
+            const key = document.getElementById('claude-key').value.trim();
+            const btn = document.getElementById('claude-save-btn');
+            if (!key) { showMsg('키를 입력해주세요.', 'error', 'claude-msg'); return; }
+
+            btn.disabled = true;
+            btn.textContent = '검증 중...';
+            document.getElementById('claude-msg').style.display = 'none';
+
+            try {
+                const res = await fetch('/api/local/update_claude_key', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ claude_api_key: key })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showMsg('✅ ' + data.message, 'success', 'claude-msg');
+                    document.getElementById('claude-key').value = '';
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showMsg('❌ ' + data.error, 'error', 'claude-msg');
+                }
+            } catch (e) {
+                showMsg('❌ 네트워크 오류', 'error', 'claude-msg');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🤖 키 저장';
+            }
+        }
+
+        // [v4.7.2] 쿠팡 파트너스 API 키 저장 (Access + Secret 동시)
+        async function saveCoupangKeys() {
+            const accessKey = document.getElementById('coupang-access').value.trim();
+            const secretKey = document.getElementById('coupang-secret').value.trim();
+            const btn = document.getElementById('coupang-save-btn');
+            const msgId = 'coupang-msg';
+
+            if (!accessKey || !secretKey) {
+                showMsg('Access Key 와 Secret Key 둘 다 입력해주세요.', 'error', msgId);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '검증 중...';
+            document.getElementById(msgId).style.display = 'none';
+
+            try {
+                const res = await fetch('/api/local/update_coupang_keys', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        coupang_access_key: accessKey,
+                        coupang_secret_key: secretKey,
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showMsg('✅ ' + data.message, 'success', msgId);
+                    document.getElementById('coupang-access').value = '';
+                    document.getElementById('coupang-secret').value = '';
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showMsg('❌ ' + data.error, 'error', msgId);
+                }
+            } catch (e) {
+                showMsg('❌ 네트워크 오류', 'error', msgId);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🛒 키 저장';
+            }
+        }
+
+        async function loadWhiskStatus() {
+            try {
+                const res = await fetch('/api/local/whisk_status');
+                const data = await res.json();
+                const txt = document.getElementById('whisk-status-text');
+                const connectBtn = document.getElementById('whisk-connect-btn');
+                const disconnectBtn = document.getElementById('whisk-disconnect-btn');
+                if (data.logged_in) {
+                    txt.innerHTML = '<span style="color:#34d399">✔ 계정 연결됨</span>';
+                    connectBtn.style.display = 'none';
+                    disconnectBtn.style.display = 'inline-block';
+                } else {
+                    txt.textContent = '연결된 계정 없음';
+                    connectBtn.style.display = 'inline-block';
+                    disconnectBtn.style.display = 'none';
+                }
+            } catch(e) {}
+        }
+
+        // [v7.2.10] 위자드와 동일한 Whisk 인증 (rookiepy Chrome 쿠키 자동 추출)
+        async function connectWhisk() {
+            const btn = document.getElementById('whisk-connect-btn');
+            btn.disabled = true;
+            btn.textContent = '인증 중...';
+            try {
+                const r = await fetch('/api/local/whisk_extract_cookies', { method: 'POST' });
+                const d = await r.json();
+                if (d.success) {
+                    showMsg('✅ Flow 인증 완료!', 'success', 'whisk-msg');
+                    setTimeout(loadWhiskStatus, 800);
+                } else {
+                    // rookiepy 실패 시 안내 메시지
+                    showMsg('❌ ' + (d.error || '자동 인증 실패. Chrome에서 labs.google/fx/tools/flow 에 먼저 로그인해주세요.'), 'error', 'whisk-msg');
+                }
+            } catch(e) {
+                showMsg('❌ 네트워크 오류', 'error', 'whisk-msg');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔗 Flow 인증';
+            }
+        }
+
+        async function disconnectWhisk() {
+            const btn = document.getElementById('whisk-disconnect-btn');
+            btn.disabled = true;
+            btn.textContent = '해제 중...';
+            try {
+                await fetch('/api/local/whisk_logout', {method: 'POST'});
+                showMsg('✅ Flow 연결이 해제되었습니다.', 'success', 'whisk-msg');
+                setTimeout(loadWhiskStatus, 800);
+            } catch(e) {
+                showMsg('❌ 오류가 발생했습니다.', 'error', 'whisk-msg');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔗 Flow 연결 해제';
+            }
+        }
+
+        loadWhiskStatus();
+
+        function showMsg(text, type, targetId) {
+            targetId = targetId || 'msg';
+            const el = document.getElementById(targetId);
+            el.textContent = text;
+            el.className = 'msg ' + type;
+            el.style.display = 'block';
+        }
+    </script>
+</body>
+
+</html>

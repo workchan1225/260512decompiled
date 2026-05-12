@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>튜브업(떡상영상추출기)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <header style="position: relative;">
+            <button id="guide-btn" class="header-btn"
+                onclick="document.getElementById('guide-modal').classList.remove('hidden')" title="API 키 발급 가이드">
+                📖 API 키 발급 가이드
+            </button>
+            <a href="/manual" class="header-btn"
+                style="top: 55px; background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2);"
+                title="사용 설명서">
+                📘 튜브업 사용 설명서
+            </a>
+            <a href="/pricing" id="plan-change-btn" class="header-btn" style="top: 110px;" title="플랜 변경 / 연장하기">
+                🔄 플랜 변경
+            </a>
+            <h1>튜브업(떡상영상추출기)</h1>
+            <p>유튜브 채널의 평균 조회수를 뛰어넘는 '떡상' 영상을 찾아보세요.</p>
+
+            <div class="user-profile">
+                <img src="{{ user_info.picture }}" alt="Profile" class="profile-pic">
+                <div class="profile-info" style="display: flex; flex-direction: column; align-items: flex-start;">
+                    <span style="font-weight: 600; font-size: 0.95rem; margin-bottom: 4px;">{{ user_info.name }}님
+                        환영합니다!</span>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        {% if remaining_days > 0 %}
+                        <a href="/pricing" class="premium-badge" title="플랜 변경 / 연장하기" style="text-decoration: none;">💎
+                            Premium (D-{{ remaining_days }})</a>
+                        {% else %}
+                        <div style="display: flex; flex-direction: column; gap: 5px;">
+                            <span class="free-badge">📄 무료 플랜 이용 중</span>
+                            <a href="/pricing" class="premium-upgrade-btn">💎 프리미엄 업그레이드</a>
+                        </div>
+                        {% endif %}
+                        <a href="/logout" class="logout-btn">로그아웃</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Usage Gauge -->
+            <div class="usage-container" style="position: relative;">
+                <div class="usage-label">
+                    <span>API Key 사용량</span>
+                    <span id="usage-text">0 / 10,000</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="usage-fill" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <small style="display: block; text-align: right; color: #aaa; margin-top: 5px; font-size: 0.8rem;">
+                    ※ 초기화: 매일 오후 5시 (한국시간)
+                </small>
+            </div>
+
+            <!-- Free Plan Info Card (Compact) -->
+            <div id="plan-info-card"
+                class="mt-4 p-4 rounded-xl border border-gray-700 bg-gray-800 bg-opacity-40 {% if not user_info or (plan_info and plan_info.plan == 'premium') %}hidden{% endif %}">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-semibold text-gray-300">📄 무료 플랜 이용 중</span>
+                    <a href="/pricing" class="text-xs text-blue-400 hover:text-blue-300 underline">업그레이드</a>
+                </div>
+                <div class="flex flex-col gap-1 text-xs text-gray-400">
+                    <div class="flex items-center">
+                        <span class="text-green-500 mr-1.5">✓</span>
+                        <span id="plan-usage-text">하루 3회 검색 ({% if plan_info %}{{ plan_info.daily_searches_used }}{%
+                            else %}0{% endif %}/3)</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-green-500 mr-1.5">✓</span>
+                        <span>결과 최대 5개 표시</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="input-section">
+            <div class="input-group span-4">
+                <label for="api-key" style="display: flex; justify-content: space-between; align-items: center;">
+                    본인의 YouTube Data API 키 (필수)
+                    {% if user_info %}
+                    <button type="button" class="btn-sm" onclick="openKeyWallet()"
+                        style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 2px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">🔑
+                        키 지갑 관리</button>
+                    {% endif %}
+                </label>
+                <input type="password" id="api-key" placeholder="API Key를 입력하세요" value="{{ saved_api_key }}">
+                <small class="info-text">
+                    {% if user_info %}
+                    ✨ 입력하신 키는 <strong>{{ user_info.email }}</strong> 계정과 연동되어 자동 저장됩니다.
+                    {% else %}
+                    로그인하시면 API 키를 저장해두고 편하게 쓸 수 있습니다.
+                    {% endif %}
+                </small>
+            </div>
+
+            <div id="keyword-input-group" class="input-group span-2">
+                <label for="keyword">검색 키워드 (비워두면 모든 범위에서 탐색)</label>
+                <input type="text" id="keyword" placeholder="예: 재테크, 먹방 (비워두면 모든 범위에서 탐색)">
+            </div>
+
+            <div id="filter-group" class="input-group span-2">
+                <label for="sub-filter">구독자 수 필터</label>
+                <select id="sub-filter">
+                    <option value="all">모든 채널</option>
+                    <option value="0-1000">0명 ~ 1,000명 (하꼬)</option>
+                    <option value="1000-10000">1,000명 ~ 1만명</option>
+                    <option value="10000-100000">1만명 ~ 10만명</option>
+                    <option value="100000-500000">10만명 ~ 50만명</option>
+                    <option value="500000-1000000">50만명 ~ 100만명</option>
+                    <option value="1000000-inf">100만명 이상 (대형)</option>
+                </select>
+            </div>
+
+            <div id="target-count-group" class="input-group span-1 hidden">
+                <label for="target-count">목표 개수</label>
+                <select id="target-count">
+                    <option value="10">10개 (빠름)</option>
+                    <option value="20">20개</option>
+                    <option value="30" selected>30개</option>
+                    <option value="50">50개</option>
+                    <option value="100">100개 (느림)</option>
+                </select>
+            </div>
+
+            <div class="input-group span-1">
+                <label for="date-filter">기간 선택</label>
+                <select id="date-filter">
+                    <option value="all">전체 기간</option>
+                    <option value="1w">최근 1주일</option>
+                    <option value="1m">최근 1개월</option>
+                    <option value="3m">최근 3개월</option>
+                    <option value="6m">최근 6개월</option>
+                    <option value="1y">최근 1년</option>
+                </select>
+            </div>
+
+            <div class="input-group span-1">
+                <label for="video-duration">영상 길이</label>
+                <select id="video-duration">
+                    <option value="any">모두</option>
+                    <option value="short">쇼츠 (1분 이하)</option>
+                    <option value="long">롱폼 (1분 초과)</option>
+                </select>
+            </div>
+
+            <div class="input-group span-1">
+                <label for="country-filter">국가/언어 선택</label>
+                <select id="country-filter" onchange="updateTranslationInfo()">
+                    <option value="all">전세계 (All)</option>
+                    <option value="KR" selected>한국 (Korea)</option>
+                    <option value="foreign">한국 제외 (해외)</option>
+                    <option value="US">미국 (USA)</option>
+                    <option value="JP">일본 (Japan)</option>
+                </select>
+                <small id="translation-info" class="info-text"></small>
+                <div class="checkbox-group" style="margin-top: 5px;">
+                    <input type="checkbox" id="auto-translate" checked onchange="updateTranslationInfo()">
+                    <label for="auto-translate" style="font-size: 0.9rem; color: #b0b0b0;">키워드 자동 번역 (Auto
+                        Translate)</label>
+                </div>
+            </div>
+
+            <div class="input-group span-1">
+                <label for="sort-order">정렬 기준 (Sort)</label>
+                <select id="sort-order">
+                    <option value="relevance" selected>관련성 (Relevance)</option>
+                    <option value="viewCount">조회수순 (View Count)</option>
+                    <option value="date">최신순 (Date)</option>
+                    <option value="rating">평점순 (Rating)</option>
+                </select>
+                <small class="info-text">※ 더 많은 결과를 보려면 '조회수순'을 추천합니다.</small>
+            </div>
+
+            <div class="input-group span-1">
+                <label>&nbsp;</label>
+                <button id="analyze-btn" onclick="analyze()">떡상 영상 발굴</button>
+            </div>
+        </section>
+
+        <section id="results-section" class="hidden">
+            <div class="stats-summary">
+                <h2 id="result-title">평균 조회수: <span id="avg-views">0</span>회</h2>
+                <p id="result-desc">평균보다 조회수가 높은 영상들입니다.</p>
+            </div>
+            <div id="video-list" class="video-grid">
+                <!-- Videos will be injected here -->
+            </div>
+            <div id="load-more-container" class="hidden" style="text-align: center; margin-top: 20px;">
+                <button id="load-more-btn" onclick="loadMore()" class="btn-secondary"
+                    style="width: 100%; max-width: 300px; padding: 12px;">
+                    ⬇️ 데이터 더 불러오기 (Load More)
+                </button>
+            </div>
+        </section>
+
+        <div id="loading" class="hidden">
+            <div class="spinner"></div>
+            <p id="loading-status">데이터 분석 중입니다... (구독자 수 조회 등으로 시간이 걸릴 수 있습니다)</p>
+        </div>
+
+        <!-- Confirmation Modal -->
+        <div id="spell-check-modal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <h3>✏️ 맞춤법 확인</h3>
+                <p>오타가 감지되었습니다. 어떤 키워드로 검색하시겠습니까?</p>
+                <div class="modal-buttons">
+                    <button id="btn-use-original" class="btn-secondary">
+                        <small>원래대로</small><br>
+                        <strong id="text-original"></strong>
+                    </button>
+                    <button id="btn-use-corrected" class="btn-primary">
+                        <small>수정된 키워드</small><br>
+                        <strong id="text-corrected"></strong>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Translation Confirmation Modal -->
+        <div id="translation-modal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <h3>🌍 번역 확인</h3>
+                <p>자동 번역된 키워드를 확인해주세요.<br>원하는 단어로 수정하여 검색할 수 있습니다.</p>
+
+                <div style="margin: 20px 0; text-align: left;">
+                    <label style="color: #b0b0b0; font-size: 0.9rem;">원본 (Original)</label>
+                    <div id="trans-original"
+                        style="padding: 10px; background: rgba(255,255,255,0.1); border-radius: 8px; margin-bottom: 10px;">
+                    </div>
+
+                    <label style="color: #b0b0b0; font-size: 0.9rem;">번역본 (Translated)</label>
+                    <input type="text" id="trans-input"
+                        style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-size: 1.1rem;">
+                </div>
+
+                <div class="modal-buttons">
+                    <button id="btn-trans-cancel" class="btn-secondary">
+                        원본으로 검색<br><small>(No Translation)</small>
+                    </button>
+                    <button id="btn-trans-confirm" class="btn-primary">
+                        이 키워드로 검색<br><small>(Search)</small>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Footer for Audit Compliance -->
+        <footer
+            style="text-align: center; padding: 20px; color: #888; font-size: 0.8rem; margin-top: 40px; clear: both; width: 100%;">
+            <p>Powered by YouTube Data API</p>
+        </footer>
+    </div>
+
+    <!-- API Key Wallet Modal -->
+    <div id="key-wallet-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3>🔑 API 키 지갑</h3>
+            <p style="color: #aaa; font-size: 0.9rem; margin-bottom: 15px;">
+                여러 개의 API 키를 등록하여 관리할 수 있습니다.<br>
+                사용량이 초과되면 다음 키로 자동 전환됩니다.
+            </p>
+
+            <div id="key-list"
+                style="margin: 15px 0; max-height: 250px; overflow-y: auto; text-align: left; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 10px;">
+                <!-- Keys injected here -->
+                <div class="key-item">Loading...</div>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 15px;">
+                <input type="text" id="new-api-key" placeholder="새 API Key 입력 (AIza...)"
+                    style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: white;">
+            </div>
+
+            <div class="modal-buttons">
+                <button onclick="closeKeyWallet()" class="btn-secondary">닫기</button>
+                <button onclick="addApiKey()" class="btn-primary">키 추가</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Analysis Modal -->
+    <div id="analysis-modal" class="modal-overlay hidden">
+        <div class="modal-content analysis-modal-content">
+            <div class="analysis-header">
+                <h3>📊 영상 상세 분석</h3>
+            </div>
+            <div id="analysis-body">
+                <p><strong>영상 길이:</strong> <span id="anl-duration">-</span> <span id="anl-form-factor"
+                        class="tag">-</span></p>
+                <p><strong>대본 형식:</strong> <span id="anl-script-format">-</span></p>
+                <div class="script-section">
+                    <label style="color: #b0b0b0; font-size: 0.9rem;">영상 대본 (Transcript)</label>
+                    <div id="anl-transcript" class="transcript-box">
+                        대본을 불러오는 중...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button onclick="document.getElementById('analysis-modal').classList.add('hidden')"
+                    class="btn-primary">닫기</button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- API Key Guide Modal -->
+    <div id="guide-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 650px; text-align: left; max-height: 85vh; overflow-y: auto;">
+            <h3 style="text-align: center; margin-bottom: 1.5rem;">📖 YouTube API 키 발급 가이드</h3>
+
+            <div
+                style="background: rgba(0,230,118,0.1); border: 1px solid rgba(0,230,118,0.3); border-radius: 12px; padding: 15px; margin-bottom: 1.5rem;">
+                <p style="margin: 0; font-size: 0.95rem;">💡 <strong>Tip:</strong> 로그인 시 <strong>시스템 키(Premium)가 우선
+                        적용</strong>됩니다. <br>만약 사용량이 많으시다면, <strong>개인 API 키를 3개 정도 추가 등록</strong>해두시면 훨씬 더 여유있게 이용하실 수
+                    있습니다.</p>
+            </div>
+
+            <div style="margin-bottom: 1.2rem;">
+                <h4 style="color: #ff416c; margin-bottom: 0.5rem;">Step 1. Google Cloud Console 접속</h4>
+                <p style="font-size: 0.9rem; color: #ccc; margin: 0;">아래 링크를 클릭하여 Google Cloud Console에 접속합니다.</p>
+                <a href="https://console.cloud.google.com/" target="_blank"
+                    style="color: #00e5ff; font-size: 0.9rem;">👉 https://console.cloud.google.com/</a>
+            </div>
+
+            <div style="margin-bottom: 1.2rem;">
+                <h4 style="color: #ff416c; margin-bottom: 0.5rem;">Step 2. 새 프로젝트 생성 (반복 가능)</h4>
+                <p style="font-size: 0.9rem; color: #ccc; margin: 0;">상단의 프로젝트 선택 → <strong>"새 프로젝트"</strong> 클릭 → 이름 입력
+                    후 <strong>"만들기"</strong></p>
+                <p style="font-size: 0.8rem; color: #aaa; margin-top: 5px;">※ <strong>새 프로젝트를 3개 정도 만들면</strong>
+                    더욱 여유롭게 검색할 수 있습니다.</p>
+            </div>
+
+            <div style="margin-bottom: 1.2rem;">
+                <h4 style="color: #ff416c; margin-bottom: 0.5rem;">Step 3. YouTube Data API v3 활성화</h4>
+                <ol style="font-size: 0.9rem; color: #ccc; margin: 0.5rem 0; padding-left: 1.2rem;">
+                    <li>좌측 메뉴 → <strong>"API 및 서비스"</strong> → <strong>"라이브러리"</strong></li>
+                    <li><strong>"YouTube Data API v3"</strong> 검색</li>
+                    <li>클릭 후 <strong>"사용"</strong> 버튼 클릭</li>
+                </ol>
+            </div>
+
+            <div style="margin-bottom: 1.2rem;">
+                <h4 style="color: #ff416c; margin-bottom: 0.5rem;">Step 4. API 키 생성</h4>
+                <ol style="font-size: 0.9rem; color: #ccc; margin: 0.5rem 0; padding-left: 1.2rem;">
+                    <li>좌측 메뉴 → <strong>"API 및 서비스"</strong> → <strong>"사용자 인증 정보"</strong></li>
+                    <li>상단 <strong>"+ 사용자 인증 정보 만들기"</strong> → <strong>"API 키"</strong> 선택</li>
+                    <li>생성된 키를 복사하여 '키 지갑'에 추가!</li>
+                    <li>(위 과정을 반복하여 <strong>3개 정도의 키</strong>를 등록해 두시면 좋습니다)</li>
+                </ol>
+            </div>
+
+            <div
+                style="background: rgba(255,75,43,0.1); border: 1px solid rgba(255,75,43,0.3); border-radius: 12px; padding: 15px; margin-bottom: 1.5rem;">
+                <p style="margin: 0; font-size: 0.9rem;">💡 <strong>사용량 최적화:</strong> <strong>3개의 프로젝트</strong>에서 각각 키를
+                    발급받아 <strong>'키 지갑'에 등록</strong>해 두면, 훨씬 더 여유있게 이용하실 수 있습니다.</p>
+            </div>
+
+            <div
+                style="background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.3); border-radius: 12px; padding: 15px; margin-bottom: 1.5rem;">
+                <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem;"><strong>📊 사용량 정보:</strong></p>
+                <ul style="font-size: 0.85rem; color: #ccc; margin: 0; padding-left: 1.2rem;">
+                    <li>일일 무료 한도: 프로젝트당 <strong>10,000 유닛</strong></li>
+                    <li>키워드 검색 1회: 약 <strong>100~300 유닛</strong> 소모</li>
+                    <li>매일 오후 5시(한국시간)에 사용량 초기화</li>
+                    <li>여러 개의 키를 등록하면 사용량을 분산시킬 수 있습니다.</li>
+                </ul>
+            </div>
+
+            <div class="modal-buttons">
+                <button onclick="document.getElementById('guide-modal').classList.add('hidden')" class="btn-primary"
+                    style="width: 100%;">확인</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        let currentMode = 'keyword';
+        let nextPageToken = null;
+        let lastPayload = null;
+        let allVideos = []; // Global video storage
+
+        async function loadMore() {
+            const btn = document.getElementById('load-more-btn');
+            const originalText = btn.textContent;
+            btn.textContent = "로딩 중...";
+            btn.disabled = true;
+
+            await analyze(nextPageToken);
+
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+
+        // Global counters for cumulative stats
+        let globalTotalCollected = 0;
+        let globalTotalFiltered = 0;
+        let globalStats = {
+            duplicate: 0,
+            date_filtered: 0,
+            language_filtered: 0,
+            duration_filtered: 0,
+            subscriber_filtered: 0,
+            published_after_filtered: 0,
+            low_efficiency_filtered: 0
+        };
+        let currentRank = 1;
+
+        async function analyze(token = null, skipSpellcheck = false, skipAutoTranslate = false) {
+            const btn = document.getElementById('analyze-btn');
+            const loadMoreBtn = document.getElementById('load-more-btn');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results-section');
+            const videoList = document.getElementById('video-list');
+
+            if (!token) {
+                videoList.innerHTML = '';
+                results.classList.add('hidden'); // Hide results while searching
+                document.getElementById('load-more-container').classList.add('hidden');
+
+                // Clear "end of results" message if exists
+                const msgEl = document.getElementById('no-more-videos-msg');
+                if (msgEl) msgEl.remove();
+
+                // Restore "Load More" button visibility if it was hidden
+                document.getElementById('load-more-btn').classList.remove('hidden');
+
+                // Reset counters and data
+                globalTotalCollected = 0;
+                globalTotalFiltered = 0;
+                globalStats = {
+                    duplicate: 0,
+                    date_filtered: 0,
+                    language_filtered: 0,
+                    duration_filtered: 0,
+                    subscriber_filtered: 0,
+                    published_after_filtered: 0,
+                    low_efficiency_filtered: 0
+                };
+                allVideos = [];
+                currentRank = 1;
+
+                // Update usage info immediately to show it's working
+                updateUsage();
+            }
+
+            if (token) {
+                loadMoreBtn.disabled = true;
+                loadMoreBtn.textContent = '불러오는 중...';
+            } else {
+                btn.disabled = true;
+                btn.textContent = '분석 중...';
+                loading.classList.remove('hidden');
+                document.getElementById('loading-status').textContent = '유튜브 영상을 수집하여 분석 중입니다... (필요시 최대 150개까지 확장 검색)';
+            }
+
+            try {
+                // Correctly match IDs with HTML
+                const keywordEl = document.getElementById('keyword');
+                const keyword = keywordEl ? keywordEl.value : '';
+
+                const subFilterEl = document.getElementById('sub-filter');
+                const subFilterVal = subFilterEl ? subFilterEl.value : 'all';
+
+                let minSubs = null;
+                let maxSubs = null;
+                if (subFilterVal !== 'all') {
+                    const parts = subFilterVal.split('-');
+                    minSubs = parseInt(parts[0]);
+                    maxSubs = parts[1] === 'inf' ? null : parseInt(parts[1]);
+                }
+
+                const payload = {
+                    keyword: keyword,
+                    min_subs: minSubs,
+                    max_subs: maxSubs,
+                    date_filter: document.getElementById('date-filter').value,
+                    video_duration: document.getElementById('video-duration').value,
+                    country_code: document.getElementById('country-filter').value,
+                    target_count: 100, // Now using fixed 100 candidate batches
+                    auto_translate: skipAutoTranslate ? false : document.getElementById('auto-translate').checked,
+                    skip_spellcheck: skipSpellcheck, // Use argument
+                    next_page_token: token,
+                    order: document.getElementById('sort-order').value // Add sort order
+                };
+
+                console.log('Fetching /analyze with payload:', payload);
+
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                console.log('Result:', data);
+
+                // [FIX] Handle 200 OK special statuses (Spell Check & Translation)
+                if (data.status === 'confirmation_needed') {
+                    // Show custom modal instead of confirm()
+                    const modal = document.getElementById('spell-check-modal');
+                    const originalText = data.original;
+                    const correctedText = data.corrected;
+
+                    document.getElementById('text-original').textContent = originalText;
+                    document.getElementById('text-corrected').textContent = correctedText;
+
+                    modal.classList.remove('hidden');
+
+                    // Allow user to choose
+                    return new Promise((resolve) => {
+                        // Option 1: Use Original
+                        document.getElementById('btn-use-original').onclick = async () => {
+                            modal.classList.add('hidden');
+                            // Re-run analyze with skipSpellcheck=true to show loading UI
+                            analyze(token, true);
+                        };
+
+                        // Option 2: Use Corrected
+                        document.getElementById('btn-use-corrected').onclick = () => {
+                            modal.classList.add('hidden');
+                            document.getElementById('keyword').value = correctedText;
+                            // Restart analysis with new keyword
+                            analyze(token);
+                        };
+                    });
+                }
+
+                if (data.status === 'translation_needed') {
+                    // Show translation modal
+                    const modal = document.getElementById('translation-modal');
+                    document.getElementById('trans-original').textContent = data.original;
+                    document.getElementById('trans-input').value = data.translated;
+
+                    // Setup buttons
+                    document.getElementById('btn-trans-cancel').onclick = async () => {
+                        modal.classList.add('hidden');
+                        // Retry without translation (skipAutoTranslate=true)
+                        analyze(token, false, true);
+                    };
+
+                    document.getElementById('btn-trans-confirm').onclick = async () => {
+                        modal.classList.add('hidden');
+                        document.getElementById('keyword').value = document.getElementById('trans-input').value;
+                        // Retry with new keyword (will skip translation check as it's already target lang)
+                        analyze(token);
+                    };
+
+                    modal.classList.remove('hidden');
+                    return;
+                }
+
+                // Handle specific error codes with user-friendly messages
+                if (data.error === 'SEARCH_LIMIT') {
+                    alert('⚠️ ' + (data.message || '무료 사용자는 하루 3회까지 검색 가능합니다. 프리미엄으로 업그레이드하면 무제한 검색이 가능합니다!'));
+                    loading.classList.add('hidden');
+                    btn.disabled = false;
+                    btn.textContent = '떡상 영상 발굴';
+                    return;
+                }
+                if (data.error === 'QUOTA_EXCEEDED') {
+                    alert('⚠️ ' + (data.message || '일일 API 사용량이 초과되었습니다.'));
+                    loading.classList.add('hidden');
+                    btn.disabled = false;
+                    btn.textContent = '떡상 영상 발굴';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.message || data.error || '분석 중 오류가 발생했습니다.');
+                }
+
+                results.classList.remove('hidden'); // Show results section
+                handleAnalysisSuccess(data, token);
+
+            } catch (error) {
+                console.error('API Error:', error);
+                alert(error.message);
+            } finally {
+                loading.classList.add('hidden');
+
+                // [FIX] Update usage gauge immediately after analysis attempts (success or fail)
+                updateUsage();
+
+                if (token) {
+                    loadMoreBtn.disabled = false;
+                    loadMoreBtn.textContent = '⬇️ 데이터 더 불러오기 (Load More)';
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = '떡상 영상 발굴';
+                }
+            }
+        }
+
+        function handleAnalysisSuccess(data, token) {
+            const results = document.getElementById('results-section');
+            const videoList = document.getElementById('video-list');
+
+            // Update cumulative counters
+            if (data.total_candidates !== undefined) globalTotalCollected += data.total_candidates;
+            if (data.filtered_count !== undefined) globalTotalFiltered += data.filtered_count;
+
+            // Update cumulative stats
+            if (data.stats) {
+                const s = data.stats;
+                globalStats.duplicate += (s.duplicate || 0);
+                globalStats.date_filtered += (s.date_filtered || 0);
+                globalStats.language_filtered += (s.language_filtered || 0);
+                globalStats.duration_filtered += (s.duration_filtered || 0);
+                globalStats.subscriber_filtered += (s.subscriber_filtered || 0);
+                globalStats.published_after_filtered += (s.published_after_filtered || 0);
+                globalStats.low_efficiency_filtered += (s.low_efficiency_filtered || 0);
+            }
+
+            if (data.videos && data.videos.length > 0) {
+                // Add new videos and deduplicate by video_id
+                const newVideos = data.videos.filter(nv => !allVideos.some(ov => ov.video_id === nv.video_id));
+                allVideos = [...allVideos, ...newVideos];
+
+                // Global Sort from highest efficiency (surge_factor) to lowest
+                allVideos.sort((a, b) => parseFloat(b.surge_factor) - parseFloat(a.surge_factor));
+
+                // Re-render the entire list
+                videoList.innerHTML = '';
+                allVideos.forEach((video, index) => {
+                    const card = createVideoCard(video, index + 1);
+                    videoList.appendChild(card);
+                });
+            } else if (!token) {
+                videoList.innerHTML = '<p class="text-center text-gray-400 py-8" id="empty-results-msg">현재 탐색 범위에서 떡상 영상을 찾지 못했습니다. <br>아래 <b>"더 불러오기"</b>를 눌러 추가 탐색을 진행해보세요.</p>';
+            } else if (allVideos.length === 0) {
+                videoList.innerHTML = '<p class="text-center text-gray-400 py-8" id="empty-results-msg">수집된 ' + globalTotalCollected + '개 영상 중 아직 떡상 영상이 없습니다. <br>더 깊이 탐색하려면 아래 <b>"더 불러오기"</b>를 계속 눌러주세요.</p>';
+            }
+
+            // [FIX] Update Result Header AFTER sorting and updating array to reflect current visibility
+            // [FIX] Update Result Header with Filter Breakdown
+            const resultHeader = document.getElementById('result-title');
+            if (resultHeader) {
+                const foundCount = allVideos.length;
+                let statsHtml = '';
+
+                // Create a detailed tooltip/text for filters using GLOBAL STATS
+                const s = globalStats;
+                const drops = [];
+                if (s.duplicate > 0) drops.push(`중복 ${s.duplicate}개`);
+                if (s.language_filtered > 0) drops.push(`언어 ${s.language_filtered}개`);
+                if (s.duration_filtered > 0) drops.push(`길이 ${s.duration_filtered}개`);
+                if (s.date_filtered > 0) drops.push(`날짜 ${s.date_filtered}개`);
+                if (s.subscriber_filtered > 0) drops.push(`구독자수 ${s.subscriber_filtered}개`);
+                if (s.low_efficiency_filtered > 0) drops.push(`성과 미달 ${s.low_efficiency_filtered}개`);
+
+                if (drops.length > 0) {
+                    statsHtml = `<br><span style="font-size: 0.8em; color: #aaa;">(필터링됨: ${drops.join(', ')})</span>`;
+                }
+
+                if (foundCount > 0) {
+                    resultHeader.innerHTML = `📊 탐색 결과: 총 ${globalTotalCollected}개 영상 수집 → ${foundCount}개 떡상 영상 발견<br><span style="font-size: 0.8em; font-weight: normal;">(상위 ${foundCount}개 분석 결과 표시 중)</span>${statsHtml}`;
+                } else {
+                    resultHeader.innerHTML = `📊 탐색 결과: 총 ${globalTotalCollected}개 영상 수집 중 (아직 발견된 떡상 영상 없음)${statsHtml}`;
+                }
+            }
+
+            // [NEW] Update Free Plan Card Data
+            const planCard = document.getElementById('plan-info-card');
+            if (data.plan_info) {
+                const p = data.plan_info;
+                // Show card if free
+                if (p.plan === 'free') {
+                    planCard.classList.remove('hidden');
+                    const usageText = document.getElementById('plan-usage-text');
+                    const limit = p.daily_searches_limit || 3;
+                    const used = p.daily_searches_used || 0;
+                    usageText.textContent = `하루 ${limit}회 검색 (${used}/${limit})`;
+
+                    // Update header usage bar if needed, or keep it as API Usage
+                } else {
+                    planCard.classList.add('hidden');
+                }
+            }
+
+            // Update global token and UI
+            if (data.next_page_token) {
+                nextPageToken = data.next_page_token;
+                document.getElementById('load-more-container').classList.remove('hidden');
+                document.getElementById('load-more-btn').classList.remove('hidden');
+                const msgEl = document.getElementById('no-more-videos-msg');
+                if (msgEl) msgEl.remove();
+            } else {
+                nextPageToken = null;
+                // Keep container visible to show the message
+                document.getElementById('load-more-container').classList.remove('hidden');
+                document.getElementById('load-more-btn').classList.add('hidden');
+
+                let msgEl = document.getElementById('no-more-videos-msg');
+                if (!msgEl) {
+                    msgEl = document.createElement('p');
+                    msgEl.id = 'no-more-videos-msg';
+                    msgEl.className = 'text-center text-gray-400 mt-4';
+                    msgEl.textContent = '✅ 조건에 맞는 모든 영상을 불러왔습니다.';
+                    document.getElementById('load-more-container').appendChild(msgEl);
+                }
+            }
+
+            if (data.corrected_keyword) {
+                const banner = document.createElement('div');
+                banner.className = 'bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-4';
+                banner.innerHTML = `<p class="font-bold">검색어 자동 보정</p><p>'${data.original_keyword}' 대신 '${data.corrected_keyword}'(으)로 검색된 결과입니다.</p>`;
+                results.insertBefore(banner, results.firstChild);
+            }
+
+            // [FIX] Update Input Field if Key Rotated
+            if (data.active_api_key) {
+                const apiKeyInput = document.getElementById('api-key');
+                if (apiKeyInput && apiKeyInput.value !== data.active_api_key) {
+                    console.log("Key Rotated: Updating input to", data.active_api_key);
+                    apiKeyInput.value = data.active_api_key;
+                    // Optionally alert user or just subtle update
+                }
+            }
+
+            // [FIX] Update usage gauge after every successful analysis (search or load more)
+            updateUsage();
+        }
+
+        function createVideoCard(video, rank) {
+            const subs = video.subscriber_count ? video.subscriber_count.toLocaleString() : '?';
+            let subText = `<p class="subs">구독자: ${subs}명</p>`;
+            let badgeText = `효율 ${video.surge_factor}`;
+
+            const channelAvgHTML = video.channel_average_views
+                ? `<br><small style="color:#aaa; font-size:0.8rem;">(채널평균: ${video.channel_average_views.toLocaleString()}회)</small>`
+                : '';
+
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.innerHTML = `
+            <div class="thumbnail">
+                <a href="https://www.youtube.com/watch?v=${video.video_id}" target="_blank" style="display:block; text-decoration:none;">
+                    <img src="${video.thumbnail}" alt="${video.title}">
+                    <span class="rank-badge">${rank}</span>
+                    <span class="surge-badge">${badgeText}</span>
+                </a>
+            </div>
+            <div class="info">
+                <h3><a href="https://www.youtube.com/watch?v=${video.video_id}" target="_blank" style="text-decoration:none; color:inherit;">${video.title}</a></h3>
+                ${subText}
+                <p class="views">조회수: <span class="view-count-highlight">${video.view_count.toLocaleString()}회</span> ${channelAvgHTML}</p>
+                <p class="date">${new Date(video.published_at).toLocaleDateString()}</p>
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <a href="https://www.youtube.com/watch?v=${video.video_id}" target="_blank" class="action-btn" style="flex:1;">📺 영상</a>
+                    <button class="action-btn analyze" onclick="analyzeVideo('${video.video_id}')" style="flex:1; margin:0;">🔍 분석</button>
+                </div>
+            </div>
+        `;
+            return card;
+        }
+        function updateTranslationInfo() {
+            const countryCode = document.getElementById('country-filter').value;
+            const autoTranslate = document.getElementById('auto-translate').checked;
+            const infoText = document.getElementById('translation-info');
+
+            if (!autoTranslate) {
+                infoText.innerHTML = "";
+                return;
+            }
+
+            if (countryCode === 'US' || countryCode === 'foreign') {
+                infoText.innerHTML = "💡 입력한 키워드가 <strong>영어(English)</strong>로 자동 번역되어 검색됩니다.";
+            } else if (countryCode === 'JP') {
+                infoText.innerHTML = "💡 입력한 키워드가 <strong>일본어</strong>로 자동 번역되어 검색됩니다.";
+            } else if (countryCode === 'KR') {
+                infoText.innerHTML = "💡 입력한 키워드가 <strong>한국어</strong>로 자동 번역되어 검색됩니다.";
+            } else {
+                infoText.innerHTML = "";
+            }
+        }
+
+        async function updateUsage() {
+            const usageText = document.getElementById('usage-text');
+            const usageFill = document.getElementById('usage-fill');
+            const usageLabelSpan = document.querySelector('.usage-label span:first-child'); // Target "API Key 사용량" text
+
+            try {
+                const apiKeyInput = document.getElementById('api-key');
+                // Add timestamp to prevent caching
+                const response = await fetch('/get_usage?api_key=' + encodeURIComponent(apiKeyInput.value) + '&_t=' + new Date().getTime());
+                const data = await response.json();
+
+                if (data.current_usage !== undefined) {
+                    const limit = data.limit || 10000;
+                    const usageType = data.type || 'personal';
+                    const currentUsage = data.current_usage;
+
+                    // Update Label based on usage type
+                    if (usageType === 'system') {
+                        if (usageLabelSpan) usageLabelSpan.textContent = "일일 시스템 제공량 (Daily System Quota)";
+                        // Helper text change
+                        usageText.title = "시스템 키를 사용 중입니다. (하루 50회 제한)";
+                    } else {
+                        if (usageLabelSpan) usageLabelSpan.textContent = "API Key 사용량";
+                        usageText.title = "개인 API 키를 사용 중입니다.";
+                    }
+
+                    // Upload Text & Bar
+                    usageText.textContent = `${currentUsage.toLocaleString()} / ${limit.toLocaleString()}`;
+
+                    const percent = Math.min((currentUsage / limit) * 100, 100);
+                    if (usageFill) usageFill.style.width = percent + '%';
+
+                    // Color logic
+                    // For system quota (small limit 50), 90% is 45.
+                    if (percent >= 90) {
+                        usageFill.style.backgroundColor = '#e74c3c'; // Red
+                    } else if (percent >= 50) {
+                        usageFill.style.backgroundColor = '#f1c40f'; // Yellow
+                    } else {
+                        usageFill.style.backgroundColor = '#4caf50'; // Green
+                    }
+
+                    // Rotating Key Log
+                    if (data.active_api_key) {
+                        console.log("Active Key Used:", data.active_api_key);
+                    }
+                }
+            } catch (error) {
+                console.error("Failed to fetch usage:", error);
+            }
+        }
+
+        async function analyzeVideo(videoId) {
+            const modal = document.getElementById('analysis-modal');
+            const transcriptBox = document.getElementById('anl-transcript');
+
+            // Reset UI
+            document.getElementById('anl-duration').textContent = '-';
+            document.getElementById('anl-form-factor').textContent = '-';
+            document.getElementById('anl-form-factor').className = 'tag';
+            document.getElementById('anl-script-format').textContent = '-';
+            transcriptBox.textContent = '데이터를 불러오는 중입니다...';
+
+            modal.classList.remove('hidden');
+
+            try {
+                const response = await fetch('/analyze_video', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ video_id: videoId })
+                });
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    const details = data.details;
+                    document.getElementById('anl-duration').textContent = details.duration;
+
+                    const ffSpan = document.getElementById('anl-form-factor');
+                    ffSpan.textContent = details.form_factor;
+                    // Remove old classes
+                    ffSpan.className = 'tag';
+                    if (details.form_factor.includes('Shorts')) ffSpan.classList.add('shorts');
+                    else ffSpan.classList.add('longform');
+
+                    document.getElementById('anl-script-format').textContent = details.script_format;
+                    transcriptBox.textContent = details.transcript || "자막이 없습니다.";
+
+                    // [FIX] Trigger usage update after successful video analysis (magnifying glass)
+                    updateUsage();
+                } else {
+                    transcriptBox.textContent = "오류: " + data.message;
+                }
+            } catch (e) {
+                console.error(e);
+                transcriptBox.textContent = "서버 통신 오류";
+            }
+        }
+
+        async function openKeyWallet() {
+            document.getElementById('key-wallet-modal').classList.remove('hidden');
+            await loadApiKeys();
+        }
+
+        function closeKeyWallet() {
+            document.getElementById('key-wallet-modal').classList.add('hidden');
+        }
+
+        async function loadApiKeys() {
+            const listDiv = document.getElementById('key-list');
+            listDiv.innerHTML = '<p style="color:#aaa; text-align:center; padding: 10px;">로딩 중...</p>';
+
+            try {
+                const res = await fetch('/api/keys');
+                if (res.status === 401) {
+                    listDiv.innerHTML = '<p style="color:#aaa; text-align:center;">로그인이 필요합니다.</p>';
+                    return;
+                }
+                const data = await res.json();
+
+                listDiv.innerHTML = '';
+                const details = data.key_details || [];
+                if (details.length > 0) {
+                    details.forEach((info, idx) => {
+                        const div = document.createElement('div');
+                        div.className = 'key-item';
+
+                        // Status-based styling
+                        let borderColor = 'rgba(255,255,255,0.1)';
+                        let bgColor = 'rgba(255,255,255,0.05)';
+                        if (info.is_active) {
+                            borderColor = 'rgba(46,204,113,0.5)';
+                            bgColor = 'rgba(46,204,113,0.08)';
+                        } else if (info.is_exhausted) {
+                            borderColor = 'rgba(231,76,60,0.5)';
+                            bgColor = 'rgba(231,76,60,0.08)';
+                        }
+                        div.style.cssText = `background: ${bgColor}; padding: 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid ${borderColor};`;
+
+                        // [v4.5.10] API 키 보안 강화 - 마지막 4자리만 노출
+                        const key = info.key;
+                        const masked = key ? '*'.repeat(Math.max(4, key.length - 4)) + key.substring(key.length - 4) : '***';
+
+                        // Status badge
+                        let badgeHTML = '';
+                        if (info.is_active) {
+                            badgeHTML = '<span style="background: #2ecc71; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: bold;">✅ 사용중</span>';
+                        } else if (info.is_exhausted) {
+                            badgeHTML = '<span style="background: #e74c3c; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: bold;">🚫 초과</span>';
+                        } else {
+                            badgeHTML = '<span style="background: #95a5a6; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: bold;">⏸ 대기</span>';
+                        }
+
+                        // Usage bar
+                        const usagePercent = Math.min((info.usage / 10000) * 100, 100);
+                        const barColor = info.is_exhausted ? '#e74c3c' : (usagePercent >= 50 ? '#f39c12' : '#2ecc71');
+
+                        div.innerHTML = `
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span style="font-family: monospace; color: #ddd; font-size: 0.9rem;">${masked}</span>
+                                    ${badgeHTML}
+                                </div>
+                                <button onclick="removeApiKey('${key}')" title="삭제" style="background:none; border:none; color: #ff6b6b; cursor: pointer; font-size: 1.1rem;">🗑️</button>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="flex: 1; background: rgba(255,255,255,0.1); border-radius: 4px; height: 6px; overflow: hidden;">
+                                    <div style="width: ${usagePercent}%; background: ${barColor}; height: 100%; border-radius: 4px; transition: width 0.3s;"></div>
+                                </div>
+                                <span style="color: #aaa; font-size: 0.75rem; white-space: nowrap;">${info.usage.toLocaleString()} / 10,000</span>
+                            </div>
+                        `;
+                        listDiv.appendChild(div);
+                    });
+                } else {
+                    listDiv.innerHTML = '<p style="color:#aaa; text-align:center; padding: 10px;">저장된 키가 없습니다.</p>';
+                }
+            } catch (e) {
+                console.error(e);
+                listDiv.innerHTML = '<p style="color:#ff6b6b; text-align:center;">키 목록을 불러오지 못했습니다.</p>';
+            }
+        }
+
+        async function addApiKey() {
+            const input = document.getElementById('new-api-key');
+            const key = input.value.trim();
+            if (!key) return alert("API Key를 입력해주세요.");
+
+            try {
+                const res = await fetch('/api/keys', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_key: key })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    input.value = '';
+                    await loadApiKeys(); // Refresh list
+                    // Update main input AND force usage update immediately
+                    const mainInput = document.getElementById('api-key');
+                    // Always update main input to the new key
+                    mainInput.value = key;
+
+                    // Update usage immediately for the new key (should be 0)
+                    await updateUsage();
+
+                    alert("키가 추가되었습니다.");
+                } else {
+                    alert(data.error || "추가 실패");
+                }
+            } catch (e) {
+                alert("서버 오류");
+            }
+        }
+
+        async function removeApiKey(key) {
+            if (!confirm("정말 이 API 키를 삭제하시겠습니까?")) return;
+
+            try {
+                const res = await fetch('/api/keys', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_key: key })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    await loadApiKeys();
+                } else {
+                    alert(data.error || "삭제 실패");
+                }
+            } catch (e) {
+                alert("삭제 중 오류 발생");
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Assuming updateTranslationInfo() is a new function to be added or exists elsewhere
+            // and the user intended to add it here.
+            // updateTranslationInfo(); 
+            updateUsage(); // Initial usage check on page load
+            // update on key change too
+            document.getElementById('api-key').addEventListener('change', updateUsage);
+        });
+    </script>
+</body>
+
+</html>

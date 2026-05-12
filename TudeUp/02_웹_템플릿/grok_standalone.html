@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html class="dark" lang="ko">
+
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>TubeUp - Grok 영상 뽑기</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="/static/theme.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#FF0000",
+                        "primary-hover": "#CC0000",
+                        "primary-light": "#FF4444",
+                        "accent": "#FF0000",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#0f0f13",
+                        "sidebar-dark": "#13131a",
+                        "card-dark": "#1a1a24",
+                        "card-hover": "#22222e",
+                        "text-main": "#f8fafc",
+                        "text-muted": "#94a3b8",
+                        "border-dark": "#2d2d3b",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f0f13; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .spinner { border: 3px solid rgba(255,255,255,0.1); border-left-color: #FF0000; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .image-card { animation: fadeIn 0.3s ease; }
+        .drag-over { border-color: #FF0000 !important; background: rgba(255,0,0,0.05) !important; }
+    </style>
+    <!-- /* [v5.1.8] ai-sidebar-magic */ -->
+    <!-- [v5.1.8] 사이드바 AI 영상 생성 강조 버튼 -->
+    <style>
+    .ai-sidebar-magic {
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+        background-size: 200% 200%;
+        animation: aiSidebarShine 4s ease-in-out infinite;
+        box-shadow: 0 0 18px rgba(168, 85, 247, 0.45), 0 4px 12px rgba(99, 102, 241, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .ai-sidebar-magic:hover {
+        transform: translateY(-1px) scale(1.02);
+        box-shadow: 0 0 28px rgba(236, 72, 153, 0.6), 0 6px 18px rgba(168, 85, 247, 0.4);
+        filter: brightness(1.08);
+    }
+    @keyframes aiSidebarShine {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+    .ai-sidebar-magic::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+        animation: aiSidebarSweep 3.5s ease-in-out infinite;
+    }
+    @keyframes aiSidebarSweep {
+        0%, 100% { left: -100%; }
+        50% { left: 100%; }
+    }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-text-main min-h-screen flex font-display overflow-hidden selection:bg-primary selection:text-white">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-sidebar-dark border-r border-border-dark hidden lg:flex flex-col h-screen fixed left-0 top-0 z-50">
+        <div class="p-6 flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-hover text-white shadow-lg shadow-primary/20">
+                <span class="material-symbols-outlined text-[24px]">trending_up</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white leading-none">Tube-Up</h1>
+                <span class="text-xs text-text-muted font-medium block leading-tight mt-1">유튜브 떡상 영상 발굴<br>프로 분석 도구</span>
+                {% if app_version %}
+                <span class="inline-block mt-1.5 text-[10px] font-mono bg-slate-700/60 text-slate-400 px-1.5 py-0.5 rounded border border-slate-600/50">v{{ app_version }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="px-4 py-2">
+            <!-- User Profile Card -->
+            <div class="bg-card-dark rounded-xl p-3 border border-border-dark flex items-center gap-3 mb-6">
+                <div class="h-10 w-10 rounded-full bg-primary/20 ring-2 ring-primary/20 flex items-center justify-center flex-shrink-0">
+                    <span class="text-sm font-bold text-primary">{{ ((user_info.name or user_info.email or 'U')[0] | upper) if user_info else 'U' }}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-white truncate">{{ user_info.name if user_info else '게스트' }}</p>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <p class="text-xs text-text-muted truncate">
+                            {{ plan_info.label if plan_info and plan_info.label else '크리에이터' }} (D-{{ remaining_days }})
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="space-y-1">
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/guide">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">menu_book</span>
+                    영상생성기 가이드
+                </a>
+                <a class="ai-sidebar-magic flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-white rounded-lg transition-all group relative overflow-hidden"
+                    href="/video_create">
+                    <span class="material-symbols-outlined text-[22px] text-white drop-shadow">auto_awesome_motion</span>
+                    <span class="relative z-10">AI 영상 생성</span>
+                    <span class="ml-auto text-[10px] font-extrabold bg-white/25 text-white px-2 py-0.5 rounded-full backdrop-blur-sm border border-white/30 animate-pulse" style="text-shadow:0 0 6px rgba(255,255,255,.6)">✨ HOT</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-white bg-primary/10 rounded-lg border border-primary/20 transition-colors"
+                    href="/grok_standalone">
+                    <span class="material-symbols-outlined text-[20px] text-primary">slow_motion_video</span>
+                    Grok 영상 뽑기
+                </a>
+                <!-- [v7.4.8] 사이드바 통일: 롱폼→숏폼 자동 변환 링크 추가 -->
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group" href="/long_to_shorts">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-brand-purple transition-colors">content_cut</span>
+                    롱폼 숏폼 자동 변환 <span class="ml-auto text-[10px] font-bold bg-brand-purple text-white px-1.5 py-0.5 rounded-full">Beta</span>
+                </a>
+                <!-- [v7.4.2] 사이드바 통일: 교육용 숏츠 만들기 링크 추가 -->
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/edu_shorts_maker">
+                    <span class="material-symbols-outlined text-[20px] text-amber-400">school</span>
+                    교육용 숏츠 만들기
+                </a>
+                <!-- [고품질 통합] 사이드바 링크 제거 — AI 영상 생성 위자드에 흡수 -->
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/yt_downloader">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">download</span>
+                    영상 다운로드
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/settings">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">key</span>
+                    API 키 변경
+                </a>
+                <div class="pt-4 mt-4 border-t border-border-dark">
+                    <div class="flex items-center gap-3 px-3 py-2.5 mt-2">
+                        <span class="material-symbols-outlined text-[20px] text-text-muted">dark_mode</span>
+                        <span class="text-sm font-medium text-text-muted" id="theme-label">다크 모드</span>
+                        <button class="theme-toggle ml-auto" onclick="toggleTheme()" title="테마 전환" aria-label="테마 전환">
+                            <div class="toggle-thumb">
+                                <span class="icon-sun">☀️</span>
+                                <span class="icon-moon">🌙</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 lg:ml-64 flex flex-col h-screen overflow-hidden">
+        <!-- Top Header -->
+        <header class="h-16 border-b border-border-dark bg-background-dark/80 backdrop-blur-md flex items-center justify-between px-6 lg:px-8 shrink-0 z-40">
+            <div class="flex items-center gap-3 text-text-muted text-sm">
+                <span class="material-symbols-outlined text-primary text-[20px]">slow_motion_video</span>
+                <span class="text-white font-medium">Grok 영상 뽑기</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <div id="status-indicator" class="flex items-center gap-2 text-xs text-text-muted">
+                    <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+                    대기 중
+                </div>
+            </div>
+        </header>
+
+        <!-- Main -->
+        <main class="flex-1 overflow-y-auto overflow-x-hidden p-6 lg:p-8" id="main-content">
+            <div class="max-w-4xl mx-auto space-y-6">
+
+                <!-- Developer Tips -->
+                <div class="bg-indigo-500/10 border border-indigo-500/30 rounded-2xl overflow-hidden">
+                    <button onclick="document.getElementById('dev-tips-grok').classList.toggle('hidden'); this.querySelector('.chevron').classList.toggle('rotate-180')" class="w-full flex items-center justify-between p-4 bg-indigo-500/5 hover:bg-indigo-500/10 transition-colors">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-indigo-400 text-[20px]">lightbulb</span>
+                            <span class="font-bold text-indigo-300">그록영상뽑기 튜브업 개발자팁 (꼭읽어주세요)</span>
+                        </div>
+                        <span class="chevron material-symbols-outlined text-indigo-400 transition-transform duration-300">expand_more</span>
+                    </button>
+                    <div id="dev-tips-grok" class="hidden p-5 border-t border-indigo-500/20 space-y-3">
+                        <div class="text-sm text-slate-300 space-y-2">
+                            <p class="flex items-start gap-2"><span class="text-indigo-400 font-bold mt-0.5">1.</span> <span>그록 크롬 확장프로그램은 자동으로 업데이트됩니다. (그록 UI 바뀌어서 업데이트 필요할 시)</span></p>
+                            <p class="flex items-start gap-2"><span class="text-indigo-400 font-bold mt-0.5">2.</span> <span>한 이미지만 바꿀 수도 있고, 원하는 이미지들 여러 개 동시에 바꿀 수도 있습니다. 여러 개 바꾸고 싶다면 <b>이미지 10개당 계정 한 개 정도 준비</b>해 주세요. (그록에서 어쩌다가 계정당 이미지 5개로 한정하는 경우도 있음)</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 주의사항 -->
+                <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-5 space-y-3">
+                    <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">warning</span>
+                        사용 전 주의사항
+                    </h3>
+                    <ul class="text-xs text-slate-300 space-y-1.5 ml-1">
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-400 mt-0.5">•</span>
+                            <span><strong class="text-white">Grok 크롬 확장프로그램</strong>이 설치되어 있어야 하며, <strong class="text-white">grok.com에 로그인</strong>된 상태여야 합니다.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-400 mt-0.5">•</span>
+                            <span>무료 Grok 계정은 <strong class="text-white">하루 생성 가능한 영상 수에 제한</strong>이 있습니다. 여러 개 계정을 사용하시거나, 할당량 초과 시 다른 계정으로 전환해주세요.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-400 mt-0.5">•</span>
+                            <span>이미지 파일명에 <strong class="text-white">번호를 붙여 순서를 지정</strong>해주세요. (예: 1.png, 2.png, 3.png ...)</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-400 mt-0.5">•</span>
+                            <span>생성된 영상은 <strong class="text-white">그록영상결과물</strong> 폴더에 자동 저장됩니다.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 이미지 입력 영역 -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark overflow-hidden shadow-lg">
+                    <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center justify-between">
+                        <h3 class="font-bold text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-[20px]">add_photo_alternate</span>
+                            이미지 추가
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <button onclick="addImageSlot()"
+                                class="text-[11px] text-slate-300 bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg border border-slate-600 flex items-center gap-1 transition-colors">
+                                <span class="material-symbols-outlined text-[14px]">add</span> 개별 추가
+                            </button>
+                            <label for="bulk-upload"
+                                class="text-[11px] text-white bg-primary hover:bg-primary-hover px-3 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer transition-colors">
+                                <span class="material-symbols-outlined text-[14px]">upload_file</span> 일괄 추가
+                            </label>
+                            <input type="file" id="bulk-upload" accept="image/*" multiple class="hidden" onchange="handleBulkUpload(event)">
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div id="image-list" class="space-y-4">
+                            <!-- Dynamic image cards inserted here -->
+                        </div>
+                        <div id="empty-state" class="text-center py-12">
+                            <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-800 border border-border-dark flex items-center justify-center mb-4">
+                                <span class="material-symbols-outlined text-[32px] text-slate-500">image</span>
+                            </div>
+                            <p class="text-sm text-slate-400 mb-1">이미지를 추가해주세요</p>
+                            <p class="text-xs text-slate-500">"개별 추가" 또는 "일괄 추가" 버튼을 사용하세요.<br>파일명에 번호를 붙여 순서를 지정하세요 (1.png, 2.png ...)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 생성 옵션 & 버튼 -->
+                <div id="action-area" class="hidden space-y-4">
+                    <!-- 공통 프롬프트 -->
+                    <div class="bg-card-dark rounded-2xl border border-border-dark p-5 space-y-3">
+                        <label class="text-xs font-semibold text-text-muted uppercase tracking-wider flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px] text-blue-400">edit_note</span>
+                            공통 프롬프트 (선택)
+                        </label>
+                        <textarea id="common-prompt" rows="2"
+                            class="w-full bg-slate-900 border border-border-dark text-white rounded-lg px-4 py-3 text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-colors resize-none"
+                            placeholder="모든 이미지에 공통으로 적용할 프롬프트를 입력하세요 (비워두면 개별 프롬프트만 사용)"></textarea>
+                        <p class="text-[10px] text-slate-500">공통 프롬프트가 있으면 각 이미지의 개별 프롬프트 앞에 자동으로 추가됩니다.</p>
+                    </div>
+
+                    <!-- 영상 설정 -->
+                    <div class="bg-card-dark rounded-2xl border border-border-dark p-5">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label class="text-xs font-semibold text-text-muted uppercase tracking-wider">영상 비율</label>
+                                <select id="grok-ratio"
+                                    class="w-full bg-slate-900 border border-border-dark text-white rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none">
+                                    <option value="9:16">세로 (9:16) — 쇼츠</option>
+                                    <option value="16:9">가로 (16:9) — 일반</option>
+                                    <option value="1:1">정사각 (1:1)</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs font-semibold text-text-muted uppercase tracking-wider">영상 길이</label>
+                                <select id="grok-duration"
+                                    class="w-full bg-slate-900 border border-border-dark text-white rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none">
+                                    <option value="5">5초</option>
+                                    <option value="10" selected>10초</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 생성 버튼 -->
+                    <div class="flex gap-3">
+                        <button onclick="generateAll()" id="btn-generate-all"
+                            class="flex-1 bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary/20">
+                            <span class="material-symbols-outlined text-[20px]">play_arrow</span>
+                            전체 순서대로 생성
+                        </button>
+                        <button onclick="stopGeneration()" id="btn-stop" class="hidden bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3.5 rounded-xl transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[20px]">stop</span>
+                            중지
+                        </button>
+                    </div>
+
+                    <!-- 진행 상태 -->
+                    <div id="progress-area" class="hidden bg-card-dark rounded-2xl border border-border-dark p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                                <div class="spinner"></div>
+                                생성 진행 중...
+                            </h4>
+                            <span id="progress-text" class="text-xs text-text-muted">0 / 0</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-2">
+                            <div id="progress-bar" class="bg-primary h-2 rounded-full transition-all duration-500" style="width:0%"></div>
+                        </div>
+                        <p id="progress-detail" class="text-xs text-slate-400"></p>
+                    </div>
+
+                    <!-- 결과물 -->
+                    <div id="results-area" class="hidden bg-card-dark rounded-2xl border border-border-dark overflow-hidden">
+                        <div class="p-4 border-b border-border-dark bg-slate-800/30 flex items-center justify-between">
+                            <h3 class="font-bold text-white flex items-center gap-2">
+                                <span class="material-symbols-outlined text-green-400 text-[20px]">check_circle</span>
+                                생성 완료
+                            </h3>
+                            <button onclick="openResultFolder()"
+                                class="text-[11px] text-white bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors">
+                                <span class="material-symbols-outlined text-[14px]">folder_open</span> 결과 폴더 열기
+                            </button>
+                        </div>
+                        <div id="results-list" class="p-5 space-y-3">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ─── State ───
+        let imageCards = [];
+        let cardIdCounter = 0;
+        let isGenerating = false;
+        let currentGeneratingIndex = -1;
+
+        // ─── Image Card Management ───
+        function addImageSlot() {
+            const id = ++cardIdCounter;
+            const card = { id, file: null, preview: null, prompt: '', status: 'empty' };
+            imageCards.push(card);
+            renderCards();
+            updateActionArea();
+        }
+
+        function handleBulkUpload(event) {
+            const files = Array.from(event.target.files);
+            if (!files.length) return;
+
+            // Sort by filename number
+            files.sort((a, b) => {
+                const numA = parseInt(a.name.match(/(\d+)/)?.[1] || '999');
+                const numB = parseInt(b.name.match(/(\d+)/)?.[1] || '999');
+                return numA - numB;
+            });
+
+            files.forEach(file => {
+                const id = ++cardIdCounter;
+                const preview = URL.createObjectURL(file);
+                imageCards.push({ id, file, preview, prompt: '', status: 'ready', fileName: file.name });
+            });
+
+            // 마지막 업로드 이미지 기준으로 비율 자동 감지
+            if (files.length > 0) autoDetectRatioFromFile(files[files.length - 1]);
+
+            renderCards();
+            updateActionArea();
+            event.target.value = '';
+        }
+
+        function removeCard(id) {
+            imageCards = imageCards.filter(c => c.id !== id);
+            renderCards();
+            updateActionArea();
+        }
+
+        function handleSingleUpload(id, event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const card = imageCards.find(c => c.id === id);
+            if (!card) return;
+            card.file = file;
+            card.preview = URL.createObjectURL(file);
+            card.status = 'ready';
+            card.fileName = file.name;
+            autoDetectRatioFromFile(file);  // 개별 업로드: 비율 자동 감지
+            renderCards();
+            updateActionArea();
+        }
+
+        function updatePrompt(id, value) {
+            const card = imageCards.find(c => c.id === id);
+            if (card) card.prompt = value;
+        }
+
+        // ─── 이미지 비율 자동 감지 → ratio 드롭다운 자동 변경 ───
+        function autoDetectRatioFromFile(file) {
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                let ratio;
+                if (img.naturalWidth > img.naturalHeight)       ratio = '16:9';
+                else if (img.naturalHeight > img.naturalWidth)  ratio = '9:16';
+                else                                            ratio = '1:1';
+                const sel = document.getElementById('grok-ratio');
+                if (sel) sel.value = ratio;
+                URL.revokeObjectURL(url);
+                // 안내 토스트
+                const labels = { '9:16': '세로 (9:16) — 쇼츠', '16:9': '가로 (16:9) — 일반', '1:1': '정사각 (1:1)' };
+                showRatioToast(labels[ratio] || ratio);
+            };
+            img.src = url;
+        }
+
+        function showRatioToast(label) {
+            let toast = document.getElementById('ratio-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'ratio-toast';
+                toast.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#1e293b;border:1px solid #334155;color:#f8fafc;padding:10px 16px;border-radius:10px;font-size:13px;z-index:9999;transition:opacity 0.3s;display:flex;align-items:center;gap:8px;';
+                document.body.appendChild(toast);
+            }
+            toast.innerHTML = `<span class="material-symbols-outlined" style="font-size:16px;color:#60a5fa">aspect_ratio</span> 비율 자동 감지: <b>${label}</b>`;
+            toast.style.opacity = '1';
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+        }
+
+        function renderCards() {
+            const list = document.getElementById('image-list');
+            const empty = document.getElementById('empty-state');
+
+            if (imageCards.length === 0) {
+                list.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            list.innerHTML = imageCards.map((card, idx) => {
+                const statusClass = card.status === 'done' ? 'border-green-500/50' :
+                                    card.status === 'generating' ? 'border-amber-500/50' :
+                                    card.status === 'error' ? 'border-red-500/50' :
+                                    'border-border-dark';
+                const statusIcon = card.status === 'done' ? '<span class="material-symbols-outlined text-green-400 text-[16px]">check_circle</span>' :
+                                   card.status === 'generating' ? '<div class="spinner" style="width:16px;height:16px;border-width:2px;"></div>' :
+                                   card.status === 'error' ? '<span class="material-symbols-outlined text-red-400 text-[16px]">error</span>' : '';
+
+                return `
+                <div class="image-card bg-slate-800/30 border ${statusClass} rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">#${idx + 1}</span>
+                            <span class="text-xs text-slate-400">${card.fileName || '이미지 미선택'}</span>
+                            ${statusIcon}
+                            ${card.status === 'error' ? `<span class="text-[10px] text-red-400">${card.errorMsg || '오류'}</span>` : ''}
+                            ${card.status === 'done' ? '<span class="text-[10px] text-green-400">완료</span>' : ''}
+                        </div>
+                        <button onclick="removeCard(${card.id})" class="text-slate-500 hover:text-red-400 transition-colors" title="삭제">
+                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        </button>
+                    </div>
+                    <div class="flex gap-4 items-start">
+                        ${card.preview ?
+                            `<img src="${card.preview}" class="w-20 h-20 object-cover rounded-lg border border-border-dark flex-shrink-0" alt="preview">` :
+                            `<label for="file-${card.id}" class="w-20 h-20 rounded-lg border border-dashed border-slate-600 flex items-center justify-center cursor-pointer hover:border-primary transition-colors flex-shrink-0 bg-slate-900">
+                                <span class="material-symbols-outlined text-[24px] text-slate-500">add_photo_alternate</span>
+                                <input type="file" id="file-${card.id}" accept="image/*" class="hidden" onchange="handleSingleUpload(${card.id}, event)">
+                            </label>`
+                        }
+                        <div class="flex-1 space-y-2">
+                            <textarea onchange="updatePrompt(${card.id}, this.value)" oninput="updatePrompt(${card.id}, this.value)"
+                                class="w-full bg-slate-900 border border-border-dark text-white rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary outline-none resize-none"
+                                rows="3" placeholder="이 이미지의 영상 변환 프롬프트를 입력하세요 (예: A person walking through a forest)">${card.prompt}</textarea>
+                            ${card.status !== 'generating' && card.file ?
+                                `<button onclick="generateSingle(${card.id})" class="text-[11px] text-primary hover:text-white bg-primary/10 hover:bg-primary px-3 py-1 rounded-lg transition-colors flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]">play_arrow</span> 개별 생성
+                                </button>` : ''}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function updateActionArea() {
+            const hasImages = imageCards.some(c => c.file);
+            document.getElementById('action-area').classList.toggle('hidden', !hasImages);
+        }
+
+        // ─── Grok Generation ───
+        async function generateSingle(cardId) {
+            const card = imageCards.find(c => c.id === cardId);
+            if (!card || !card.file) return;
+            isGenerating = true;
+            card.status = 'generating';
+            renderCards();
+            try {
+                await generateOneVideo(card);
+                card.status = 'done';
+            } catch (err) {
+                card.status = 'error';
+                card.errorMsg = err.message || '생성 실패';
+            }
+            isGenerating = false;
+            renderCards();
+            showResultsIfDone();
+        }
+
+        function showResultsIfDone() {
+            const doneCards = imageCards.filter(c => c.status === 'done');
+            if (doneCards.length > 0) {
+                document.getElementById('results-area').classList.remove('hidden');
+                document.getElementById('results-list').innerHTML = doneCards.map(c => `
+                    <div class="flex items-center gap-3 text-sm">
+                        <span class="material-symbols-outlined text-green-400 text-[16px]">check_circle</span>
+                        <span class="text-white">#${imageCards.indexOf(c) + 1} ${c.fileName}</span>
+                        <span class="text-xs text-slate-400">→ 저장 완료</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function generateAll() {
+            const readyCards = imageCards.filter(c => c.file && c.status !== 'done');
+            if (!readyCards.length) return;
+
+            isGenerating = true;
+            document.getElementById('btn-generate-all').classList.add('hidden');
+            document.getElementById('btn-stop').classList.remove('hidden');
+            document.getElementById('progress-area').classList.remove('hidden');
+            document.getElementById('results-area').classList.add('hidden');
+
+            let completed = 0;
+            const total = readyCards.length;
+
+            for (const card of readyCards) {
+                if (!isGenerating) break;
+
+                currentGeneratingIndex = imageCards.indexOf(card);
+                card.status = 'generating';
+                renderCards();
+
+                document.getElementById('progress-text').textContent = `${completed} / ${total}`;
+                document.getElementById('progress-bar').style.width = `${(completed / total * 100)}%`;
+                document.getElementById('progress-detail').textContent = `#${currentGeneratingIndex + 1} ${card.fileName} 생성 중...`;
+
+                try {
+                    await generateOneVideo(card);
+                    card.status = 'done';
+                    completed++;
+                } catch (err) {
+                    card.status = 'error';
+                    card.errorMsg = err.message || '생성 실패';
+                    completed++;
+                }
+                renderCards();
+            }
+
+            document.getElementById('progress-area').classList.add('hidden');
+
+            isGenerating = false;
+            currentGeneratingIndex = -1;
+            document.getElementById('btn-generate-all').classList.remove('hidden');
+            document.getElementById('btn-stop').classList.add('hidden');
+
+            // Show results
+            const doneCards = imageCards.filter(c => c.status === 'done');
+            if (doneCards.length > 0) {
+                document.getElementById('results-area').classList.remove('hidden');
+                document.getElementById('results-list').innerHTML = doneCards.map((c, i) => `
+                    <div class="flex items-center gap-3 text-sm">
+                        <span class="material-symbols-outlined text-green-400 text-[16px]">check_circle</span>
+                        <span class="text-white">#${imageCards.indexOf(c) + 1} ${c.fileName}</span>
+                        <span class="text-xs text-slate-400">→ 저장 완료</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function stopGeneration() {
+            isGenerating = false;
+            fetch('/api/grok_standalone_stop', { method: 'POST' }).catch(() => {});
+            document.getElementById('btn-stop').classList.add('hidden');
+            document.getElementById('btn-generate-all').classList.remove('hidden');
+            document.getElementById('progress-detail').textContent = '사용자에 의해 중지됨';
+        }
+
+        async function generateOneVideo(card) {
+            // Convert image to base64
+            const base64 = await fileToBase64(card.file);
+            const commonPrompt = document.getElementById('common-prompt').value.trim();
+            const fullPrompt = commonPrompt ? `${commonPrompt}. ${card.prompt}` : (card.prompt || 'Generate a cinematic video from this image');
+            const ratio = document.getElementById('grok-ratio').value;
+            const duration = document.getElementById('grok-duration').value;
+
+            const resp = await fetch('/api/grok_standalone_generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    imageBase64: base64,  // content.js uploadImage()는 data URI 전체가 필요 (fetch로 blob 변환)
+                    imageName: card.fileName || 'image.png',
+                    imageType: card.file.type || 'image/png',
+                    prompt: fullPrompt,
+                    ratio: ratio,
+                    duration: duration,
+                    cardIndex: imageCards.indexOf(card),
+                }),
+            });
+
+            if (!resp.ok) {
+                const err = await resp.json().catch(() => ({}));
+                throw new Error(err.error || `HTTP ${resp.status}`);
+            }
+
+            const data = await resp.json();
+
+            // Poll for completion
+            const taskId = data.task_id;
+            if (!taskId) throw new Error('No task_id returned');
+
+            const maxPoll = 360; // 6 minutes
+            for (let i = 0; i < maxPoll; i++) {
+                if (!isGenerating && currentGeneratingIndex !== -1) throw new Error('사용자에 의해 중지됨');
+
+                await sleep(5000);
+                const statusResp = await fetch(`/api/grok_standalone_status/${taskId}`);
+                const statusData = await statusResp.json();
+
+                if (statusData.status === 'done') return;
+                if (statusData.status === 'error') throw new Error(statusData.error || '생성 실패');
+                if (statusData.status === 'quota_exceeded') throw new Error('Grok 할당량 초과 — 다른 계정으로 전환해주세요');
+            }
+
+            throw new Error('생성 시간 초과 (6분)');
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function sleep(ms) {
+            return new Promise(r => setTimeout(r, ms));
+        }
+
+        function openResultFolder() {
+            fetch('/api/grok_standalone_open_folder', { method: 'POST' }).catch(() => {});
+        }
+
+        // ─── Theme Toggle ───
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            const label = document.getElementById('theme-label');
+            if (label) label.textContent = isDark ? '다크 모드' : '라이트 모드';
+        }
+
+        // Init theme
+        (function() {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'light') {
+                document.documentElement.classList.remove('dark');
+                const label = document.getElementById('theme-label');
+                if (label) label.textContent = '라이트 모드';
+            }
+        })();
+    </script>
+</body>
+</html>

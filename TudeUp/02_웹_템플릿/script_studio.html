@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html class="dark" lang="ko">
+
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>고품질 대본생성 - TubeUp{% if app_version %} v{{ app_version }}{% endif %}</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+
+    <!-- Theme CSS -->
+    <link href="/static/theme.css" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#FF0000",
+                        "primary-hover": "#CC0000",
+                        "primary-light": "#FF4444",
+                        "accent": "#FF0000",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#0f0f13",
+                        "sidebar-dark": "#13131a",
+                        "card-dark": "#1a1a24",
+                        "card-hover": "#22222e",
+                        "text-main": "#f8fafc",
+                        "text-muted": "#94a3b8",
+                        "border-dark": "#2d2d3b",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f0f13;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Step indicator */
+        .step-item.active .step-circle {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #000;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .step-item.completed .step-circle {
+            background: #22c55e;
+            color: #fff;
+        }
+
+        /* [v2.4.5] 완료된 단계 클릭 가능 표시 */
+        .step-item.completed {
+            cursor: pointer;
+        }
+        .step-item.completed:hover .step-circle {
+            background: #16a34a;
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+            transform: scale(1.05);
+        }
+
+        .step-item.pending .step-circle {
+            background: #1a1a24;
+            border: 1px solid #2d2d3b;
+            color: #64748b;
+        }
+
+        .step-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .step-connector {
+            width: 40px;
+            height: 2px;
+            background: #2d2d3b;
+            transition: background 0.3s;
+        }
+
+        .step-connector.done {
+            background: #22c55e;
+        }
+
+        /* Glow box */
+        .glow-box {
+            background: #1a1a24;
+            border: 1px solid #2d2d3b;
+            border-radius: 12px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .glow-box:focus-within {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+        }
+
+        @keyframes gentle-pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .gen-pulse {
+            animation: gentle-pulse 1.5s ease-in-out infinite;
+        }
+    </style>
+    <!-- /* [v5.1.8] ai-sidebar-magic */ -->
+    <!-- [v5.1.8] 사이드바 AI 영상 생성 강조 버튼 -->
+    <style>
+    .ai-sidebar-magic {
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+        background-size: 200% 200%;
+        animation: aiSidebarShine 4s ease-in-out infinite;
+        box-shadow: 0 0 18px rgba(168, 85, 247, 0.45), 0 4px 12px rgba(99, 102, 241, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .ai-sidebar-magic:hover {
+        transform: translateY(-1px) scale(1.02);
+        box-shadow: 0 0 28px rgba(236, 72, 153, 0.6), 0 6px 18px rgba(168, 85, 247, 0.4);
+        filter: brightness(1.08);
+    }
+    @keyframes aiSidebarShine {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+    .ai-sidebar-magic::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+        animation: aiSidebarSweep 3.5s ease-in-out infinite;
+    }
+    @keyframes aiSidebarSweep {
+        0%, 100% { left: -100%; }
+        50% { left: 100%; }
+    }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-text-main min-h-screen flex font-display overflow-hidden selection:bg-primary selection:text-white">
+    <!-- Sidebar (same as video_create_local.html) -->
+    <aside
+        class="w-64 bg-sidebar-dark border-r border-border-dark hidden lg:flex flex-col h-screen fixed left-0 top-0 z-50">
+        <div class="p-6 flex items-center gap-3">
+            <div
+                class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-hover text-white shadow-lg shadow-primary/20">
+                <span class="material-symbols-outlined text-[24px]">trending_up</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white leading-none">Tube-Up</h1>
+                <span class="text-xs text-text-muted font-medium block leading-tight mt-1">유튜브 떡상 영상 발굴<br>프로 분석
+                    도구</span>
+                {% if app_version %}
+                <span
+                    class="inline-block mt-1.5 text-[10px] font-mono bg-slate-700/60 text-slate-400 px-1.5 py-0.5 rounded border border-slate-600/50">v{{
+                    app_version }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="px-4 py-2">
+            <!-- User Profile Card -->
+            <div class="bg-card-dark rounded-xl p-3 border border-border-dark flex items-center gap-3 mb-6">
+                <div
+                    class="h-10 w-10 rounded-full bg-primary/20 ring-2 ring-primary/20 flex items-center justify-center flex-shrink-0">
+                    <span class="text-sm font-bold text-primary">{{ ((user_info.name or user_info.email or 'U')[0] |
+                        upper) if user_info else 'U' }}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-white truncate">{{ user_info.name if user_info else '게스트' }}
+                    </p>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <p class="text-xs text-text-muted truncate">
+                            {{ plan_info.label if plan_info and plan_info.label else '크리에이터' }} (D-{{ remaining_days }})
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="space-y-1">
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/guide">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">menu_book</span>
+                    영상생성기 가이드
+                </a>
+                <a class="ai-sidebar-magic flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-white rounded-lg transition-all group relative overflow-hidden"
+                    href="/video_create">
+                    <span class="material-symbols-outlined text-[22px] text-white drop-shadow">auto_awesome_motion</span>
+                    <span class="relative z-10">AI 영상 생성</span>
+                    <span class="ml-auto text-[10px] font-extrabold bg-white/25 text-white px-2 py-0.5 rounded-full backdrop-blur-sm border border-white/30 animate-pulse" style="text-shadow:0 0 6px rgba(255,255,255,.6)">✨ HOT</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/grok_standalone">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">slow_motion_video</span>
+                    Grok 영상 뽑기
+                </a>
+                <!-- [v7.4.8] 사이드바 통일: 롱폼→숏폼 자동 변환 링크 추가 -->
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group" href="/long_to_shorts">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-brand-purple transition-colors">content_cut</span>
+                    롱폼 숏폼 자동 변환 <span class="ml-auto text-[10px] font-bold bg-brand-purple text-white px-1.5 py-0.5 rounded-full">Beta</span>
+                </a>
+                <!-- [v7.4.2] 사이드바 통일: 교육용 숏츠 만들기 링크 추가 -->
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/edu_shorts_maker">
+                    <span class="material-symbols-outlined text-[20px] text-amber-400">school</span>
+                    교육용 숏츠 만들기
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-white bg-primary/10 rounded-lg border border-primary/20 transition-colors"
+                    href="/script_studio">
+                    <span class="material-symbols-outlined text-[20px] text-amber-400">auto_awesome</span>
+                    고품질 대본생성 <span
+                        class="ml-auto text-[10px] font-bold bg-amber-500 text-black px-1.5 py-0.5 rounded-full">Pro</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/yt_downloader">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">download</span>
+                    영상 다운로드
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/settings">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">key</span>
+                    API 키 변경
+                </a>
+                <div class="pt-4 mt-4 border-t border-border-dark">
+                    <div class="flex items-center gap-3 px-3 py-2.5 mt-2">
+                        <span class="material-symbols-outlined text-[20px] text-text-muted">dark_mode</span>
+                        <span class="text-sm font-medium text-text-muted" id="theme-label">다크 모드</span>
+                        <button class="theme-toggle ml-auto" onclick="toggleTheme()" title="테마 전환" aria-label="테마 전환">
+                            <div class="toggle-thumb">
+                                <span class="icon-sun">☀️</span>
+                                <span class="icon-moon">🌙</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 lg:ml-64 flex flex-col h-screen overflow-hidden">
+
+        <!-- Top Header (same as video_create_local.html) -->
+        <header
+            class="h-16 border-b border-border-dark bg-background-dark/80 backdrop-blur-md flex items-center justify-between px-6 lg:px-8 shrink-0 z-40">
+            <div class="flex items-center gap-3 text-text-muted text-sm">
+                <span class="text-white font-medium">고품질 대본 스튜디오</span>
+            </div>
+        </header>
+
+        <!-- Header Content (same as video_create_local.html) -->
+        <div class="px-6 lg:px-8 py-6 shrink-0 relative bg-input-dark/50 border-b border-border-dark overflow-hidden">
+            <div class="absolute -right-40 -top-40 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl opacity-50"></div>
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white mb-1 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-amber-400">auto_awesome</span>
+                        고품질 대본 스튜디오
+                        <span
+                            class="text-[10px] font-normal text-amber-400 border border-amber-500/50 bg-amber-500/10 px-2 py-0.5 rounded-full ml-1">Pro</span>
+                    </h2>
+                    <p class="text-sm text-text-muted">입력 → 리서치 → 대본작성까지 AI가 3단계로 프리미엄 대본을 완성합니다.</p>
+                    <div class="mt-2 flex items-start gap-2 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+                        <span class="material-symbols-outlined text-amber-400 text-[16px] mt-0.5 shrink-0">warning</span>
+                        <p class="text-xs text-amber-300/90">이 기능은 <b>Gemini API</b>를 사용하며, 사용량에 따라 <b>비용이 발생</b>할 수 있습니다.
+                            <a href="https://console.cloud.google.com/billing" target="_blank" class="underline text-amber-400 hover:text-amber-300">Google Cloud Console</a>에서 비용을 확인하며 진행해 주세요.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <main class="flex-1 overflow-y-auto overflow-x-hidden p-6 lg:p-8 relative" id="main-content">
+            <div class="max-w-4xl mx-auto space-y-8">
+
+                <!-- Step Indicator -->
+                <div class="flex items-center justify-center gap-0" id="step-indicator">
+                    <div class="step-item active flex flex-col items-center gap-2" data-step="1" onclick="goToStep(1)">
+                        <div class="step-circle">1</div>
+                        <span class="text-[11px] font-medium text-amber-400">입력</span>
+                    </div>
+                    <div class="step-connector" id="conn-1-2"></div>
+                    <div class="step-item pending flex flex-col items-center gap-2" data-step="2" onclick="goToStep(2)">
+                        <div class="step-circle">2</div>
+                        <span class="text-[11px] font-medium text-text-muted">리서치</span>
+                    </div>
+                    <div class="step-connector" id="conn-2-3"></div>
+                    <div class="step-item pending flex flex-col items-center gap-2" data-step="3" onclick="goToStep(3)">
+                        <div class="step-circle">3</div>
+                        <span class="text-[11px] font-medium text-text-muted">대본 작성</span>
+                    </div>
+                </div>
+
+                <!-- ═══════ STEP 1: Input ═══════ -->
+                <div id="step-1-panel" class="space-y-5">
+
+                    <!-- Developer Tips -->
+                    <div class="bg-indigo-500/10 border border-indigo-500/30 rounded-2xl overflow-hidden mb-6">
+                        <button onclick="document.getElementById('dev-tips-script').classList.toggle('hidden'); this.querySelector('.chevron').classList.toggle('rotate-180')" class="w-full flex items-center justify-between p-4 bg-indigo-500/5 hover:bg-indigo-500/10 transition-colors">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-indigo-400 text-[20px]">lightbulb</span>
+                                <span class="font-bold text-indigo-300">고품질대본생성기 튜브업 개발자팁 (꼭읽어주세요)</span>
+                            </div>
+                            <span class="chevron material-symbols-outlined text-indigo-400 transition-transform duration-300">expand_more</span>
+                        </button>
+                        <div id="dev-tips-script" class="hidden p-5 border-t border-indigo-500/20 space-y-3">
+                            <div class="text-sm text-slate-300 space-y-2">
+                                <p class="flex items-start gap-2"><span class="text-indigo-400 font-bold mt-0.5">1.</span> <span>고품질대본생성기는 영상 링크를 넣으면 해당 영상을 템플릿화해서 그 템플릿에 대략 맞추어 대본을 생성합니다.</span></p>
+                                <p class="flex items-start gap-2"><span class="text-indigo-400 font-bold mt-0.5">2.</span> <span>제가 써보니까 채널 방향과 대본 주제, 그리고 추가 프롬프트에 원하는 대로 요청사항을 적으시면 대본이 잘 작성됩니다.</span></p>
+                                <p class="flex items-start gap-2"><span class="text-indigo-400 font-bold mt-0.5">3.</span> <span>대본 완성본을 제미나이 계정으로 직접 들어가셔서 붙여넣고 <b>'이 스크립트 팩트체크 해줘(gemini 3 pro)'</b>라고 하면 정확히 팩트체크해주는데 거의 90% 이상 팩트로 판명됩니다. 팩트가 아닌 것들은 조금 수정해서 활용하세요. (AI한테 다시 써달라고 하면 안됩니다. 갑자기 또 소설 씁니다)</span></p>
+                                <p class="flex items-start gap-2"><span class="text-indigo-400 font-bold mt-0.5">4.</span> <span>대본이 마음에 안 들면 상단에 숫자 버튼을 눌러 설정 부분으로 돌아가서 다시 진행해 보세요.</span></p>
+                                <p class="flex items-start gap-2"><span class="text-indigo-400 font-bold mt-0.5">5.</span> <span>주제를 찾기 힘드시다면, 튜브업 웹페이지의 떡상영상조회, 마이페이지에서 링크로 주제추천받기, 해외영상링크로 벤치마킹하기 등을 활용하시면 충분히 주제 찾는데 수월하실 겁니다. (잘나가는 영상의 주제를 비틀어서 주제를 선정해 보세요)</span></p>
+                                <p class="flex items-start gap-2"><span class="text-indigo-400 font-bold mt-0.5">6.</span> <span>대본 작성도 제미나이 API를 사용하는 과금되는 부분이니 <b>꼭 구글 클라우드 콘솔에서 비용 체크</b>하세요!</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ★ Benchmark Strategy (NEW) -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark p-6 space-y-4" id="benchmark-strategy-card">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <span class="material-symbols-outlined text-cyan-400 text-[20px]">travel_explore</span>
+                        🌐 해외영상 벤치마킹 전략 <span class="text-[10px] font-normal text-cyan-300 border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 rounded-full ml-1">선택</span>
+                    </h3>
+                    <p class="text-xs text-text-muted -mt-2">해외영상 벤치마킹 결과를 붙여넣으면 <strong class="text-white">주제를 자동 추출</strong>하고, <strong class="text-white">대본 생성 전 과정</strong>에 전략을 반영합니다.</p>
+
+                    <textarea id="benchmark-strategy-input" rows="6"
+                        placeholder="벤치마킹 분석 결과를 여기에 붙여넣으세요...
+예) 1. 그대로 활용 가능성 (7/10점)\n이유: '보은'이라는 주제는..."
+                        class="w-full bg-background-dark border border-border-dark text-white rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 outline-none transition-colors resize-none font-mono"></textarea>
+
+                    <button onclick="extractTopicsFromBenchmark()" id="btn-extract-topics"
+                        class="w-full py-2.5 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+                        🎯 주제 자동 추출
+                    </button>
+
+                    <!-- Extracted topic suggestions -->
+                    <div id="benchmark-topics" class="hidden space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-cyan-300 font-medium">✨ 추출된 주제 (클릭하여 선택)</span>
+                            <button onclick="extractTopicsFromBenchmark()" class="text-[11px] text-text-muted hover:text-white transition-colors">🔄 다시 추출</button>
+                        </div>
+                        <div id="benchmark-topics-list" class="space-y-1.5"></div>
+                        <p class="text-[10px] text-cyan-400/70">💡 주제를 선택하면 아래 "주제 및 설정" 란에 자동으로 입력됩니다.</p>
+                    </div>
+                </div>
+
+                <!-- Reference URLs -->
+                    <div class="bg-card-dark rounded-2xl border border-border-dark p-6 space-y-4">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-pink-400 text-[20px]">link</span>
+                            레퍼런스 영상 (선택)
+                        </h3>
+                        <p class="text-xs text-text-muted -mt-2">마음에 드는 유튜브 영상 URL을 넣으면 <strong class="text-white">말투·어투·구성 패턴</strong>을 분석하여 대본에 반영합니다.</p>
+                        <div id="ref-url-wrapper" class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="ref-url-1" placeholder="https://youtube.com/watch?v=..."
+                                    class="flex-1 bg-background-dark border border-border-dark text-white rounded-lg px-4 py-2.5 text-sm focus:ring-1 focus:ring-amber-500 focus:border-amber-500 outline-none transition-colors">
+                            </div>
+                        </div>
+                        <button onclick="addRefUrl()" id="btn-add-ref-url"
+                            class="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1 transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">add_circle</span> URL 추가 (최대 3개)
+                        </button>
+                    </div>
+
+                    <!-- Reference Materials -->
+                    <div class="bg-card-dark rounded-2xl border border-border-dark p-6 space-y-4">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-emerald-400 text-[20px]">attach_file</span>
+                            참고 자료 첨부 (선택)
+                        </h3>
+                        <p class="text-xs text-text-muted -mt-2">PDF, TXT 파일 / 뉴스 기사 URL / 직접 텍스트를 첨부하면 <strong class="text-white">대본 작성 시 참고 자료</strong>로 활용합니다.</p>
+
+                        <!-- File Upload -->
+                        <div>
+                            <label class="text-xs text-text-muted mb-1.5 block">📄 파일 첨부 (PDF, TXT)</label>
+                            <div class="relative">
+                                <input type="file" id="ref-file-input" accept=".pdf,.txt,.text" multiple
+                                    onchange="handleFileUpload(event)"
+                                    class="hidden">
+                                <button onclick="document.getElementById('ref-file-input').click()"
+                                    class="w-full py-3 bg-background-dark border border-border-dark border-dashed rounded-xl text-sm text-text-muted hover:border-emerald-500/50 hover:text-white transition-colors flex items-center justify-center gap-2">
+                                    <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                                    파일 선택 (최대 3개)
+                                </button>
+                            </div>
+                            <div id="file-list" class="space-y-1 mt-2"></div>
+                        </div>
+
+                        <!-- News URL -->
+                        <div>
+                            <label class="text-xs text-text-muted mb-1.5 block">🔗 뉴스 기사 / 웹페이지 URL</label>
+                            <div id="news-url-wrapper" class="space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <input type="text" id="news-url-1" placeholder="https://news.example.com/article/..."
+                                        class="flex-1 bg-background-dark border border-border-dark text-white rounded-lg px-4 py-2.5 text-sm focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-colors">
+                                </div>
+                            </div>
+                            <button onclick="addNewsUrl()" id="btn-add-news-url"
+                                class="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors mt-1">
+                                <span class="material-symbols-outlined text-[16px]">add_circle</span> URL 추가 (최대 3개)
+                            </button>
+                        </div>
+
+                        <!-- Text Paste -->
+                        <div>
+                            <label class="text-xs text-text-muted mb-1.5 block">📝 텍스트 직접 입력</label>
+                            <textarea id="ref-text-input" rows="4"
+                                placeholder="참고할 텍스트를 복사해서 붙여넣으세요..."
+                                class="w-full bg-background-dark border border-border-dark text-white rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-colors resize-none"></textarea>
+                        </div>
+
+                        <!-- Warning -->
+                        <div class="bg-amber-500/5 border border-amber-500/20 rounded-lg px-4 py-3">
+                            <p class="text-[11px] text-amber-400/80 leading-relaxed">
+                                ⚠️ 참고 자료는 합산 <strong class="text-amber-300">최대 15,000자</strong>까지 분석됩니다 (A4 약 8~10장 분량).
+                                뉴스 URL 크롤링은 일부 사이트에서 차단될 수 있습니다.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- ★ 20분 Capability Banner -->
+                    <div class="relative overflow-hidden rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-orange-500/8 to-amber-500/5 px-5 py-4">
+                        <div class="absolute -right-6 -top-6 w-32 h-32 bg-amber-400/10 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="relative flex items-center gap-3">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-amber-400 text-[22px]">schedule</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-bold text-white leading-tight">최대 <span class="text-amber-400">20분</span> 분량의 프리미엄 대본을 한 번에 자동 생성합니다</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">한글 최대 약 6,600자 · 영어 최대 약 12,000자 — 아래에서 원하는 길이를 직접 설정하세요</p>
+                            </div>
+                            <div class="flex-shrink-0 hidden sm:flex flex-col items-end gap-1">
+                                <span class="text-[10px] font-bold bg-amber-500/20 border border-amber-500/40 text-amber-300 px-2 py-0.5 rounded-full whitespace-nowrap">⏱ 최대 20분</span>
+                                <span class="text-[10px] text-slate-500 whitespace-nowrap">숏폼 ~ 롱폼 자유 설정</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Topic + Duration -->
+                    <div class="bg-card-dark rounded-2xl border border-border-dark p-6 space-y-4">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-amber-400 text-[20px]">edit_note</span>
+                            주제 및 설정
+                        </h3>
+
+                        <!-- Channel Description -->
+                        <div>
+                            <label class="text-xs text-text-muted mb-1 block">📺 내 채널 설명 (주제 추천용, 저장됨)</label>
+                            <textarea id="channel-desc-input" rows="2"
+                                placeholder="예: '직장인 재테크, 부동산, 주식 투자 정보를 전달하는 채널', 'IT 기기 리뷰 & 테크 뉴스 채널'"
+                                class="w-full bg-background-dark border border-border-dark text-white rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 outline-none transition-colors resize-none"></textarea>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-xs text-text-muted">대본 주제 / 키워드</label>
+                                <button onclick="suggestTopics()" id="btn-suggest"
+                                    class="text-xs bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all">
+                                    <span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+                                    🎲 AI 주제 추천
+                                </button>
+                            </div>
+                            <textarea id="topic-input" rows="2"
+                                placeholder="예: '2026년 가장 주목받는 AI 기술 5가지', '직장인 절세 방법 총정리'"
+                                class="w-full bg-background-dark border border-border-dark text-white rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none transition-colors resize-none"></textarea>
+                        </div>
+
+                        <!-- AI Request (Optional) -->
+                        <div>
+                            <label class="text-xs text-text-muted mb-1 block">💡 AI 추가 요청사항 (선택)</label>
+                            <textarea id="ai-request-input" rows="2"
+                                placeholder="예: '초등학생도 이해할 수 있게 아주 쉽게 설명해줘', '반드시 반말로 친근하게 작성해줘'"
+                                class="w-full bg-background-dark border border-border-dark text-white rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 outline-none transition-colors resize-none"></textarea>
+                        </div>
+
+                        <!-- Topic Suggestions -->
+                        <div id="topic-suggestions" class="hidden space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-violet-300 font-medium">✨ 추천 주제 (클릭하여 선택)</span>
+                                <button onclick="suggestTopics()" class="text-[11px] text-text-muted hover:text-white transition-colors">
+                                    🔄 다시 추천
+                                </button>
+                            </div>
+                            <div id="topic-suggestions-list" class="space-y-1.5"></div>
+                        </div>
+
+                        <!-- Format + Duration -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs text-text-muted mb-1.5 block">영상 형식</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="selectFmt('short')" id="fmt-short"
+                                        class="py-2 rounded-lg border-2 border-amber-500 bg-amber-500/10 text-white text-xs font-semibold transition-all text-center">
+                                        숏폼
+                                    </button>
+                                    <button onclick="selectFmt('long')" id="fmt-long"
+                                        class="py-2 rounded-lg border-2 border-border-dark bg-card-dark text-text-muted text-xs font-semibold transition-all hover:border-slate-500 text-center">
+                                        롱폼
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-text-muted mb-1.5 block">나레이션 길이</label>
+                                <div class="flex items-center gap-2">
+                                    <!-- [v2.4.6] type=text+inputmode=numeric: 위아래 화살표(스피너) 제거 -->
+                                    <input type="text" inputmode="numeric" pattern="[0-9]*" id="dur-min" value="0"
+                                        class="w-16 bg-background-dark border border-border-dark text-white rounded-lg px-3 py-2 text-sm text-center">
+                                    <span class="text-xs text-text-muted">분</span>
+                                    <input type="text" inputmode="numeric" pattern="[0-9]*" id="dur-sec" value="50"
+                                        class="w-16 bg-background-dark border border-border-dark text-white rounded-lg px-3 py-2 text-sm text-center">
+                                    <span class="text-xs text-text-muted">초</span>
+                                </div>
+                                <p class="text-[10px] text-text-muted mt-1" id="char-target-label">≈ 약 275자 나레이션</p>
+                            </div>
+                        </div>
+
+                        <!-- ★ 대본 최대 글자수 고정 안내 -->
+                        <div class="flex items-center gap-2 bg-slate-800/60 border border-slate-700/50 rounded-lg px-3 py-2">
+                            <span class="material-symbols-outlined text-amber-400 text-[15px] shrink-0">info</span>
+                            <span class="text-[11px] text-slate-400">대본 입력 한도 (최대 <b class="text-white">20분</b> 기준) —
+                                <span class="text-amber-300 font-bold">한글 최대 약 6,600자</span>
+                                <span class="text-slate-500 mx-1">/</span>
+                                <span class="text-sky-300 font-bold">영어 최대 약 12,000자</span>
+                                <span class="text-slate-500 text-[10px] ml-1">(공백제외)</span>
+                            </span>
+                        </div>
+
+                        <!-- Start -->
+                        <button onclick="startPipeline()" id="btn-start"
+                            class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20">
+                            <span class="material-symbols-outlined text-[20px]">rocket_launch</span>
+                            대본 생성 시작
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ═══════ STEP 2: Research ═══════ -->
+                <div id="step-2-panel" class="hidden space-y-5">
+                    <div class="bg-card-dark rounded-2xl border border-border-dark p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <span class="material-symbols-outlined text-blue-400 text-[20px]">travel_explore</span>
+                                리서치 결과
+                            </h3>
+                            <span id="research-timer" class="text-xs text-text-muted"></span>
+                        </div>
+
+                        <!-- Style analysis result -->
+                        <div id="style-analysis-box" class="hidden bg-pink-500/5 border border-pink-500/20 rounded-xl p-4">
+                            <h4 class="text-sm font-semibold text-pink-300 flex items-center gap-1.5 mb-2">
+                                <span class="material-symbols-outlined text-[16px]">palette</span> 레퍼런스 스타일 분석
+                            </h4>
+                            <p id="style-analysis-text" class="text-sm text-text-muted whitespace-pre-wrap"></p>
+                        </div>
+
+                        <!-- Research result -->
+                        <div id="research-output"
+                            class="glow-box p-4 text-sm text-text-muted whitespace-pre-wrap min-h-[200px] max-h-[400px] overflow-y-auto">
+                            <span class="text-text-muted gen-pulse">🔍 AI가 주제를 리서치하고 있습니다... (약 10~15초)</span>
+                        </div>
+
+                        <!-- AI 모델 선택 토글 -->
+                        <div id="ai-model-selector" class="hidden mt-3 p-3 bg-slate-800/60 border border-slate-700 rounded-xl">
+                            <p class="text-xs text-slate-400 mb-2">✍️ 대본 작성 AI 모델 선택</p>
+                            <div class="flex gap-2">
+                                <button id="toggle-gemini" onclick="setAiProvider('gemini')"
+                                    class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all border border-amber-500 bg-amber-500/20 text-amber-300">
+                                    ⚡ Gemini 3.1 Pro
+                                </button>
+                                <button id="toggle-claude" onclick="setAiProvider('claude')"
+                                    class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all border border-slate-600 bg-slate-700/40 text-slate-400">
+                                    🤖 Claude Sonnet
+                                </button>
+                            </div>
+                            <p id="ai-provider-note" class="text-[10px] text-slate-500 mt-1.5">Gemini 3.1 Pro 불안정 시 자동으로 2.5 Pro로 전환됩니다.</p>
+                        </div>
+
+                        <button onclick="goStep5()" id="btn-to-step3"
+                            class="hidden w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-[20px]">draw</span>
+                            대본 작성 시작 →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 3 (Fact Check) removed — pipeline simplified to Research → Write -->
+
+                <!-- STEP 4 (outline) removed — pipeline simplified -->
+
+                <!-- ═══════ STEP 4: Final Script ═══════ -->
+                <div id="step-5-panel" class="hidden space-y-5">
+                    <div class="bg-card-dark rounded-2xl border border-border-dark p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <span
+                                    class="material-symbols-outlined text-amber-400 text-[20px]">description</span>
+                                최종 대본
+                            </h3>
+                            <div class="flex items-center gap-3">
+                                <span id="script-info" class="text-xs text-text-muted"></span>
+                            </div>
+                        </div>
+                        <textarea id="final-script" rows="22"
+                            class="w-full glow-box p-4 text-sm text-slate-200 whitespace-pre-wrap resize-y outline-none"
+                            placeholder="대본이 여기에 생성됩니다..."></textarea>
+
+                        <!-- 대본 작성 실패 시 재시도 버튼 (로컬앱 전용) -->
+                        <button id="btn-retry-script" onclick="goStep5()" class="hidden mb-3 px-4 py-2 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[16px]">refresh</span> 재시도
+                        </button>
+
+                        <div class="flex gap-3">
+                            <button onclick="copyScript()"
+                                class="py-3 px-6 bg-card-hover hover:bg-slate-600 text-white font-semibold rounded-xl text-sm transition-all flex items-center justify-center gap-2 border border-border-dark">
+                                <span class="material-symbols-outlined text-[18px]">content_copy</span>
+                                대본 복사
+                            </button>
+                            <button onclick="sendToVideoCreate()"
+                                class="flex-1 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">movie_creation</span>
+                                이 대본으로 영상 생성 →
+                            </button>
+                        </div>
+                        <!-- 다국어 번역 섹션 -->
+                        <div class="mt-4 bg-indigo-500/5 border border-indigo-500/20 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-indigo-400 text-[18px]">translate</span>
+                                <span class="text-sm font-semibold text-white">🌐 다른 언어로 번역</span>
+                                <span class="text-xs text-text-muted">완성 대본을 다른 언어의 유튜브용 나레이션으로 변환</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <select id="translate-lang" class="flex-1 bg-card-dark border border-border-dark text-white text-sm rounded-xl px-3 py-2 outline-none">
+                                    <option value="영어">🇺🇸 영어 (English)</option>
+                                    <option value="일본어">🇯🇵 일본어 (日本語)</option>
+                                    <option value="중국어 간체">🇨🇳 중국어 간체 (简体中文)</option>
+                                    <option value="중국어 번체">🇹🇼 중국어 번체 (繁體中文)</option>
+                                    <option value="스페인어">🇪🇸 스페인어 (Español)</option>
+                                    <option value="프랑스어">🇫🇷 프랑스어 (Français)</option>
+                                    <option value="독일어">🇩🇪 독일어 (Deutsch)</option>
+                                    <option value="포르투갈어">🇧🇷 포르투갈어 (Português)</option>
+                                    <option value="인도네시아어">🇮🇩 인도네시아어 (Bahasa)</option>
+                                    <option value="베트남어">🇻🇳 베트남어 (Tiếng Việt)</option>
+                                    <option value="태국어">🇹🇭 태국어 (ภาษาไทย)</option>
+                                    <option value="아랍어">🇸🇦 아랍어 (العربية)</option>
+                                    <option value="힌디어">🇮🇳 힌디어 (हिन्दी)</option>
+                                    <option value="한국어">🇰🇷 한국어 (원본)</option>
+                                </select>
+                                <button onclick="translateScript()" id="btn-translate"
+                                    class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-sm transition-all flex items-center gap-2 whitespace-nowrap">
+                                    <span class="material-symbols-outlined text-[16px]">translate</span>
+                                    번역하기
+                                </button>
+                            </div>
+                            <!-- 번역 결과 -->
+                            <div id="translate-result-box" class="hidden space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span id="translate-lang-label" class="text-xs text-indigo-400 font-semibold"></span>
+                                    <button onclick="copyTranslatedScript()" class="text-xs text-text-muted hover:text-white flex items-center gap-1 transition-colors">
+                                        <span class="material-symbols-outlined text-[14px]">content_copy</span>복사
+                                    </button>
+                                </div>
+                                <textarea id="translated-script" rows="12"
+                                    class="w-full bg-card-dark border border-indigo-500/30 rounded-xl p-3 text-sm text-slate-200 whitespace-pre-wrap resize-y outline-none"
+                                    readonly></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- YouTube Metadata Section -->
+                    <div id="yt-meta-section" class="space-y-4">
+                        <button onclick="generateYoutubeMetadata()" id="btn-yt-meta"
+                            class="w-full py-3.5 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-400 hover:to-rose-500 text-white font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-red-500/20">
+                            <span class="material-symbols-outlined text-[20px]">tune</span>
+                            YouTube 최적화 생성 (제목 · 태그 · 설명)
+                        </button>
+
+                        <div id="yt-meta-result" class="hidden space-y-4">
+                            <!-- Titles -->
+                            <div class="bg-card-dark rounded-2xl border border-border-dark p-5 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-red-400 text-[18px]">title</span>
+                                        제목 후보 (클릭하여 선택 · 복사)
+                                    </h4>
+                                    <span id="selected-title-badge" class="hidden text-[10px] text-green-400 bg-green-500/10 px-2 py-0.5 rounded-full">✓ 선택됨</span>
+                                </div>
+                                <div id="yt-titles-list" class="space-y-2"></div>
+                            </div>
+
+                            <!-- Tags -->
+                            <div class="bg-card-dark rounded-2xl border border-border-dark p-5 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-blue-400 text-[18px]">sell</span>
+                                        추천 태그
+                                    </h4>
+                                    <button onclick="copyTags()"
+                                        class="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors">
+                                        <span class="material-symbols-outlined text-[14px]">content_copy</span> 전체 복사
+                                    </button>
+                                </div>
+                                <div id="yt-tags-list" class="flex flex-wrap gap-2"></div>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="bg-card-dark rounded-2xl border border-border-dark p-5 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-green-400 text-[18px]">description</span>
+                                        영상 설명란
+                                    </h4>
+                                    <button onclick="copyDescription()"
+                                        class="text-xs text-green-400 hover:text-green-300 flex items-center gap-1 transition-colors">
+                                        <span class="material-symbols-outlined text-[14px]">content_copy</span> 복사
+                                    </button>
+                                </div>
+                                <textarea id="yt-description" rows="12" readonly
+                                    class="w-full glow-box p-4 text-sm text-slate-300 resize-y outline-none cursor-text"></textarea>
+                            </div>
+
+                            <!-- Download Button -->
+                            <button id="btn-download-metadata" onclick="downloadMetadata()"
+                                class="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+                                <span class="material-symbols-outlined text-[20px]">folder_open</span>
+                                YouTube 메타데이터 파일 생성 및 폴더 열기
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /* ───── [embed 모드] 위자드 iframe 임베드 ─────
+           이유: /script_studio 를 video_create_local 의 "고품질 대본 생성" 탭 iframe 임베드 시
+                 사이드바/헤더 숨김 + 중첩 박스/패딩 축소 + 화면 전체 활용 */
+        (function() {
+            if (location.search.indexOf('embed=1') === -1) return;
+            document.documentElement.classList.add('studio-embed');
+
+            // [embed] CSS 주입 — 중첩 박스/과도한 패딩 완화, 화면 전체 활용
+            const _style = document.createElement('style');
+            _style.textContent = `
+                .studio-embed, .studio-embed body { background: transparent !important; height: auto !important; }
+                .studio-embed main { padding: 0.75rem !important; }
+                .studio-embed main > div.max-w-4xl { max-width: 100% !important; }
+                .studio-embed main > div > .space-y-8 > * + * { margin-top: 1rem !important; }
+                .studio-embed .bg-card-dark { box-shadow: none !important; }
+                .studio-embed #step-indicator { padding: 0.25rem 0 !important; }
+                .studio-embed .bg-card-dark.p-6 { padding: 1rem !important; }
+                .studio-embed .rounded-2xl { border-radius: 0.75rem !important; }
+                /* [중복 제거] 위자드 1단계에 이미 'YouTube 메타데이터 생성' 버튼 있음 → embed 모드에선 스튜디오 내 중복 섹션 숨김 */
+                .studio-embed #yt-meta-section { display: none !important; }
+            `;
+            document.head.appendChild(_style);
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const _aside = document.querySelector('aside');
+                if (_aside) _aside.style.display = 'none';
+                const _topHeader = document.querySelector('header.h-16');
+                if (_topHeader) _topHeader.style.display = 'none';
+                const _headerContent = document.querySelector('.px-6.lg\\:px-8.py-6.shrink-0');
+                if (_headerContent) _headerContent.style.display = 'none';
+                const _flexMain = document.querySelector('.flex-1.lg\\:ml-64');
+                if (_flexMain) {
+                    _flexMain.style.marginLeft = '0';
+                    _flexMain.style.height = 'auto';
+                    _flexMain.style.overflow = 'visible';
+                }
+                document.documentElement.style.height = 'auto';
+                document.documentElement.style.overflow = 'visible';
+                document.body.style.height = 'auto';
+                document.body.style.overflow = 'visible';
+
+                // [근본원인 해결] iframe 콘텐츠 잘림/과도한 여백 방지
+                // scrollHeight 는 min-height:100vh 등으로 실제 콘텐츠보다 커질 수 있음
+                // → 실제 마지막 콘텐츠 요소의 bottom 위치로 정확한 높이 계산
+                let _lastSent = 0;
+                function _sendHeight() {
+                    if (window.parent === window) return;
+                    let h = 0;
+                    // 1순위: main 내부 max-w-4xl container 의 실제 bottom
+                    const container = document.querySelector('main > div.max-w-4xl, main > div[class*="max-w-"]');
+                    if (container) {
+                        const rect = container.getBoundingClientRect();
+                        h = Math.ceil(rect.bottom + window.scrollY);
+                    }
+                    // 2순위: main 자체의 bottom
+                    if (!h) {
+                        const main = document.querySelector('main');
+                        if (main) {
+                            const rect = main.getBoundingClientRect();
+                            h = Math.ceil(rect.bottom + window.scrollY);
+                        }
+                    }
+                    // 3순위: body.scrollHeight (fallback)
+                    if (!h) h = document.body ? document.body.scrollHeight : 0;
+                    if (!h || Math.abs(h - _lastSent) < 8) return;
+                    _lastSent = h;
+                    try { window.parent.postMessage({ type: 'studio_resize', height: h }, '*'); } catch(_e) {}
+                }
+                _sendHeight();
+                window.addEventListener('load', _sendHeight);
+                window.addEventListener('resize', _sendHeight);
+                // DOM 변경 감지 (패널 전환, 콘텐츠 로드 등)
+                try {
+                    new MutationObserver(function() { _sendHeight(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class','style','hidden'] });
+                } catch(_e) {}
+                setInterval(_sendHeight, 1000); // 백업
+            });
+        })();
+
+        /* ───── State ───── */
+        let fmt = 'short';
+        let refUrlCount = 1;
+        let newsUrlCount = 1;
+        let uploadedFileTexts = [];  // [{name, text}]
+        let stateResearch = '';
+        let stateStyleAnalysis = '';
+        let stateSources = [];  // [{url, title}] from grounding
+        let stateBenchmarkStrategy = ''; // 벤치마킹 전략 텍스트
+
+        /* ───── Ref URL management ───── */
+        function addRefUrl() {
+            if (refUrlCount >= 3) { alert('URL은 최대 3개까지 추가할 수 있습니다.'); return; }
+            refUrlCount++;
+            const wrapper = document.getElementById('ref-url-wrapper');
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2';
+            row.id = `ref-url-row-${refUrlCount}`;
+            row.innerHTML = `
+                <input type="text" id="ref-url-${refUrlCount}" placeholder="https://youtube.com/watch?v=..."
+                    class="flex-1 bg-background-dark border border-border-dark text-white rounded-lg px-4 py-2.5 text-sm focus:ring-1 focus:ring-amber-500 focus:border-amber-500 outline-none transition-colors">
+                <button onclick="removeRefUrl(${refUrlCount})" class="bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg p-2 transition-colors" title="삭제">
+                    <span class="material-symbols-outlined text-[16px]">close</span>
+                </button>`;
+            wrapper.appendChild(row);
+            if (refUrlCount >= 3) document.getElementById('btn-add-ref-url').classList.add('opacity-50', 'pointer-events-none');
+        }
+        function removeRefUrl(n) {
+            const row = document.getElementById(`ref-url-row-${n}`);
+            if (row) row.remove();
+            refUrlCount--;
+            document.getElementById('btn-add-ref-url').classList.remove('opacity-50', 'pointer-events-none');
+        }
+        function getRefUrls() {
+            const urls = [];
+            for (let i = 1; i <= 3; i++) {
+                const inp = document.getElementById(`ref-url-${i}`);
+                if (inp && inp.value.trim()) urls.push(inp.value.trim());
+            }
+            return urls;
+        }
+
+        /* ───── News URL management ───── */
+        function addNewsUrl() {
+            if (newsUrlCount >= 3) { alert('URL은 최대 3개까지 추가할 수 있습니다.'); return; }
+            newsUrlCount++;
+            const wrapper = document.getElementById('news-url-wrapper');
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2';
+            row.id = `news-url-row-${newsUrlCount}`;
+            row.innerHTML = `
+                <input type="text" id="news-url-${newsUrlCount}" placeholder="https://news.example.com/article/..."
+                    class="flex-1 bg-background-dark border border-border-dark text-white rounded-lg px-4 py-2.5 text-sm focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-colors">
+                <button onclick="removeNewsUrl(${newsUrlCount})" class="bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg p-2 transition-colors" title="삭제">
+                    <span class="material-symbols-outlined text-[16px]">close</span>
+                </button>`;
+            wrapper.appendChild(row);
+            if (newsUrlCount >= 3) document.getElementById('btn-add-news-url').classList.add('opacity-50', 'pointer-events-none');
+        }
+        function removeNewsUrl(n) {
+            const row = document.getElementById(`news-url-row-${n}`);
+            if (row) row.remove();
+            newsUrlCount--;
+            document.getElementById('btn-add-news-url').classList.remove('opacity-50', 'pointer-events-none');
+        }
+        function getNewsUrls() {
+            const urls = [];
+            for (let i = 1; i <= 3; i++) {
+                const inp = document.getElementById(`news-url-${i}`);
+                if (inp && inp.value.trim()) urls.push(inp.value.trim());
+            }
+            return urls;
+        }
+
+        /* ───── File Upload ───── */
+        async function handleFileUpload(event) {
+            const files = Array.from(event.target.files).slice(0, 3);
+            const listEl = document.getElementById('file-list');
+            uploadedFileTexts = [];
+            listEl.innerHTML = '';
+
+            for (const file of files) {
+                const ext = file.name.split('.').pop().toLowerCase();
+                let text = '';
+
+                if (ext === 'txt' || ext === 'text') {
+                    text = await file.text();
+                } else if (ext === 'pdf') {
+                    // Upload to server for extraction
+                    const fd = new FormData();
+                    fd.append('file', file);
+                    try {
+                        const res = await fetch('/api/script_studio/extract_file', { method: 'POST', body: fd });
+                        const data = await res.json();
+                        if (data.success) text = data.text;
+                        else text = `[PDF 추출 실패: ${data.error}]`;
+                    } catch (e) {
+                        text = `[업로드 오류: ${e.message}]`;
+                    }
+                }
+
+                if (text) {
+                    uploadedFileTexts.push({ name: file.name, text: text.slice(0, 15000) });
+                    const charCount = text.replace(/\s+/g, '').length;
+                    listEl.innerHTML += `<div class="flex items-center gap-2 text-xs text-text-muted"><span class="material-symbols-outlined text-[14px] text-emerald-400">description</span> ${file.name} <span class="text-emerald-400">(${charCount.toLocaleString()}자)</span></div>`;
+                }
+            }
+        }
+
+        /* ───── Format select ───── */
+        function selectFmt(f) {
+            fmt = f;
+            const sBtn = document.getElementById('fmt-short');
+            const lBtn = document.getElementById('fmt-long');
+            if (f === 'short') {
+                sBtn.className = 'py-2 rounded-lg border-2 border-amber-500 bg-amber-500/10 text-white text-xs font-semibold transition-all text-center';
+                lBtn.className = 'py-2 rounded-lg border-2 border-border-dark bg-card-dark text-text-muted text-xs font-semibold transition-all hover:border-slate-500 text-center';
+                document.getElementById('dur-min').value = 0;
+                document.getElementById('dur-sec').value = 50;
+            } else {
+                lBtn.className = 'py-2 rounded-lg border-2 border-amber-500 bg-amber-500/10 text-white text-xs font-semibold transition-all text-center';
+                sBtn.className = 'py-2 rounded-lg border-2 border-border-dark bg-card-dark text-text-muted text-xs font-semibold transition-all hover:border-slate-500 text-center';
+                document.getElementById('dur-min').value = 3;
+                document.getElementById('dur-sec').value = 0;
+            }
+            updateCharTarget();
+        }
+
+        function updateCharTarget() {
+            const m = parseInt(document.getElementById('dur-min').value) || 0;
+            const s = parseInt(document.getElementById('dur-sec').value) || 0;
+            const totalSec = m * 60 + s;
+            const koChars = Math.round(totalSec * 5.5);
+            const enChars = Math.round(totalSec * 10);
+            const el = document.getElementById('char-target-label');
+            if (totalSec <= 0) {
+                el.innerHTML = '시간을 입력하면 예상 글자수가 표시됩니다';
+                el.className = 'text-[10px] text-text-muted mt-1';
+            } else {
+                el.innerHTML = `<span class="text-amber-300 font-bold font-mono">한글 최대 ${koChars.toLocaleString()}자</span> <span class="text-slate-500">/</span> <span class="text-sky-300 font-mono">영어 최대 ${enChars.toLocaleString()}자</span> <span class="text-slate-500 text-[9px]">(공백제외)</span>`;
+                el.className = 'text-[11px] mt-1.5';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCharTarget();
+            document.getElementById('dur-min').addEventListener('input', updateCharTarget);
+            document.getElementById('dur-sec').addEventListener('input', updateCharTarget);
+        });
+        function setStepActive(n) {
+            document.querySelectorAll('.step-item').forEach(el => {
+                const s = parseInt(el.dataset.step);
+                const lbl = el.querySelector('span:last-child');
+                if (s < n) {
+                    el.className = 'step-item completed flex flex-col items-center gap-2';
+                    el.querySelector('.step-circle').innerHTML = '<span class="material-symbols-outlined text-[18px]">check</span>';
+                    lbl.className = 'text-[11px] font-medium text-green-400';
+                } else if (s === n) {
+                    el.className = 'step-item active flex flex-col items-center gap-2';
+                    el.querySelector('.step-circle').textContent = s;
+                    lbl.className = 'text-[11px] font-medium text-amber-400';
+                } else {
+                    el.className = 'step-item pending flex flex-col items-center gap-2';
+                    el.querySelector('.step-circle').textContent = s;
+                    lbl.className = 'text-[11px] font-medium text-text-muted';
+                }
+            });
+            for (let i = 1; i <= 3; i++) {
+                const c = document.getElementById(`conn-${i}-${i + 1}`);
+                if (c) c.classList.toggle('done', i < n);
+            }
+        }
+        function showPanel(n) {
+            // Panels: 1=step-1-panel, 2=step-2-panel, 3=step-5-panel (write)
+            const panelMap = { 1: 1, 2: 2, 3: 5 };
+            const target = panelMap[n] || n;
+            for (let i = 1; i <= 5; i++) {
+                const p = document.getElementById(`step-${i}-panel`);
+                if (p) p.classList.toggle('hidden', i !== target);
+            }
+            setStepActive(n);
+            document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* [v2.4.5] 단계 번호 클릭 시 완료된 단계로 이동 (데이터 유지) */
+        function goToStep(n) {
+            // 완료(completed) 상태인 단계만 이동 허용
+            const items = document.querySelectorAll('#step-indicator .step-item');
+            let targetItem = null;
+            items.forEach(item => {
+                if (parseInt(item.dataset.step) === n) targetItem = item;
+            });
+            // 현재 active 단계보다 앞이거나 completed 상태여야 이동 가능
+            if (!targetItem || targetItem.classList.contains('pending')) return;
+            showPanel(n);
+        }
+
+        /* ───── Helpers ───── */
+        function stripMd(s) { return s ? s.replace(/\*\*/g, '').replace(/^#{1,4}\s*/gm, '').replace(/^\*\s/gm, '• ') : s; }
+
+        let _aiProvider = 'gemini';
+
+        let _claudeKeyAvailable = false;
+
+        async function checkAiKeysStatus() {
+            try {
+                const res = await fetch('/api/local/get_ai_keys_status');
+                const data = await res.json();
+                _claudeKeyAvailable = data.claude || false;
+            } catch (_) {}
+        }
+
+        function setAiProvider(provider) {
+            const gBtn = document.getElementById('toggle-gemini');
+            const cBtn = document.getElementById('toggle-claude');
+            const note = document.getElementById('ai-provider-note');
+
+            if (provider === 'claude') {
+                if (!_claudeKeyAvailable) {
+                    note.innerHTML = '⚠️ Claude API 키 미설정 — <a href="/settings" target="_blank" style="color:#c4b5fd;text-decoration:underline;">설정 페이지</a>에서 키를 등록해주세요.';
+                    note.style.color = '#f59e0b';
+                    return; // 선택 안 됨
+                }
+                _aiProvider = 'claude';
+                gBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all border border-slate-600 bg-slate-700/40 text-slate-400';
+                cBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all border border-violet-500 bg-violet-500/20 text-violet-300';
+                note.style.color = '';
+                note.innerHTML = 'claude-sonnet-4-6 사용 · 빠르고 안정적 · 12분 대본 약 $0.08';
+            } else {
+                _aiProvider = 'gemini';
+                gBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all border border-amber-500 bg-amber-500/20 text-amber-300';
+                cBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all border border-slate-600 bg-slate-700/40 text-slate-400';
+                note.style.color = '';
+                note.innerHTML = 'Gemini 3.1 Pro 불안정 시 자동으로 2.5 Pro로 전환됩니다.';
+            }
+        }
+
+        function getPayload() {
+            const m = parseInt(document.getElementById('dur-min').value) || 0;
+            const s = parseInt(document.getElementById('dur-sec').value) || 0;
+            // Collect extra materials
+            const extraTexts = [];
+            uploadedFileTexts.forEach(f => extraTexts.push(`[파일: ${f.name}]\n${f.text}`));
+            const pasteText = (document.getElementById('ref-text-input').value || '').trim();
+            if (pasteText) extraTexts.push(`[직접 입력 텍스트]\n${pasteText}`);
+            // Sync benchmark strategy
+            stateBenchmarkStrategy = (document.getElementById('benchmark-strategy-input').value || '').trim();
+            return {
+                topic: document.getElementById('topic-input').value.trim(),
+                ai_request: (document.getElementById('ai-request-input') ? document.getElementById('ai-request-input').value.trim() : ''),
+                ref_urls: getRefUrls(),
+                news_urls: getNewsUrls(),
+                extra_materials: extraTexts.join('\n\n').slice(0, 15000),
+                benchmark_strategy: stateBenchmarkStrategy,
+                format: fmt,
+                duration_seconds: m * 60 + s,
+                target_chars: Math.round((m * 60 + s) * 5.5),
+                ai_provider: _aiProvider
+            };
+        }
+
+        function setBtn(id, loading, text) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.disabled = loading;
+            if (loading) {
+                btn.innerHTML = `<span class="material-symbols-outlined text-[20px] animate-spin">progress_activity</span> ${text}`;
+            } else {
+                btn.innerHTML = text;
+            }
+        }
+
+        /* ───── STEP 1 → 2: Start pipeline (Research) ───── */
+        async function startPipeline() {
+            const payload = getPayload();
+            if (!payload.topic) { alert('주제를 입력해주세요.'); return; }
+
+            // ★ 20분 초과 검증
+            if (payload.duration_seconds > 20 * 60) {
+                const totalMin = Math.floor(payload.duration_seconds / 60);
+                const totalSec = payload.duration_seconds % 60;
+                alert(`⏱ 나레이션 길이가 ${totalMin}분 ${totalSec}초로 설정되어 있습니다.\n\n고품질 대본생성은 최대 20분까지만 지원됩니다.\n길이를 20분 이하로 조정해주세요.`);
+                return;
+            }
+
+            setBtn('btn-start', true, '리서치 중...');
+            showPanel(2);
+            document.getElementById('research-output').innerHTML = '<span class="text-text-muted gen-pulse">🔍 AI가 주제를 리서치하고 있습니다... (약 10~15초)</span>';
+            document.getElementById('style-analysis-box').classList.add('hidden');
+
+            const startTime = Date.now();
+            const timerEl = document.getElementById('research-timer');
+            let _slowWarningShown = false;
+            const timerInterval = setInterval(() => {
+                const elapsed = Math.round((Date.now() - startTime) / 1000);
+                timerEl.textContent = `${elapsed}초 경과`;
+                // [v7.3.0] 100초 초과 시 통신 불안정 경고 메시지 표시
+                if (elapsed >= 100 && !_slowWarningShown) {
+                    _slowWarningShown = true;
+                    const warnDiv = document.createElement('div');
+                    warnDiv.id = 'research-slow-warning';
+                    warnDiv.className = 'mb-3 px-3 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-200 text-xs leading-relaxed flex items-center gap-1.5';
+                    warnDiv.innerHTML = '<span class="material-symbols-outlined text-[14px] text-amber-300 shrink-0">warning</span> Gemini API 통신이 불안정합니다. 시간이 오래 걸릴 수 있습니다.';
+                    document.getElementById('research-output').prepend(warnDiv);
+                }
+            }, 1000);
+
+            // [v7.3.0] 전체 타임아웃 350초 — fallback 체인 한 바퀴 + 여유
+            const _abortCtrl = new AbortController();
+            const _totalTimeout = setTimeout(() => _abortCtrl.abort(), 350000);
+
+            try {
+                const res = await fetch('/api/script_studio/research', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    signal: _abortCtrl.signal
+                });
+                clearTimeout(_totalTimeout);
+                const data = await res.json();
+                clearInterval(timerInterval);
+
+                if (data.success) {
+                    stateResearch = data.research || '';
+                    stateStyleAnalysis = data.style_analysis || '';
+                    stateSources = data.sources || [];
+
+                    document.getElementById('research-output').innerText = stripMd(stateResearch);
+                    const elapsed = Math.round((Date.now() - startTime) / 1000);
+                    timerEl.textContent = `✅ 완료 (${elapsed}초)`;
+
+                    // ⚠️ 실시간 웹 검색이 연결되지 않아 AI 내부 지식만으로 작성된 경우 경고 표시
+                    if (data.grounding_ok === false) {
+                        const warnHtml = `
+                            <div class="mb-3 p-3 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-100 text-xs leading-relaxed">
+                                <div class="flex items-start gap-2">
+                                    <span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5 text-amber-300">warning</span>
+                                    <div class="flex-1">
+                                        <div class="font-semibold mb-1 text-amber-200">실시간 웹 검색이 연결되지 않아, AI가 알고 있는 기존 지식으로 리서치를 작성했어요.</div>
+                                        <ul class="list-disc ml-4 space-y-0.5 text-amber-200/80">
+                                            <li>출처 링크가 없을 수 있습니다</li>
+                                            <li>최근 이슈·수치는 반영되지 않을 수 있어요</li>
+                                        </ul>
+                                        <div class="mt-1.5 text-amber-200/80">다음 단계로 진행하거나, <button onclick="startPipeline()" class="underline hover:text-amber-100">재시도</button>로 최신 검색을 다시 시도할 수 있습니다.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        document.getElementById('research-output').insertAdjacentHTML('afterbegin', warnHtml);
+                        timerEl.textContent = `⚠️ 출처 없음 (${elapsed}초)`;
+                    }
+
+                    // Show sources if available
+                    if (stateSources.length > 0) {
+                        let srcHtml = '<div class="mt-3 pt-3 border-t border-border-dark">';
+                        srcHtml += '<p class="text-[11px] text-text-muted mb-1.5">📎 참고 출처 (' + stateSources.length + '건)</p>';
+                        srcHtml += '<div class="flex flex-wrap gap-1.5">';
+                        stateSources.forEach(s => {
+                            const domain = new URL(s.url).hostname.replace('www.', '');
+                            srcHtml += `<a href="${s.url}" target="_blank" class="text-[10px] px-2 py-1 bg-blue-500/10 border border-blue-500/20 text-blue-300 rounded-full hover:bg-blue-500/20 transition-colors truncate max-w-[200px]" title="${s.title || s.url}">${domain}</a>`;
+                        });
+                        srcHtml += '</div></div>';
+                        document.getElementById('research-output').innerHTML += srcHtml;
+                    }
+
+                    if (stateStyleAnalysis) {
+                        document.getElementById('style-analysis-text').innerText = stripMd(stateStyleAnalysis);
+                        document.getElementById('style-analysis-box').classList.remove('hidden');
+                    }
+
+                    checkAiKeysStatus().then(() => {
+                        document.getElementById('ai-model-selector').classList.remove('hidden');
+                    });
+                    document.getElementById('btn-to-step3').classList.remove('hidden');
+                } else {
+                    // [v7.3.0] 백엔드 fallback 체인 전체 실패 시 통신 불안정 메시지
+                    const elapsed = Math.round((Date.now() - startTime) / 1000);
+                    timerEl.textContent = `❌ 실패 (${elapsed}초)`;
+                    const errMsg = data.error || '리서치 실패';
+                    const isApiUnstable = elapsed >= 60 || errMsg.includes('타임아웃') || errMsg.includes('연결') || errMsg.includes('503');
+                    if (isApiUnstable) {
+                        document.getElementById('research-output').innerHTML = `
+                            <div class="px-3 py-2.5 rounded-lg border border-red-500/40 bg-red-500/10 text-red-100 text-xs leading-relaxed">
+                                <div class="flex items-center gap-1.5 mb-1">
+                                    <span class="material-symbols-outlined text-[14px] text-red-300 shrink-0">warning</span>
+                                    <span class="font-semibold text-red-200">Gemini API 통신이 불안정하여 리서치 결과를 받지 못했습니다.</span>
+                                </div>
+                                <div class="text-red-200/70 ml-5">${errMsg}</div>
+                            </div>
+                            <button onclick="startPipeline()" class="mt-3 px-4 py-2 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[16px]">refresh</span> 재시도
+                            </button>`;
+                    } else {
+                        document.getElementById('research-output').innerHTML = `<span class="text-red-400">❌ ${errMsg}</span><br><button onclick="startPipeline()" class="mt-3 px-4 py-2 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">refresh</span> 재시도</button>`;
+                    }
+                }
+            } catch (err) {
+                clearInterval(timerInterval);
+                clearTimeout(_totalTimeout);
+                // [v7.3.0] AbortController 타임아웃 vs 일반 네트워크 오류 구분
+                if (err.name === 'AbortError') {
+                    const elapsed = Math.round((Date.now() - startTime) / 1000);
+                    timerEl.textContent = `⏱ 타임아웃 (${elapsed}초)`;
+                    document.getElementById('research-output').innerHTML = `
+                        <div class="px-3 py-2.5 rounded-lg border border-red-500/40 bg-red-500/10 text-red-100 text-xs leading-relaxed">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="material-symbols-outlined text-[14px] text-red-300 shrink-0">warning</span>
+                                <span class="font-semibold text-red-200">Gemini API 통신이 불안정하여 리서치 결과를 받지 못했습니다.</span>
+                            </div>
+                            <div class="text-red-200/70 ml-5">잠시 후 다시 시도해주세요.</div>
+                        </div>
+                        <button onclick="startPipeline()" class="mt-3 px-4 py-2 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[16px]">refresh</span> 재시도
+                        </button>`;
+                } else {
+                    document.getElementById('research-output').innerHTML = `<span class="text-red-400">❌ 네트워크 오류: ${err.message}</span><br><button onclick="startPipeline()" class="mt-3 px-4 py-2 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">refresh</span> 재시도</button>`;
+                }
+            }
+
+            setBtn('btn-start', false, '<span class="material-symbols-outlined text-[20px]">rocket_launch</span> 대본 생성 시작');
+        }
+
+        // [설계 의도] goStep3 (factcheck) 제거 — Research → Write 직통 파이프라인
+        // 이유 ①: 리서치에서 Google Grounding으로 이미 충분히 조사한 자료를 Factcheck가
+        //          다시 조사 → 불필요한 리소스 중복 소모
+        // 이유 ②: 근거 있는 실제 자료를 Factcheck가 "미검증"으로 오판단하는 오류 제거
+        //          (사용자가 잘못된 "검증 실패" 경고를 받는 문제 해소)
+
+        /* ───── STEP 3 → 4: Outline ───── */
+        // goStep4 (outline) removed — pipeline simplified
+
+        /* ───── STEP 2 → 3: Write Script ───── */
+        async function goStep5() {
+            showPanel(3);
+            const output = document.getElementById('final-script');
+            const payload = getPayload();
+            const ds = payload.duration_seconds || 60;
+            const expectedSec = ds <= 90 ? '20~40초' : ds <= 600 ? '60~120초' : ds <= 900 ? '120~180초' : '180~300초';
+            output.value = `✍️ 소재 정리 중...`;
+
+            // 실시간 타이머
+            const writeStartTime = Date.now();
+            const writeTimerEl = document.getElementById('script-info');
+            const writeTimer = setInterval(() => {
+                const elapsed = Math.round((Date.now() - writeStartTime) / 1000);
+                writeTimerEl.textContent = `집필 중… ${elapsed}초 경과`;
+            }, 1000);
+
+            try {
+                payload.research = stateResearch;
+                payload.style_analysis = stateStyleAnalysis;
+
+                // 아웃라인 단계: 리서치 압축 + 구조 설계 (gemini-2.5-flash, 최대 45초)
+                let outline = '';
+                try {
+                    const outlineAbort = new AbortController();
+                    const outlineTimeout = setTimeout(() => outlineAbort.abort(), 45000);
+                    const fcRes = await fetch('/api/script_studio/outline', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ...payload, sources: stateSources }),
+                        signal: outlineAbort.signal
+                    });
+                    clearTimeout(outlineTimeout);
+                    const fcData = await fcRes.json();
+                    if (fcData.success && fcData.outline) {
+                        outline = fcData.outline;
+                    }
+                } catch (_) { /* 아웃라인 실패/타임아웃 시 날것 리서치로 폴백 */ }
+
+                // [v5.9.5] 초안 단계 제거 — 아웃라인 후 바로 3.1 Pro 대본 작성
+                output.value = `✍️ 대본 작성 중... (예상 ${expectedSec})`;
+                payload.outline = outline;
+
+                // fallback 알림 타이머
+                // Gemini: 3.1-pro 300초 타임아웃 시점에 fallback
+                // Claude: fallback 없음 (단일 호출)
+                const _fallbackDelay = (_aiProvider === 'gemini') ? 305000 : 999999;
+                let _fallbackAlerted = false;
+                const _fallbackAlertTimer = setTimeout(() => {
+                    _fallbackAlerted = true;
+                    writeTimerEl.style.color = '#f59e0b';
+                    writeTimerEl.textContent = `⚠️ 통신 불안정으로 3.1 → 2.5-pro 전환 중… 잠시 더 기다려주세요`;
+                    output.value = `⚠️ Gemini 3.1 Pro 서버 응답 없음\n\nGemini 2.5 Pro로 전환하여 계속 집필 중입니다...\n품질이 다소 낮아질 수 있습니다.`;
+                }, _fallbackDelay);
+
+                const res = await fetch('/api/script_studio/write', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                clearTimeout(_fallbackAlertTimer);
+                const data = await res.json();
+                clearInterval(writeTimer);
+                writeTimerEl.style.color = '';
+
+                if (data.success) {
+                    output.value = stripMd(data.script || '');
+                    updateScriptInfo();
+                    const writeElapsed = Math.round((Date.now() - writeStartTime) / 1000);
+                    const infoEl = document.getElementById('script-info');
+                    const costStr = data.cost?.usd != null ? ` · $${data.cost.usd.toFixed(4)}` : '';
+                    const modelStr = data.model_used ? ` · ${data.model_used}` : '';
+                    infoEl.textContent = infoEl.textContent + ` · ✅ ${writeElapsed}초 소요${costStr}${modelStr}`;
+                    document.getElementById('btn-retry-script').classList.add('hidden');
+                    if (data.model_fallback) {
+                        alert('⚠️ Gemini 3.1 Pro 서버 통신 불가\n\nGemini 2.5 Pro로 전환하여 대본을 완성했습니다.\n현재 3.1 Pro 서버 과부하로 인한 일시적 현상이며, 품질이 다소 낮을 수 있습니다.');
+                    }
+                } else {
+                    const errMsg = data.error || '알 수 없는 오류';
+                    output.value = '❌ 집필 실패';
+                    document.getElementById('btn-retry-script').classList.remove('hidden');
+                    alert(`❌ 대본 집필 실패\n\n원인: ${errMsg}\n\n재시도 버튼을 눌러 다시 시도해주세요.`);
+                }
+            } catch (err) {
+                clearInterval(writeTimer);
+                const isTimeout = err.name === 'AbortError';
+                const errMsg = isTimeout ? '요청 시간 초과 (10분) — Gemini API 서버 과부하 가능성' : err.message;
+                output.value = '❌ ' + errMsg;
+                document.getElementById('btn-retry-script').classList.remove('hidden');
+                alert(`❌ 대본 집필 오류\n\n원인: ${errMsg}\n\n재시도 버튼을 눌러 다시 시도해주세요.`);
+            }
+        }
+
+        /* ───── Revision ───── */
+        async function requestRevision() {
+            const output = document.getElementById('final-script');
+            const script = output.value.trim();
+            if (!script) return;
+
+            setBtn('btn-revise', true, '퇴고 중...');
+
+            try {
+                const payload = getPayload();
+                payload.script = script;
+                payload.style_analysis = stateStyleAnalysis;
+                payload.research = stateResearch;
+
+                const res = await fetch('/api/script_studio/revise', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    output.value = stripMd(data.script || '');
+                    updateScriptInfo();
+                } else {
+                    alert(data.error || '퇴고 실패');
+                }
+            } catch (err) {
+                alert('네트워크 오류: ' + err.message);
+            }
+
+            setBtn('btn-revise', false, '<span class="material-symbols-outlined text-[18px]">refresh</span> 퇴고 요청');
+        }
+
+        /* ───── Utility ───── */
+        function updateScriptInfo() {
+            const text = document.getElementById('final-script').value;
+            const len = text.replace(/\s+/g, '').length;
+            const sec = Math.round(len / 5.5);
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            document.getElementById('script-info').textContent = `${len}자 · 약 ${m}분 ${s}초`;
+        }
+
+        function copyScript() {
+            const text = document.getElementById('final-script').value;
+            navigator.clipboard.writeText(text).then(() => alert('📋 대본이 복사되었습니다!'));
+        }
+
+        function sendToVideoCreate() {
+            const script = document.getElementById('final-script').value.trim();
+            if (!script) { alert('대본이 없습니다.'); return; }
+            // [embed 모드] iframe 내부 실행 시 부모 위자드로 postMessage 전송
+            if (window.parent !== window && location.search.indexOf('embed=1') !== -1) {
+                try {
+                    const _ratio = (typeof fmt !== 'undefined' && fmt === 'long') ? '16:9' : '9:16';
+                    window.parent.postMessage({ type: 'studio_script_done', script: script, ratio: _ratio }, '*');
+                    // 시각 피드백
+                    const _btn = event && event.target && event.target.closest ? event.target.closest('button') : null;
+                    if (_btn) {
+                        const _orig = _btn.innerHTML;
+                        _btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">check_circle</span> 위자드에 전달 완료!';
+                        _btn.disabled = true;
+                        setTimeout(function() { _btn.innerHTML = _orig; _btn.disabled = false; }, 2500);
+                    }
+                } catch(_e) { alert('위자드 전달 실패: ' + _e.message); }
+                return;
+            }
+            localStorage.setItem('studioScript', script);
+            window.location.href = '/video_create?v=' + Date.now();
+        }
+
+        /* ───── 대본 번역 ───── */
+        async function translateScript() {
+            const script = document.getElementById('final-script').value.trim();
+            if (!script || script.startsWith('✍️') || script.startsWith('❌')) {
+                alert('번역할 대본이 없습니다. 대본을 먼저 생성해주세요.');
+                return;
+            }
+            const lang = document.getElementById('translate-lang').value;
+            const btn = document.getElementById('btn-translate');
+            const resultBox = document.getElementById('translate-result-box');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">autorenew</span> 번역 중...';
+            resultBox.classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/script_studio/translate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ script, target_language: lang })
+                });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || '번역 실패');
+
+                document.getElementById('translated-script').value = data.script;
+                document.getElementById('translate-lang-label').innerText = `${lang} 번역본`;
+                resultBox.classList.remove('hidden');
+                resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch(e) {
+                alert('번역 오류: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">translate</span> 번역하기';
+            }
+        }
+
+        function copyTranslatedScript() {
+            const text = document.getElementById('translated-script').value;
+            navigator.clipboard.writeText(text).then(() => alert('📋 번역 대본이 복사되었습니다!'));
+        }
+
+        /* ───── YouTube Metadata Generation ───── */
+        let ytTagsData = [];
+        let ytTitlesData = [];
+        let selectedYtTitle = '';
+
+        async function generateYoutubeMetadata() {
+            const script = document.getElementById('final-script').value.trim();
+            if (!script || script.startsWith('✍️') || script.startsWith('❌')) {
+                alert('먼저 대본을 완성해주세요.');
+                return;
+            }
+
+            setBtn('btn-yt-meta', true, 'YouTube 최적화 생성 중...');
+            document.getElementById('yt-meta-result').classList.add('hidden');
+
+            try {
+                const payload = getPayload();
+                payload.script = script;
+
+                const res = await fetch('/api/script_studio/youtube_metadata', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    // Titles
+                    ytTitlesData = (data.titles || []).map(t => stripMd(t));
+                    selectedYtTitle = ytTitlesData[0] || '';
+                    const titlesEl = document.getElementById('yt-titles-list');
+                    titlesEl.innerHTML = '';
+                    ytTitlesData.forEach((title, i) => {
+                        const div = document.createElement('div');
+                        div.className = 'flex items-center gap-2 p-3 bg-background-dark rounded-xl border border-border-dark hover:border-red-500/50 cursor-pointer transition-all group' + (i === 0 ? ' border-green-500/50 bg-green-500/5' : '');
+                        div.dataset.titleIdx = i;
+                        div.onclick = () => {
+                            selectedYtTitle = title;
+                            // Update selection UI
+                            titlesEl.querySelectorAll('[data-title-idx]').forEach(d => {
+                                d.classList.remove('border-green-500/50', 'bg-green-500/5');
+                            });
+                            div.classList.add('border-green-500/50', 'bg-green-500/5');
+                            document.getElementById('selected-title-badge').classList.remove('hidden');
+                            navigator.clipboard.writeText(title);
+                        };
+                        div.innerHTML = `
+                            <span class="text-xs text-red-400 font-bold shrink-0">${i + 1}</span>
+                            <span class="text-sm text-slate-200 flex-1">${title}</span>
+                            <span class="material-symbols-outlined text-[16px] text-text-muted group-hover:text-white transition-colors">content_copy</span>
+                        `;
+                        titlesEl.appendChild(div);
+                    });
+                    document.getElementById('selected-title-badge').classList.remove('hidden');
+
+                    // Tags
+                    ytTagsData = data.tags || [];
+                    const tagsEl = document.getElementById('yt-tags-list');
+                    tagsEl.innerHTML = '';
+                    ytTagsData.forEach(tag => {
+                        const span = document.createElement('span');
+                        span.className = 'px-3 py-1.5 bg-blue-500/10 border border-blue-500/30 text-blue-300 rounded-full text-xs font-medium cursor-pointer hover:bg-blue-500/20 transition-colors';
+                        span.textContent = tag;
+                        span.onclick = () => {
+                            navigator.clipboard.writeText(tag);
+                            span.classList.add('bg-green-500/20', 'border-green-500/30', 'text-green-300');
+                            setTimeout(() => span.classList.remove('bg-green-500/20', 'border-green-500/30', 'text-green-300'), 800);
+                        };
+                        tagsEl.appendChild(span);
+                    });
+
+                    // Description
+                    document.getElementById('yt-description').value = data.description || '';
+
+                    document.getElementById('yt-meta-result').classList.remove('hidden');
+                } else {
+                    alert(data.error || 'YouTube 최적화 생성 실패');
+                }
+            } catch (err) {
+                alert('네트워크 오류: ' + err.message);
+            }
+
+            setBtn('btn-yt-meta', false, '<span class="material-symbols-outlined text-[20px]">tune</span> YouTube 최적화 생성 (제목 · 태그 · 설명)');
+        }
+
+        function copyTags() {
+            const text = ytTagsData.join(', ');
+            navigator.clipboard.writeText(text).then(() => alert('🏷️ 태그가 복사되었습니다!'));
+        }
+
+        function copyDescription() {
+            const text = document.getElementById('yt-description').value;
+            navigator.clipboard.writeText(text).then(() => alert('📄 영상 설명이 복사되었습니다!'));
+        }
+
+        function downloadMetadata() {
+            const title = selectedYtTitle || ytTitlesData[0] || '제목 미선택';
+            const tags = ytTagsData.join(', ');
+            const desc = (document.getElementById('yt-description').value || '').trim();
+
+            if (!title && !tags && !desc) {
+                alert('다운로드할 메타데이터가 없습니다.');
+                return;
+            }
+
+            // Build clean text (no markdown)
+            let content = '';
+            content += '[ 선택된 제목 ]\n';
+            content += title + '\n\n';
+            content += '[ 전체 제목 후보 ]\n';
+            ytTitlesData.forEach((t, i) => {
+                content += `${i + 1}. ${t}\n`;
+            });
+            content += '\n[ 추천 태그 ]\n';
+            content += tags + '\n\n';
+            content += '[ 영상 설명란 ]\n';
+            content += desc + '\n';
+
+            // Clean any remaining markdown
+            content = content.replace(/\*\*/g, '').replace(/^#{1,4}\s*/gm, '');
+
+            // Download as .txt — use server-side approach for pywebview compatibility
+            const safeName = title.replace(/[\\/:*?"<>|]/g, '').substring(0, 50).trim() || 'youtube_metadata';
+            const filename = `${safeName}_메타데이터.txt`;
+
+            const btn = document.getElementById('btn-download-metadata');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="material-symbols-outlined text-[20px] animate-spin">progress_activity</span> 파일 생성 중...';
+            }
+
+            fetch('/api/script_studio/save_metadata_local', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ filename: filename, text: content })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+                if (!data.success) {
+                    alert('파일 생성 실패: ' + (data.error || '알 수 없는 오류'));
+                }
+            })
+            .catch(err => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+                alert('네트워크 오류: ' + err.message);
+            });
+        }
+
+        /* ───── Benchmark Topic Extraction ───── */
+        async function extractTopicsFromBenchmark() {
+            const strategy = document.getElementById('benchmark-strategy-input').value.trim();
+            if (!strategy) {
+                alert('벤치마킹 전략을 먼저 붙여넣어주세요.');
+                document.getElementById('benchmark-strategy-input').focus();
+                return;
+            }
+            stateBenchmarkStrategy = strategy;
+
+            const btn = document.getElementById('btn-extract-topics');
+            const origHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> 주제 추출 중...';
+
+            try {
+                const res = await fetch('/api/script_studio/extract_topics', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ benchmark_strategy: strategy, format: fmt })
+                });
+                const data = await res.json();
+
+                if (data.success && data.topics && data.topics.length) {
+                    const listEl = document.getElementById('benchmark-topics-list');
+                    listEl.innerHTML = '';
+                    data.topics.forEach(t => {
+                        const card = document.createElement('div');
+                        card.className = 'flex items-start gap-3 p-3 bg-background-dark rounded-xl border border-border-dark hover:border-cyan-500/60 cursor-pointer transition-all group';
+                        card.onclick = () => {
+                            document.getElementById('topic-input').value = t.title;
+                            // Highlight selected
+                            listEl.querySelectorAll('div').forEach(d => d.classList.remove('border-cyan-500', 'bg-cyan-500/10'));
+                            card.classList.add('border-cyan-500', 'bg-cyan-500/10');
+                            // Scroll to topic section
+                            document.getElementById('topic-input').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        };
+                        card.innerHTML = `
+                            <span class="material-symbols-outlined text-[18px] text-cyan-400 mt-0.5 shrink-0 group-hover:text-cyan-300">lightbulb</span>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-white font-medium">${t.title}</p>
+                                <p class="text-[11px] text-text-muted mt-0.5 leading-relaxed">${t.reason || ''}</p>
+                            </div>
+                            <span class="material-symbols-outlined text-[14px] text-text-muted group-hover:text-white mt-0.5 shrink-0">arrow_forward</span>
+                        `;
+                        listEl.appendChild(card);
+                    });
+                    document.getElementById('benchmark-topics').classList.remove('hidden');
+                } else {
+                    alert(data.error || '주제 추출 실패. 다시 시도해주세요.');
+                }
+            } catch (err) {
+                alert('네트워크 오류: ' + err.message);
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = origHTML;
+        }
+
+        /* ───── Topic Suggestion ───── */
+        async function suggestTopics() {
+            const channelDesc = document.getElementById('channel-desc-input').value.trim();
+            if (!channelDesc) {
+                alert('채널 설명을 먼저 입력해주세요. (어떤 채널인지, 방향은 무엇인지)');
+                document.getElementById('channel-desc-input').focus();
+                return;
+            }
+
+            // Save to localStorage
+            localStorage.setItem('studioChannelDesc', channelDesc);
+
+            const btn = document.getElementById('btn-suggest');
+            const origHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined text-[14px] animate-spin">progress_activity</span> 추천 중...';
+
+            try {
+                const res = await fetch('/api/script_studio/suggest_topics', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        channel_description: channelDesc,
+                        format: fmt
+                    })
+                });
+                const data = await res.json();
+
+                if (data.success && data.topics && data.topics.length) {
+                    const listEl = document.getElementById('topic-suggestions-list');
+                    listEl.innerHTML = '';
+                    data.topics.forEach(t => {
+                        const card = document.createElement('div');
+                        card.className = 'flex items-start gap-3 p-3 bg-background-dark rounded-xl border border-border-dark hover:border-violet-500/50 cursor-pointer transition-all group';
+                        card.onclick = () => {
+                            document.getElementById('topic-input').value = t.title;
+                            // Highlight selected
+                            listEl.querySelectorAll('div').forEach(d => d.classList.remove('border-violet-500', 'bg-violet-500/10'));
+                            card.classList.add('border-violet-500', 'bg-violet-500/10');
+                        };
+                        card.innerHTML = `
+                            <span class="material-symbols-outlined text-[18px] text-violet-400 mt-0.5 shrink-0 group-hover:text-violet-300">lightbulb</span>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-white font-medium">${t.title}</p>
+                                <p class="text-[11px] text-text-muted mt-0.5 leading-relaxed">${t.reason || ''}</p>
+                            </div>
+                            <span class="material-symbols-outlined text-[14px] text-text-muted group-hover:text-white mt-0.5 shrink-0">arrow_forward</span>
+                        `;
+                        listEl.appendChild(card);
+                    });
+                    document.getElementById('topic-suggestions').classList.remove('hidden');
+                } else {
+                    alert(data.error || '주제 추천 실패');
+                }
+            } catch (err) {
+                alert('네트워크 오류: ' + err.message);
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = origHTML;
+        }
+
+        /* ───── Init ───── */
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('dur-min').addEventListener('input', updateCharTarget);
+            document.getElementById('dur-sec').addEventListener('input', updateCharTarget);
+            document.getElementById('final-script')?.addEventListener('input', updateScriptInfo);
+            updateCharTarget();
+
+            // Restore channel description from localStorage
+            const savedDesc = localStorage.getItem('studioChannelDesc');
+            if (savedDesc) {
+                document.getElementById('channel-desc-input').value = savedDesc;
+            }
+            // Auto-save channel description on blur
+            document.getElementById('channel-desc-input').addEventListener('blur', () => {
+                const v = document.getElementById('channel-desc-input').value.trim();
+                if (v) localStorage.setItem('studioChannelDesc', v);
+            });
+        });
+    </script>
+<script>
+    fetch('/api/ping', {method:'POST'});
+    setInterval(() => fetch('/api/ping', {method:'POST'}), 300000);
+</script>
+</body>
+
+</html>

@@ -1,0 +1,488 @@
+{# [community-v1] 공통 사이드바 — TubeUp 기존 페이지(video_create.html, mypage.html 등)와 100% 동일하게 통일.
+   parent template 가 다음 변수를 제공해야 함:
+     - user_info (dict or None)
+     - community_nickname (str or None)
+     - remaining_days (int, default 0)
+     - plan_info (dict or None)
+     - active_menu — 'community' (광장 활성) 또는 다른 값
+   사이드바 정확한 모양은 video_create.html line 162-298 참조. #}
+<aside
+    class="w-64 bg-sidebar-dark border-r border-border-dark hidden lg:flex flex-col h-screen fixed left-0 top-0 z-50 overflow-y-auto">
+    <div class="p-6 flex items-center gap-3">
+        <div
+            class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-hover text-white shadow-lg shadow-primary/20">
+            <span class="material-symbols-outlined text-[24px]">trending_up</span>
+        </div>
+        <div>
+            <h1 class="text-xl font-bold tracking-tight text-white leading-none">Tube-Up</h1>
+            <span class="text-xs text-text-muted font-medium block leading-tight mt-1">유튜브 떡상 영상 발굴<br>프로 분석
+                도구</span>
+        </div>
+    </div>
+
+    <div class="px-4 py-2">
+        <!-- User Profile Card -->
+        <div class="bg-card-dark rounded-xl p-3 border border-border-dark flex items-center gap-3 mb-6">
+            <div class="h-10 w-10 rounded-full bg-slate-700 overflow-hidden ring-2 ring-primary/20">
+                <img alt="User Avatar" class="h-full w-full object-cover"
+                    src="{{ user_info.picture if user_info else 'https://ui-avatars.com/api/?name=Guest&background=random' }}" />
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <p class="text-sm font-bold text-white truncate flex-1 min-w-0">{{ community_nickname or (user_info.name if user_info else '게스트') }}</p>
+                    {% if user_info %}
+                    {# [community-v1] 닉네임 변경 버튼 — 작은 연필 아이콘 #}
+                    <button onclick="openNicknameEditor()" class="text-text-muted hover:text-primary transition-colors flex-none" title="닉네임 변경" aria-label="닉네임 변경">
+                        <span class="material-symbols-outlined" style="font-size:14px;">edit</span>
+                    </button>
+                    {% endif %}
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                    <p class="text-xs text-text-muted truncate">
+                        {% if remaining_days and remaining_days > 0 %}{% if plan_info and plan_info.plan == 'creator' %}크리에이터{% elif plan_info and plan_info.plan == 'trial' %}크리에이터 체험{% else %}프리미엄{% endif %} (D-{{ remaining_days }}){% else %}무료 플랜{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {% if user_info %}
+        {# [community-v1] 닉네임 변경 모달 — 사이드바 어디서든 ✏ 클릭 시 표시 #}
+        <div id="nicknameEditModal" class="fixed inset-0 hidden z-[200] items-center justify-center" style="background:rgba(0,0,0,.7);backdrop-filter:blur(4px);">
+            <div style="background:var(--bg-modal);border:1px solid var(--border-main);border-radius:12px;padding:24px;max-width:440px;width:90%;box-shadow:var(--shadow-modal);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                    <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--text-heading);">닉네임 변경</h3>
+                    <button onclick="closeNicknameEditor()" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:20px;line-height:1;padding:4px 8px;">×</button>
+                </div>
+
+                {% if community_nickname %}
+                <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">
+                    현재 닉네임: <b style="color:var(--text-heading);">{{ community_nickname }}</b>
+                </div>
+                {% else %}
+                <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">
+                    아직 닉네임을 설정하지 않았어요. 처음 설정해보세요!
+                </div>
+                {% endif %}
+
+                <input id="nicknameEditInput" type="text" maxlength="15" placeholder="새 닉네임 (한글 2~10자 / 영문 3~15자)"
+                    style="width:100%;padding:11px 14px;border:1px solid var(--border-main);background:var(--bg-input);color:var(--text-main);border-radius:8px;font-size:14px;outline:none;" />
+
+                <div id="nicknameEditMsg" style="font-size:12.5px;margin-top:8px;color:var(--text-muted);min-height:18px;"></div>
+
+                {# [community-v1] 닉네임 정책 안내 (자유 변경) #}
+                <div style="margin-top:14px;padding:11px 13px;background:var(--bg-elevated);border-radius:8px;font-size:12px;color:var(--text-muted);line-height:1.55;">
+                    <div style="display:flex;gap:6px;align-items:flex-start;">
+                        <span class="material-symbols-outlined" style="font-size:16px;color:var(--text-muted);flex:none;">info</span>
+                        <div>
+                            <b style="color:var(--text-heading);">닉네임 정책</b><br>
+                            • 닉네임은 <b style="color:#16a34a;">언제든 자유롭게 변경</b> 가능합니다<br>
+                            • 옛 글의 작성자 이름은 그 시점 닉네임으로 유지됩니다<br>
+                            • 형식: 한글 2~10자 / 영문·숫자·_ 3~15자<br>
+                            • 운영자/관리자 등 도용 닉네임은 불가
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px;">
+                    <button onclick="closeNicknameEditor()" style="padding:9px 16px;background:var(--bg-elevated);border:1px solid var(--border-main);color:var(--text-main);border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer;">취소</button>
+                    <button onclick="saveNickname()" id="saveNicknameBtn" style="padding:9px 18px;background:#FF0000;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer;">저장</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+        /* [community-v1] 닉네임 변경 모달 — 사이드바에서 ✏ 클릭 시 호출 */
+        function openNicknameEditor() {
+            const modal = document.getElementById('nicknameEditModal');
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+            const input = document.getElementById('nicknameEditInput');
+            input.value = '';
+            input.focus();
+            document.getElementById('nicknameEditMsg').textContent = '';
+            document.getElementById('nicknameEditMsg').style.color = 'var(--text-muted)';
+        }
+        function closeNicknameEditor() {
+            const modal = document.getElementById('nicknameEditModal');
+            modal.classList.add('hidden');
+            modal.style.display = 'none';
+        }
+        async function saveNickname() {
+            const input = document.getElementById('nicknameEditInput');
+            const msg = document.getElementById('nicknameEditMsg');
+            const btn = document.getElementById('saveNicknameBtn');
+            const nick = input.value.trim();
+            if (!nick) { msg.textContent = '닉네임을 입력하세요.'; msg.style.color = '#ef4444'; return; }
+            btn.disabled = true; btn.style.opacity = '0.6';
+            try {
+                const res = await fetch('/api/community/nickname', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({nickname: nick}),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    msg.textContent = '✅ 닉네임이 저장됐어요. 새로고침합니다…';
+                    msg.style.color = '#16a34a';
+                    setTimeout(() => location.reload(), 800);
+                } else {
+                    msg.textContent = '❌ ' + (data.error || '저장 실패');
+                    msg.style.color = '#ef4444';
+                    btn.disabled = false; btn.style.opacity = '1';
+                }
+            } catch (e) {
+                msg.textContent = '❌ 서버 오류';
+                msg.style.color = '#ef4444';
+                btn.disabled = false; btn.style.opacity = '1';
+            }
+        }
+        </script>
+        {% endif %}
+
+        <nav class="space-y-1">
+            <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                href="/">
+                <span
+                    class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">search</span>
+                검색 엔진
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                href="/mypage">
+                <span
+                    class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">folder_special</span>
+                마이페이지
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                href="/pricing">
+                <span
+                    class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">diamond</span>
+                요금제 / 업그레이드
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                href="/manual">
+                <span
+                    class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">menu_book</span>
+                사용 가이드
+            </a>
+            {# [community-v1] AI 영상 생성 — 다른 페이지(mypage 등)와 동일하게 ai-sidebar-magic 강조 #}
+            <a class="ai-sidebar-magic flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-white rounded-lg transition-all group relative overflow-hidden"
+                href="/video_create">
+                <span class="material-symbols-outlined text-[22px] text-white drop-shadow">auto_awesome_motion</span>
+                <span class="relative z-10">AI 영상 생성</span> </a>
+            <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                href="/benchmark">
+                <span
+                    class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">travel_explore</span>
+                해외영상 벤치마킹 </a>
+            <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                href="/manual#sec-5">
+                <span
+                    class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">key</span>
+                API 키 발급 가이드
+            </a>
+            {# [community-v1] 튜브업 광장 — 광장/자랑방/글상세/글작성/강사프로필 페이지에서 활성 #}
+            <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium {% if active_menu == 'community' %}text-white bg-primary/10 rounded-lg border border-primary/20{% else %}text-text-muted hover:text-white rounded-lg hover:bg-white/5{% endif %} transition-colors group"
+                href="/community">
+                <span class="material-symbols-outlined text-[20px] {% if active_menu == 'community' %}text-primary{% else %}group-hover:text-primary{% endif %} transition-colors">forum</span>
+                튜브업 광장
+                {% if active_menu != 'community' %} {% endif %}
+            </a>
+            {# [community-v1] 관리자 메뉴 — admin 만 노출 (kgb8905 / is_admin=true) #}
+            {# [v5.4.5] active_menu == 'admin' 일 때 강조 (다른 메뉴와 동일한 활성 스타일) #}
+            {% if user_info and user_info.email and (user_info.email|lower == 'kgb8905@gmail.com') %}
+            <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium {% if active_menu == 'admin' %}text-white bg-primary/10 rounded-lg border border-primary/20{% else %}text-text-muted hover:text-white rounded-lg hover:bg-white/5{% endif %} transition-colors group" href="/admin/community">
+                <span class="material-symbols-outlined text-[20px] {% if active_menu == 'admin' %}text-primary{% else %}group-hover:text-primary{% endif %} transition-colors">shield</span>
+                운영자 대시보드
+            </a>
+            {% endif %}
+            <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                href="/notices">
+                <span
+                    class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">campaign</span>
+                공지사항
+            </a>
+            <div class="pt-4 mt-4 border-t border-border-dark">
+                {% if user_info %}
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/logout">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">logout</span>
+                    로그아웃
+                </a>
+                {% else %}
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group"
+                    href="/login">
+                    <span
+                        class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">login</span>
+                    로그인
+                </a>
+                {% endif %}
+
+                <div class="flex items-center gap-3 px-3 py-2.5 mt-2">
+                    <span class="material-symbols-outlined text-[20px] text-text-muted">dark_mode</span>
+                    <span class="text-sm font-medium text-text-muted" id="theme-label">다크 모드</span>
+                    <button class="theme-toggle ml-auto" onclick="toggleTheme()" title="테마 전환" aria-label="테마 전환">
+                        <div class="toggle-thumb">
+                            <span class="icon-sun">☀️</span>
+                            <span class="icon-moon">🌙</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <div class="mt-auto p-4 border-t border-border-dark">
+        <div class="bg-card-dark rounded-xl p-4 border border-border-dark">
+            <div class="flex justify-between items-end mb-2">
+                <span class="text-xs font-semibold text-text-muted" id="usage-label-text">API 사용량</span>
+                <span id="usage-text-percent" class="text-xs font-bold text-primary">0%</span>
+            </div>
+            <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden mb-2">
+                <div id="usage-fill"
+                    class="h-full bg-gradient-to-r from-primary to-primary-light w-[0%] rounded-full transition-all duration-500">
+                </div>
+            </div>
+            <div class="flex justify-between items-center text-[10px] text-text-muted mb-1">
+                <span id="usage-text">0 / 0</span>
+            </div>
+            <p class="text-xs font-bold text-blue-400 mb-2 flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">schedule</span>
+                매일 오후 5시(KST) 리셋
+            </p>
+            {# [community-v1] 키 지갑 모달 — 다른 페이지와 동일 작동 #}
+            <button onclick="openKeyWallet()"
+                class="w-full py-2 text-xs font-medium text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[14px]">key</span> 키 지갑
+            </button>
+        </div>
+    </div>
+</aside>
+
+{# [community-v1] 저장된 API 키 — usage 표시용 (다른 페이지와 동일하게 hidden input) #}
+<input type="hidden" id="api-key" value="{{ saved_api_key or '' }}" />
+
+{# [community-v1] 키 지갑 모달 — video_create.html 의 패턴 그대로 복사 (사이트 전체 통일) #}
+<style>
+.modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,.7); backdrop-filter: blur(4px);
+    z-index: 1000; display: flex; align-items: center; justify-content: center;
+}
+.modal-overlay.hidden { display: none; }
+.modal-content {
+    background: var(--bg-modal, #1a1a24);
+    border: 1px solid var(--border-main, #2d2d3b);
+    border-radius: 12px; padding: 24px;
+    width: 90%; max-width: 500px;
+    color: var(--text-main, #f8fafc);
+    box-shadow: var(--shadow-modal, 0 20px 60px rgba(0,0,0,0.5));
+}
+</style>
+<div id="key-wallet-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <h3 class="text-2xl font-bold mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-3xl">key</span> API 키 지갑
+        </h3>
+        <p class="text-sm text-text-muted mb-4">여러 API 키를 등록하여 일일 한도를 넘어 사용하세요.</p>
+        <div id="key-list" class="flex flex-col gap-2 mb-4 max-h-60 overflow-y-auto pr-1"></div>
+        <div class="flex px-1 mb-4">
+            <input type="text" id="new-api-key" placeholder="새 API 키 붙여넣기 (AIza...)"
+                class="flex-1 bg-card-dark border border-border-dark rounded-l-lg px-3 py-2 text-xs text-white focus:ring-1 focus:ring-primary placeholder-text-muted" />
+            <button onclick="addApiKey()"
+                class="px-3 py-2 rounded-r-lg text-xs font-bold bg-primary hover:bg-primary-hover text-white transition-colors">추가</button>
+        </div>
+        <div class="flex justify-end pt-2 border-t border-border-dark">
+            <button onclick="closeKeyWallet()"
+                class="px-4 py-2 rounded-lg text-xs font-medium text-text-muted hover:text-white hover:bg-white/5 transition-colors">닫기</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* [community-v1] 키 지갑 + API 사용량 — video_create.html 과 동일 로직 (사이트 전체 통일) */
+function openKeyWallet() { document.getElementById('key-wallet-modal').classList.remove('hidden'); loadKeys(); }
+function closeKeyWallet() { document.getElementById('key-wallet-modal').classList.add('hidden'); }
+
+async function loadKeys() {
+    const list = document.getElementById('key-list');
+    list.innerHTML = '<p class="text-xs text-text-muted text-center py-4">로딩 중...</p>';
+    try {
+        const res = await fetch('/api/keys');
+        const data = await res.json();
+        const details = data.key_details || [];
+        const sysKey = data.system_key;
+        let html = '';
+        if (sysKey) {
+            const sysPercent = Math.min((sysKey.usage / sysKey.limit) * 100, 100).toFixed(1);
+            let sysBadgeColor = 'bg-green-500/20 text-green-400'; let sysBadgeText = '활성'; let sysBarColor = 'bg-purple-500';
+            if (sysKey.is_exhausted) { sysBadgeColor = 'bg-red-500/20 text-red-400'; sysBadgeText = '소진'; sysBarColor = 'bg-red-500'; }
+            html += `
+            <div class="bg-gradient-to-r from-purple-900/30 to-slate-800/50 p-3 rounded-xl border border-purple-500/30 flex flex-col gap-2 relative overflow-hidden shrink-0 mb-2">
+                <div class="flex justify-between items-center z-10 w-full">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-purple-400 text-[18px]">shield</span>
+                        <span class="font-bold text-sm text-white">시스템 키</span>
+                    </div>
+                    <span class="text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-wider ${sysBadgeColor}">${sysBadgeText}</span>
+                </div>
+                <div class="flex items-center gap-2 z-10">
+                    <div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${sysBarColor}" style="width: ${sysPercent}%"></div>
+                    </div>
+                    <span class="text-xs text-slate-400 font-mono whitespace-nowrap">${sysKey.usage.toLocaleString()} / ${sysKey.limit.toLocaleString()}</span>
+                </div>
+            </div>`;
+        }
+        if (details.length === 0 && !sysKey) {
+            list.innerHTML = '<p class="text-xs text-text-muted text-center py-4">저장된 키가 없습니다.</p>';
+            return;
+        }
+        list.innerHTML = html + details.map(k => {
+            const masked = k.key ? '*'.repeat(Math.max(4, k.key.length - 4)) + k.key.substring(k.key.length - 4) : '***';
+            let badgeColor = 'bg-slate-700 text-slate-300'; let badgeText = '대기'; let barColor = 'bg-slate-500';
+            if (k.is_active) { badgeColor = 'bg-green-500/20 text-green-400'; badgeText = '활성'; barColor = 'bg-green-500'; }
+            else if (k.is_exhausted) { badgeColor = 'bg-red-500/20 text-red-400'; badgeText = '소진'; barColor = 'bg-red-500'; }
+            const percent = Math.min((k.usage / 10000) * 100, 100);
+            return `
+            <div class="bg-slate-800/50 p-2 rounded-lg border border-border-dark flex flex-col gap-1.5 relative overflow-hidden group shrink-0">
+                <div class="flex justify-between items-center z-10 w-full">
+                    <span class="font-mono text-sm text-white font-bold truncate pr-2">${masked}</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <span class="text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-wider ${badgeColor} mr-1">${badgeText}</span>
+                        ${!k.is_active ? `<button onclick="selectApiKey('${k.key}')" class="p-1 px-2 text-[10px] bg-primary/20 hover:bg-primary/40 text-primary border border-primary/30 rounded font-bold transition-colors" title="이 키 사용">사용</button>` : ''}
+                        <button onclick="removeApiKey('${k.key}')" class="p-1.5 bg-slate-900/80 rounded hover:text-red-400 text-text-muted hover:bg-slate-800 transition-all border border-border-dark flex items-center justify-center" title="삭제">
+                            <span class="material-symbols-outlined text-[14px]">delete</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 z-10">
+                    <div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${barColor}" style="width: ${percent}%"></div>
+                    </div>
+                    <span class="text-xs text-slate-400 font-mono">${k.usage.toLocaleString()}</span>
+                </div>
+            </div>`;
+        }).join('');
+    } catch (e) { list.innerHTML = '<p class="text-xs text-red-400 text-center">키 로드 실패</p>'; }
+}
+
+async function addApiKey() {
+    const input = document.getElementById('new-api-key');
+    const key = input.value.trim();
+    if (!key) return;
+    const addBtn = document.querySelector('#key-wallet-modal button[onclick="addApiKey()"]');
+    const origText = addBtn ? addBtn.textContent : '';
+    if (addBtn) { addBtn.textContent = '확인 중...'; addBtn.disabled = true; }
+    try {
+        const vRes = await fetch('/api/validate_youtube_key', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({api_key: key}) });
+        const vData = await vRes.json();
+        if (!vData.valid) {
+            alert('✗ ' + (vData.error || '유효하지 않은 키'));
+            if (addBtn) { addBtn.textContent = origText; addBtn.disabled = false; }
+            return;
+        }
+        const res = await fetch('/api/keys', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({api_key: key}) });
+        const d = await res.json();
+        if (d.status === 'success') {
+            input.value = '';
+            loadKeys(); updateUsage();
+        } else { alert(d.error || '키 저장 실패'); }
+    } catch (e) { alert('키 추가 오류'); }
+    if (addBtn) { addBtn.textContent = origText; addBtn.disabled = false; }
+}
+async function removeApiKey(key) {
+    if (!confirm('이 키를 삭제하시겠습니까?')) return;
+    try {
+        const res = await fetch('/api/keys', { method:'DELETE', headers:{'Content-Type':'application/json'}, body: JSON.stringify({api_key: key}) });
+        const d = await res.json();
+        if (d.status === 'success') { loadKeys(); updateUsage(); } else alert(d.error);
+    } catch (e) { alert('키 삭제 오류'); }
+}
+async function selectApiKey(key) {
+    try {
+        const res = await fetch('/api/keys/select', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({api_key: key}) });
+        const d = await res.json();
+        if (d.status === 'success') {
+            loadKeys();
+            const apiKeyEl = document.getElementById('api-key');
+            if (apiKeyEl) apiKeyEl.value = key;
+            updateUsage();
+        } else { alert(d.error || '키 선택 오류'); }
+    } catch (e) { alert('키 선택 통신 오류'); }
+}
+async function updateUsage() {
+    const apiKeyEl = document.getElementById('api-key');
+    const apiKey = apiKeyEl ? apiKeyEl.value : '';
+    if (!apiKey) return;
+    try {
+        const res = await fetch('/get_usage?api_key=' + encodeURIComponent(apiKey) + '&_t=' + Date.now());
+        const data = await res.json();
+        if (data.current_usage !== undefined) {
+            const limit = data.limit || 2500;
+            const percent = Math.min((data.current_usage / limit) * 100, 100).toFixed(1);
+            const fill = document.getElementById('usage-fill');
+            if (fill) {
+                fill.style.width = percent + '%';
+                fill.classList.remove('bg-gradient-to-r', 'from-primary', 'to-primary-light');
+                if (percent > 90) fill.style.backgroundColor = '#e74c3c';
+                else if (percent > 50) fill.style.backgroundColor = '#f39c12';
+                else fill.style.backgroundColor = '#2ecc71';
+            }
+            const usageText = document.getElementById('usage-text');
+            if (usageText) usageText.innerText = `${data.current_usage.toLocaleString()} / ${limit.toLocaleString()}`;
+            const percentText = document.getElementById('usage-text-percent');
+            if (percentText) percentText.innerText = `${percent}%`;
+            const label = document.getElementById('usage-label-text');
+            if (label) label.innerText = (data.type === 'system') ? '시스템 할당량' : 'API 키 사용량';
+        }
+    } catch (e) { /* ignore */ }
+}
+// 페이지 로드 시 자동 갱신
+updateUsage();
+</script>
+
+{# [community-v1] AI 영상 생성 강조 효과 — 다른 페이지와 동일 (v5.1.8 기존 스타일 그대로) #}
+<style>
+.ai-sidebar-magic {
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+    background-size: 200% 200%;
+    animation: aiSidebarShine 4s ease-in-out infinite;
+    box-shadow: 0 0 18px rgba(168, 85, 247, 0.45), 0 4px 12px rgba(99, 102, 241, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.ai-sidebar-magic:hover {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 0 28px rgba(236, 72, 153, 0.6), 0 6px 18px rgba(168, 85, 247, 0.4);
+    filter: brightness(1.08);
+}
+@keyframes aiSidebarShine {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+.ai-sidebar-magic::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    animation: aiSidebarSweep 3.5s ease-in-out infinite;
+}
+@keyframes aiSidebarSweep {
+    0%, 100% { left: -100%; }
+    50% { left: 100%; }
+}
+</style>
+
+{# 공통 toggleTheme 함수 — 모든 community 페이지가 동일 사용 #}
+<script>
+function toggleTheme() {
+    const html = document.documentElement;
+    const goingDark = !html.classList.contains('dark');
+    html.classList.toggle('dark', goingDark);
+    localStorage.setItem('theme', goingDark ? 'dark' : 'light');
+    const label = document.getElementById('theme-label');
+    if (label) label.textContent = goingDark ? '다크 모드' : '라이트 모드';
+}
+</script>

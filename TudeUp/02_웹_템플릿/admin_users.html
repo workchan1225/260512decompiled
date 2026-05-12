@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TubeUp 관리자 - 사용자 관리</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0f1a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a78bfa, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .header-actions a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.2s;
+        }
+        .header-actions a:hover {
+            color: #e2e8f0;
+            border-color: rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            padding: 24px 32px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(30,30,50,0.9), rgba(25,25,45,0.9));
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-card .stat-number {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a78bfa, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-card.premium .stat-number {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-card.creator .stat-number {
+            background: linear-gradient(135deg, #f87171, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-card.free .stat-number {
+            background: linear-gradient(135deg, #94a3b8, #64748b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-card.online .stat-number {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-card.online {
+            border-color: rgba(52,211,153,0.2);
+        }
+        .stat-card.online-local .stat-number {
+            background: linear-gradient(135deg, #a78bfa, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-card.online-local {
+            border-color: rgba(167,139,250,0.25);
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .online-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #34d399;
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+        .online-dot-local {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #a78bfa;
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+        .stat-card .stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* Controls */
+        .controls {
+            padding: 20px 32px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            background: rgba(30,30,50,0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 10px 16px;
+            color: #e2e8f0;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-input:focus {
+            border-color: #a78bfa;
+        }
+        .search-input::placeholder { color: #64748b; }
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(30,30,50,0.8);
+            color: #94a3b8;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .filter-btn:hover { border-color: rgba(255,255,255,0.2); color: #e2e8f0; }
+        .filter-btn.active {
+            background: rgba(167,139,250,0.15);
+            border-color: #a78bfa;
+            color: #a78bfa;
+        }
+        .refresh-btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(167,139,250,0.3);
+            background: rgba(167,139,250,0.1);
+            color: #a78bfa;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .refresh-btn:hover {
+            background: rgba(167,139,250,0.2);
+        }
+        .refresh-btn .material-symbols-outlined { font-size: 16px; }
+
+        /* Table */
+        /* [v5.1.9] 좌우 스크롤바를 표 위에도 두기 — 좌우 스크롤 보려고 페이지 끝까지 내릴 필요 X.
+           구조: outer-wrapper(padding) > top-hscroll(sticky 상단, 14px 높이만 가짐) + table-container(실제 가로 스크롤). */
+        .table-outer-wrapper {
+            padding: 0 32px 32px;
+        }
+        .top-hscroll {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            overflow-x: scroll;
+            overflow-y: hidden;
+            height: 14px;
+            background: rgba(10, 10, 25, 0.97);
+            backdrop-filter: blur(6px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            margin-bottom: 4px;
+        }
+        .top-hscroll::-webkit-scrollbar { height: 14px; }
+        .top-hscroll::-webkit-scrollbar-thumb {
+            background: rgba(167, 139, 250, 0.45);
+            border-radius: 7px;
+        }
+        .top-hscroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(167, 139, 250, 0.7);
+        }
+        .top-hscroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        #hscroll-spacer { height: 1px; }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(20,20,40,0.6);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        thead th {
+            background: rgba(30,30,55,0.9);
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.2s;
+        }
+        thead th:hover { color: #a78bfa; }
+        thead th .sort-icon { font-size: 14px; vertical-align: middle; }
+        tbody tr {
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            transition: background 0.15s;
+        }
+        tbody tr:hover { background: rgba(167,139,250,0.04); }
+        tbody td {
+            padding: 12px 16px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .badge-free { background: rgba(100,116,139,0.15); color: #94a3b8; }
+        .badge-premium { background: rgba(251,191,36,0.15); color: #fbbf24; }
+        .badge-creator { background: rgba(248,113,113,0.15); color: #f87171; }
+        .badge-monthly { background: rgba(96,165,250,0.12); color: #60a5fa; font-weight: 500; }
+        .badge-yearly { background: rgba(52,211,153,0.12); color: #34d399; font-weight: 500; }
+        .badge-trial { background: rgba(167,139,250,0.15); color: #a78bfa; font-weight: 500; }
+
+        /* Renew status */
+        .renew-active { color: #34d399; }
+        .renew-cancelled { color: #f87171; }
+
+        /* API key badges */
+        .api-yes { display:inline-flex; align-items:center; gap:3px; color:#34d399; font-size:12px; font-weight:600; }
+        .api-no  { display:inline-flex; align-items:center; gap:3px; color:#475569; font-size:12px; }
+
+        /* Remaining days bar */
+        .days-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .days-bar .bar {
+            width: 60px;
+            height: 4px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .days-bar .bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+        .days-bar .bar-fill.good { background: #34d399; }
+        .days-bar .bar-fill.warning { background: #fbbf24; }
+        .days-bar .bar-fill.danger { background: #f87171; }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #64748b;
+        }
+        .loading .spinner {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+            font-size: 32px;
+            color: #a78bfa;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Empty */
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #64748b;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header { padding: 12px 16px; }
+            .stats-grid { padding: 16px; gap: 10px; }
+            .controls { padding: 12px 16px; }
+            .table-outer-wrapper { padding: 0 16px 16px; }
+        }
+
+        /* Chart Section */
+        .chart-section {
+            padding: 24px 32px 0;
+        }
+        .chart-card {
+            background: linear-gradient(135deg, rgba(30,30,50,0.9), rgba(25,25,45,0.9));
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 20px 24px;
+        }
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .chart-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+        .chart-period-btns {
+            display: flex;
+            gap: 6px;
+        }
+        .period-btn {
+            padding: 5px 12px;
+            border-radius: 7px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(30,30,50,0.8);
+            color: #94a3b8;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .period-btn:hover { color: #e2e8f0; border-color: rgba(255,255,255,0.2); }
+        .period-btn.active {
+            background: rgba(167,139,250,0.15);
+            border-color: #a78bfa;
+            color: #a78bfa;
+        }
+        .chart-wrap {
+            position: relative;
+            height: 220px;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="header">
+        <h1>👥 사용자 관리</h1>
+        <div class="header-actions">
+            <a href="/admin_chat">💬 채팅 관리</a>
+            <a href="/admin_logout">🚪 로그아웃</a>
+        </div>
+    </div>
+
+    <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" id="stat-total">-</div>
+            <div class="stat-label">전체 사용자</div>
+        </div>
+        <div class="stat-card premium">
+            <div class="stat-number" id="stat-premium">-</div>
+            <div class="stat-label">프리미엄</div>
+        </div>
+        <div class="stat-card creator">
+            <div class="stat-number" id="stat-creator">-</div>
+            <div class="stat-label">크리에이터</div>
+            <div id="stat-creator-detail" style="font-size:11px;color:#94a3b8;margin-top:4px;"></div>
+        </div>
+        <div class="stat-card free">
+            <div class="stat-number" id="stat-free">-</div>
+            <div class="stat-label">무료 회원</div>
+        </div>
+        <div class="stat-card online">
+            <div class="stat-number" id="stat-online-web">-</div>
+            <div class="stat-label"><span class="online-dot"></span>실시간 접속 (웹)</div>
+        </div>
+        <div class="stat-card online-local">
+            <div class="stat-number" id="stat-online-local">-</div>
+            <div class="stat-label"><span class="online-dot-local"></span>실시간 접속 (영상생성기)</div>
+        </div>
+    </div>
+
+    <!-- 가입자 추이 그래프 -->
+    <div class="chart-section">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div class="chart-title">📈 날짜별 가입자 추이</div>
+                <div class="chart-period-btns">
+                    <button class="period-btn" data-days="7">7일</button>
+                    <button class="period-btn" data-days="30">30일</button>
+                    <button class="period-btn" data-days="90">90일</button>
+                    <button class="period-btn active" data-days="all">전체</button>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="signup-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <input type="text" class="search-input" id="search" placeholder="🔍 이메일로 검색...">
+        <button class="filter-btn active" data-filter="all">전체</button>
+        <button class="filter-btn" data-filter="creator">크리에이터</button>
+        <button class="filter-btn" data-filter="premium">프리미엄</button>
+        <button class="filter-btn" data-filter="free">무료</button>
+        <button class="refresh-btn" onclick="loadUsers()">
+            <span class="material-symbols-outlined">refresh</span> 새로고침
+        </button>
+        <button class="refresh-btn" onclick="openGrantModal()" style="background:rgba(167,139,250,0.15);border-color:#a78bfa;color:#a78bfa;">
+            🎁 베타 권한 부여
+        </button>
+    </div>
+
+    <!-- 베타 권한 부여 모달 -->
+    <div id="grant-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
+        <div style="background:#1e293b;border:1px solid rgba(167,139,250,0.3);border-radius:16px;padding:32px;width:420px;max-width:90vw;">
+            <h2 style="color:#e2e8f0;margin:0 0 20px;font-size:18px;">🎁 베타 크리에이터 권한 부여</h2>
+            <div style="margin-bottom:14px;">
+                <label style="color:#94a3b8;font-size:13px;display:block;margin-bottom:6px;">이메일</label>
+                <input id="grant-email" type="email" placeholder="user@gmail.com" style="width:100%;box-sizing:border-box;background:#0f172a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 14px;color:#e2e8f0;font-size:14px;outline:none;">
+            </div>
+            <div style="margin-bottom:20px;">
+                <label style="color:#94a3b8;font-size:13px;display:block;margin-bottom:6px;">기간 (일)</label>
+                <input id="grant-days" type="number" value="10" min="1" max="365" style="width:100%;box-sizing:border-box;background:#0f172a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 14px;color:#e2e8f0;font-size:14px;outline:none;">
+            </div>
+            <div id="grant-result" style="display:none;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;"></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button onclick="closeGrantModal()" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:9px 20px;border-radius:8px;cursor:pointer;font-size:14px;">취소</button>
+                <button onclick="submitGrant()" id="grant-btn" style="background:rgba(167,139,250,0.2);border:1px solid #a78bfa;color:#a78bfa;padding:9px 20px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;">권한 부여</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 사용내역 모달 -->
+    <div id="usage-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
+        <div style="background:#1e293b;border:1px solid rgba(96,165,250,0.3);border-radius:16px;padding:28px;width:760px;max-width:95vw;max-height:85vh;display:flex;flex-direction:column;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <h2 style="color:#e2e8f0;margin:0;font-size:18px;">📊 Gemini AI 사용 내역</h2>
+                <button onclick="closeUsageModal()" style="background:none;border:none;color:#94a3b8;font-size:24px;cursor:pointer;line-height:1;padding:0 4px;">×</button>
+            </div>
+            <div id="usage-meta" style="color:#94a3b8;font-size:13px;margin-bottom:12px;">불러오는 중...</div>
+            <div style="overflow:auto;flex:1;border:1px solid rgba(255,255,255,0.05);border-radius:8px;">
+                <table id="usage-table" style="width:100%;border-collapse:collapse;font-size:12px;">
+                    <thead style="position:sticky;top:0;background:#0f172a;">
+                        <tr>
+                            <th style="text-align:left;padding:10px 12px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.05);white-space:nowrap;">시각 (KST)</th>
+                            <th style="text-align:left;padding:10px 12px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.05);white-space:nowrap;">기능</th>
+                            <th style="text-align:left;padding:10px 12px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.05);">상세</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usage-tbody"></tbody>
+                </table>
+            </div>
+            <div style="margin-top:14px;color:#64748b;font-size:11px;line-height:1.5;">
+                ※ 로그는 90일간 보관되며 자동 삭제됩니다. 환불 분쟁 시 근거 자료로 활용 가능합니다.
+            </div>
+        </div>
+    </div>
+
+    <!-- [v5.1.9] outer-wrapper 안에 top-hscroll(상단 sticky 가로 스크롤) + table-container 배치 -->
+    <div class="table-outer-wrapper">
+    <div class="top-hscroll" id="top-hscroll"><div id="hscroll-spacer"></div></div>
+    <div class="table-container" id="table-container">
+        <div class="loading" id="loading">
+            <span class="material-symbols-outlined spinner">progress_activity</span>
+            <p style="margin-top:12px">사용자 데이터를 불러오는 중...</p>
+        </div>
+        <table id="user-table" style="display:none">
+            <thead>
+                <tr>
+                    <th onclick="sortTable('email')">이메일 <span class="sort-icon">↕</span></th>
+                    <th onclick="sortTable('plan')">요금제 <span class="sort-icon">↕</span></th>
+                    <th onclick="sortTable('plan_type')">결제유형 <span class="sort-icon">↕</span></th>
+                    <th onclick="sortTable('remaining')">남은일수 <span class="sort-icon">↕</span></th>
+                    <th onclick="sortTable('created_at')">가입일 <span class="sort-icon">↕</span></th>
+                    <th onclick="sortTable('last_active')">마지막 접속 <span class="sort-icon">↕</span></th>
+                    <th onclick="sortTable('last_video_maker_run')" title="로컬앱(영상생성기)이 마지막으로 살아있던 시각 — heartbeat 기준 (5분 단위 갱신)">🎬 영상생성기 최근 실행 <span class="sort-icon">↕</span></th>
+                    <th onclick="sortTable('premium_since')">결제일 <span class="sort-icon">↕</span></th>
+                    <th onclick="sortTable('next_billing_date')" title="다음 자동 결제 예정일 (포트원/PayPal 공통)">다음 결제일 <span class="sort-icon">↕</span></th>
+                    <th onclick="sortTable('auto_renew')">자동갱신 <span class="sort-icon">↕</span></th>
+                    <th title="YouTube Data API 키">YT API</th>
+                    <th title="Gemini API 키">Gemini</th>
+                    <th title="ElevenLabs API 키">ElevenLabs</th>
+                    <th title="Claude API 키">Claude</th>
+                    <!-- [v5.1.6] 온보딩 설문 결과 -->
+                    <th onclick="sortTable('acquisition_source')" title="가입 시 유입경로 (유튜브/인스타/쓰레드/기타)">유입경로 <span class="sort-icon">↕</span></th>
+                    <th onclick="sortTable('marketing_consent')" title="이메일 마케팅 정보 수신 동의 여부 (정보통신망법 §50)">마케팅 동의 <span class="sort-icon">↕</span></th>
+                </tr>
+            </thead>
+            <tbody id="user-tbody"></tbody>
+        </table>
+        <div class="empty-state" id="empty" style="display:none">
+            검색 결과가 없습니다.
+        </div>
+    </div>
+    </div><!-- /.table-outer-wrapper [v5.1.9] -->
+
+    <script>
+        let allUsers = [];
+        let currentFilter = 'all';
+        let currentSort = { key: 'plan', dir: 'asc' };
+
+        async function loadUsers(silent = false) {
+            if (!silent) {
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('user-table').style.display = 'none';
+                document.getElementById('empty').style.display = 'none';
+            }
+            try {
+                const r = await fetch('/api/admin/users');
+                const data = await r.json();
+                if (data.success) {
+                    allUsers = data.users;
+                    updateStats();
+                    renderTable();
+                    renderChart(currentChartPeriod);
+                }
+            } catch (e) {
+                console.error('Failed to load users:', e);
+            }
+            if (!silent) {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function updateStats() {
+            const total = allUsers.length;
+            const premium = allUsers.filter(u => u.plan === 'premium').length;
+            // [v4.9.9] 실결제: next_billing_date 있고 gifted 아닌 creator
+            // 이전: has_payment_method 기준 → 구독 취소 후 billing_key 잔존 시 3일체험권도 실결제로 잘못 분류되는 버그
+            // 수정: next_billing_date 유무로 판별 (유료 결제 완료 시에만 생성됨)
+            // [fix] has_payment_method 추가 → billing_key/paypal 없이 next_billing_date만 가진 수동 설정 계정 제외
+            const creatorPaid = allUsers.filter(u => u.plan === 'creator' && u.next_billing_date && u.remaining_days > 0 && !u.gifted && u.has_payment_method).length;
+            // 3일체험: creator + trial_used + next_billing_date 없음 (결제 전환 안 된 것)
+            const isSelfTrial = u => u.plan === 'creator' && u.trial_used && !u.next_billing_date && u.trial_machine_id && u.trial_machine_id !== 'beta_tester_manual';
+            const selfTrialCount = allUsers.filter(u => isSelfTrial(u)).length;
+            // 베타: plan=trial / plan_type=beta / beta_tester_manual / creator인데 결제전환도 trial도 아닌 수동 부여
+            const isAdminBeta = u => u.plan === 'trial' || u.plan_type === 'beta' || u.trial_machine_id === 'beta_tester_manual'
+                || (u.plan === 'creator' && !u.next_billing_date && !isSelfTrial(u));
+            const adminBetaCount = allUsers.filter(u => isAdminBeta(u)).length;
+            const free = allUsers.filter(u => u.plan === 'free').length;
+            // [v4.5.2] 실시간 접속: 웹/영상생성기 분리 집계
+            const onlineWeb   = allUsers.filter(u => u.is_online_web).length;
+            const onlineLocal = allUsers.filter(u => u.is_online_local).length;
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-premium').textContent = premium;
+            document.getElementById('stat-creator').textContent = creatorPaid + selfTrialCount + adminBetaCount;
+            const detailEl = document.getElementById('stat-creator-detail');
+            detailEl.innerHTML = `실결제 <strong style="color:#f87171">${creatorPaid}</strong> · 3일체험 <strong style="color:#34d399">${selfTrialCount}</strong> · 베타 <strong style="color:#a78bfa">${adminBetaCount}</strong>`;
+            document.getElementById('stat-free').textContent = free;
+            document.getElementById('stat-online-web').textContent = onlineWeb;
+            document.getElementById('stat-online-local').textContent = onlineLocal;
+        }
+
+        function renderTable() {
+            const search = document.getElementById('search').value.toLowerCase();
+            let filtered = allUsers.filter(u => {
+                if (currentFilter !== 'all') {
+                    // 크리에이터 필터: trial(베타)도 포함
+                    if (currentFilter === 'creator' && (u.plan === 'creator' || u.plan === 'trial')) return true;
+                    if (u.plan !== currentFilter) return false;
+                }
+                if (search && !u.email.toLowerCase().includes(search)) return false;
+                return true;
+            });
+
+            // Sort
+            filtered.sort((a, b) => {
+                let va = a[currentSort.key] || '';
+                let vb = b[currentSort.key] || '';
+                if (currentSort.key === 'remaining') {
+                    va = a.remaining_days || 0;
+                    vb = b.remaining_days || 0;
+                    return currentSort.dir === 'asc' ? va - vb : vb - va;
+                }
+                // plan_type 정렬: trial(plan_type=undefined)과 beta(plan_type='beta') 동일하게 처리
+                if (currentSort.key === 'plan_type') {
+                    const ptLabel = u => (u.plan === 'trial' || u.plan_type === 'beta') ? '베타' : (u.plan_type === 'yearly' ? '연간' : u.plan_type === 'monthly' ? '월간' : '');
+                    va = ptLabel(a);
+                    vb = ptLabel(b);
+                }
+                if (typeof va === 'string') va = va.toLowerCase();
+                if (typeof vb === 'string') vb = vb.toLowerCase();
+                if (va < vb) return currentSort.dir === 'asc' ? -1 : 1;
+                if (va > vb) return currentSort.dir === 'asc' ? 1 : -1;
+                return 0;
+            });
+
+            const tbody = document.getElementById('user-tbody');
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                document.getElementById('user-table').style.display = 'none';
+                document.getElementById('empty').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('user-table').style.display = '';
+            document.getElementById('empty').style.display = 'none';
+
+            filtered.forEach(u => {
+                const tr = document.createElement('tr');
+
+                // Plan badge
+                // [v4.9.9] updateStats 분류 기준과 동일: next_billing_date 기준으로 통일
+                const isSelfTrial = (u.plan === 'creator' && u.trial_used && !u.next_billing_date && u.trial_machine_id && u.trial_machine_id !== 'beta_tester_manual');
+                const isAdminBeta = (u.plan === 'trial' || u.plan_type === 'beta' || u.trial_machine_id === 'beta_tester_manual'
+                    || (u.plan === 'creator' && !u.next_billing_date && !isSelfTrial));
+                const isBeta = isAdminBeta || isSelfTrial;
+                const planClass = isBeta ? 'badge-creator' : u.plan === 'creator' ? 'badge-creator' : u.plan === 'premium' ? 'badge-premium' : 'badge-free';
+                const planLabel = isBeta ? '크리에이터 체험' : u.plan === 'creator' ? '크리에이터' : u.plan === 'premium' ? '프리미엄' : '무료';
+
+                // Plan type badge
+                let planTypeBadge = '';
+                if (isSelfTrial) {
+                    planTypeBadge = `<span class="badge badge-trial">무료이용권</span>`;
+                } else if (isAdminBeta) {
+                    planTypeBadge = `<span class="badge badge-monthly">베타</span>`;
+                } else if (u.plan !== 'free' && u.plan_type) {
+                    const ptClass = u.plan_type === 'yearly' ? 'badge-yearly' : 'badge-monthly';
+                    const ptLabel = u.plan_type === 'yearly' ? '연간' : '월간';
+                    planTypeBadge = `<span class="badge ${ptClass}">${ptLabel}</span>`;
+                } else {
+                    planTypeBadge = '<span style="color:#475569">-</span>';
+                }
+
+                // Remaining days bar
+                let daysHtml = '<span style="color:#475569">-</span>';
+                if ((u.plan !== 'free') && u.remaining_days !== undefined && u.remaining_days > 0) {
+                    const maxDays = isSelfTrial ? 3 : isAdminBeta ? 10 : (u.plan_type === 'yearly' ? 365 : 30);
+                    const pct = Math.min(100, (u.remaining_days / maxDays) * 100);
+                    const cls = pct > 50 ? 'good' : pct > 20 ? 'warning' : 'danger';
+                    daysHtml = `<div class="days-bar">
+                        <span>D-${u.remaining_days}</span>
+                        <div class="bar"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+                    </div>`;
+                }
+
+                // Auto renew
+                // [v4.5.9] 탈퇴자는 plan 이 free 로 전환돼도 withdrawn_at 마킹을 기준으로 "탈퇴" 배지 표시 (최우선)
+                let renewHtml = '<span style="color:#475569">-</span>';
+                if (u.withdrawn_at) {
+                    renewHtml = `<span class="renew-cancelled" style="background:#7f1d1d;color:#fecaca">🚪 탈퇴 (${u.withdrawn_at})</span> <button onclick="clearWithdrawn('${u.email.replace(/'/g, "\\'")}')" title="탈퇴 마킹 해제" style="background:none;border:none;cursor:pointer;font-size:12px;padding:0;opacity:0.7;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7">🔓</button>`;
+                } else if (u.plan !== 'free') {
+                    if (u.auto_renew) {
+                        renewHtml = '<span class="renew-active">✅ 자동갱신</span>';
+                    } else if (u.cancelled_at) {
+                        renewHtml = `<span class="renew-cancelled">❌ 해지 (${u.cancelled_at})</span>`;
+                    } else {
+                        renewHtml = '<span style="color:#64748b">-</span>';
+                    }
+                }
+
+                // API 키 등록 여부
+                const ytHtml    = u.has_youtube_key ? '<span class="api-yes">✓ 등록</span>' : '<span class="api-no">미등록</span>';
+                const geminiHtml = u.has_gemini_key  ? '<span class="api-yes">✓ 등록</span>' : '<span class="api-no">미등록</span>';
+                const elevenlabsHtml = u.has_elevenlabs_key ? '<span class="api-yes">✓ 등록</span>' : '<span class="api-no">미등록</span>';
+                const claudeHtml = u.has_claude_key ? '<span class="api-yes">✓ 등록</span>' : '<span class="api-no">미등록</span>';
+
+                // [v4.5.2] 실시간 접속 뱃지: 웹(초록)과 영상생성기(보라) 분리 표시
+                const onlineBadges = [];
+                if (u.is_online_web) {
+                    onlineBadges.push('<span style="color:#34d399; font-size:10px; margin-left:6px;" title="웹 접속 중">🟢</span>');
+                }
+                if (u.is_online_local) {
+                    onlineBadges.push('<span style="color:#a78bfa; font-size:10px; margin-left:4px;" title="영상생성기 접속 중">🟣</span>');
+                }
+                const onlineBadge = onlineBadges.join('');
+
+                // [admin] 영상생성기 최근 실행: 이전엔 YYYY-MM-DD 날짜뿐이라 "오늘 2시간 전 사용"이 안 보였음
+                //   → 이제 서버가 ISO timestamp 로 저장. legacy(YYYY-MM-DD only) 도 함께 처리.
+                //   같은 날(KST)이면 "오늘 14:32 (2시간 전)", 어제면 "어제", 그 외는 "n일 전".
+                let lastRunHtml = '<span style="color:#475569">-</span>';
+                if (u.last_video_maker_run) {
+                    const _raw = u.last_video_maker_run;
+                    const _hasTime = _raw.length > 10;  // ISO 면 길이 > 10
+                    const _runDate = _hasTime
+                        ? new Date(_raw)
+                        : new Date(_raw + 'T00:00:00+09:00');
+                    const _now = new Date();
+                    const _diffMs = _now.getTime() - _runDate.getTime();
+                    // KST 기준 날짜 비교 (UTC 가 아니라 KST 일자가 같은지)
+                    const _kstOffsetMs = 9 * 3600 * 1000;
+                    const _kstRunDay = Math.floor((_runDate.getTime() + _kstOffsetMs) / 86400000);
+                    const _kstNowDay = Math.floor((_now.getTime() + _kstOffsetMs) / 86400000);
+                    const _diffDays = _kstNowDay - _kstRunDay;
+                    const _color = _diffDays <= 7 ? '#a78bfa' : _diffDays <= 30 ? '#94a3b8' : '#475569';
+
+                    let _label;
+                    if (_hasTime && _diffDays === 0) {
+                        // 오늘 — 시간 차이 표시
+                        const _mins = Math.floor(_diffMs / 60000);
+                        let _ago;
+                        if (_mins < 1) _ago = '방금';
+                        else if (_mins < 60) _ago = `${_mins}분 전`;
+                        else _ago = `${Math.floor(_mins / 60)}시간 전`;
+                        // KST HH:MM 추출
+                        const _hhmm = new Date(_runDate.getTime() + _kstOffsetMs).toISOString().substr(11, 5);
+                        _label = `오늘 ${_hhmm} <span style="color:#94a3b8">(${_ago})</span>`;
+                    } else if (_diffDays === 0) {
+                        _label = '오늘';
+                    } else if (_diffDays === 1) {
+                        _label = `${_raw.substr(0, 10)} (어제)`;
+                    } else {
+                        _label = `${_raw.substr(0, 10)} (${_diffDays}일 전)`;
+                    }
+                    lastRunHtml = `<span style="color:${_color}" title="${_raw}">${_label}</span>`;
+                }
+
+                // [v5.0.1] 불일치 감지: 체험 중인데 결제 필드 잔존 → 🧹 버튼 표시
+                const hasTrialField = !!(u.trial_machine_id);
+                const hasPaymentField = !!(u.has_payment_method || u.next_billing_date);
+                const isStale = hasTrialField && hasPaymentField;
+                const staleBtn = isStale
+                    ? ` <button onclick="resetPayment('${u.email.replace(/'/g, "\\'")}')" title="결제 잔존 필드 초기화" style="background:none;border:none;cursor:pointer;font-size:13px;padding:0;opacity:0.7;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7">🧹</button>`
+                    : '';
+
+                // [v5.0.9] 로그인 방식 배지 — 구글/일반(이메일·비번) 식별
+                const _lp = u.login_providers || [];
+                const loginBadges = [];
+                if (_lp.includes('google')) {
+                    loginBadges.push('<span title="구글 로그인 가입자" style="display:inline-block;background:#1e3a8a;color:#bfdbfe;font-size:10px;padding:1px 6px;border-radius:6px;margin-left:6px;font-weight:600;letter-spacing:.3px">🔵 Google</span>');
+                }
+                if (_lp.includes('email')) {
+                    loginBadges.push('<span title="이메일/비밀번호 가입자" style="display:inline-block;background:#7c2d12;color:#fed7aa;font-size:10px;padding:1px 6px;border-radius:6px;margin-left:6px;font-weight:600;letter-spacing:.3px">🟠 일반</span>');
+                }
+                if (loginBadges.length === 0) {
+                    loginBadges.push('<span title="로그인 방식 미상" style="display:inline-block;background:#374151;color:#9ca3af;font-size:10px;padding:1px 6px;border-radius:6px;margin-left:6px">?</span>');
+                }
+                const loginBadgeHtml = loginBadges.join('');
+
+                // [v5.1.6] 유입경로 배지
+                const _srcMap = {
+                    'youtube':   {label:'유튜브',   bg:'#7f1d1d', fg:'#fecaca', emoji:'📺'},
+                    'instagram': {label:'인스타',   bg:'#831843', fg:'#fbcfe8', emoji:'📷'},
+                    'threads':   {label:'쓰레드',   bg:'#1e293b', fg:'#cbd5e1', emoji:'🧵'},
+                    'other':     {label:'기타',     bg:'#374151', fg:'#d1d5db', emoji:'❓'}
+                };
+                let acqHtml = '<span style="color:#475569;font-size:11px">미응답</span>';
+                if (u.acquisition_source && _srcMap[u.acquisition_source]) {
+                    const _s = _srcMap[u.acquisition_source];
+                    const _otherTitle = (u.acquisition_source === 'other' && u.acquisition_source_other)
+                        ? ` title="${u.acquisition_source_other.replace(/"/g, '&quot;')}"` : '';
+                    const _otherSuffix = (u.acquisition_source === 'other' && u.acquisition_source_other)
+                        ? ` <span style="color:#94a3b8;font-size:10px">(${u.acquisition_source_other.length > 12 ? u.acquisition_source_other.slice(0,12)+'…' : u.acquisition_source_other})</span>`
+                        : '';
+                    acqHtml = `<span${_otherTitle} style="display:inline-block;background:${_s.bg};color:${_s.fg};font-size:10px;padding:2px 7px;border-radius:6px;font-weight:600">${_s.emoji} ${_s.label}</span>${_otherSuffix}`;
+                }
+
+                // [v5.1.6] 마케팅 수신 동의 배지 (정보통신망법 §50 — 동의 시각도 tooltip 으로 표시)
+                let mkHtml = '<span style="color:#475569;font-size:11px">미응답</span>';
+                if (u.marketing_consent === true) {
+                    const _at = u.marketing_consent_at ? ` title="동의 시각: ${u.marketing_consent_at}"` : '';
+                    mkHtml = `<span${_at} style="display:inline-block;background:#064e3b;color:#a7f3d0;font-size:10px;padding:2px 7px;border-radius:6px;font-weight:600">✅ 동의</span>`;
+                } else if (u.marketing_consent === false) {
+                    const _at = u.marketing_consent_at ? ` title="응답 시각: ${u.marketing_consent_at}"` : '';
+                    mkHtml = `<span${_at} style="display:inline-block;background:#3f3f46;color:#d4d4d8;font-size:10px;padding:2px 7px;border-radius:6px;font-weight:600">❌ 비동의</span>`;
+                }
+
+                const safeEmail = u.email.replace(/'/g, "\\'");
+                tr.innerHTML = `
+                    <td style="font-weight:500">${u.email}${loginBadgeHtml}${onlineBadge} <button onclick="openUsageModal('${safeEmail}')" title="Gemini 사용내역" style="background:none;border:none;cursor:pointer;font-size:14px;margin-left:4px;padding:0;opacity:0.6;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.6">📊</button>${staleBtn}</td>
+                    <td><span class="badge ${planClass}">${planLabel}</span></td>
+                    <td>${planTypeBadge}</td>
+                    <td>${daysHtml}</td>
+                    <td>${u.created_at || '<span style="color:#475569">-</span>'}</td>
+                    <td>${u.last_active || '<span style="color:#475569">-</span>'}</td>
+                    <td>${lastRunHtml}</td>
+                    <td>${u.premium_since || '<span style="color:#475569">-</span>'}</td>
+                    <td>${u.next_billing_date || '<span style="color:#475569">-</span>'}</td>
+                    <td>${renewHtml}</td>
+                    <td>${ytHtml}</td>
+                    <td>${geminiHtml}</td>
+                    <td>${elevenlabsHtml}</td>
+                    <td>${claudeHtml}</td>
+                    <td>${acqHtml}</td>
+                    <td>${mkHtml}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            // [v5.1.9] 표 너비가 바뀐 시점에 상단 가짜 가로 스크롤바 spacer 너비 갱신
+            syncTopHscrollWidth();
+        }
+
+        // [v5.1.9] 상단 sticky 가로 스크롤바와 실제 table-container 의 가로 스크롤 양방향 동기화
+        function syncTopHscrollWidth() {
+            const tbl = document.getElementById('user-table');
+            const spacer = document.getElementById('hscroll-spacer');
+            if (!tbl || !spacer) return;
+            // 표가 hidden 이면 0 — 의미 있는 너비가 아님
+            if (tbl.style.display === 'none') {
+                spacer.style.width = '0px';
+                return;
+            }
+            spacer.style.width = tbl.scrollWidth + 'px';
+        }
+        (function setupHscrollSync() {
+            const tc = document.getElementById('table-container');
+            const top = document.getElementById('top-hscroll');
+            if (!tc || !top) return;
+            let syncing = false;
+            tc.addEventListener('scroll', () => {
+                if (syncing) return;
+                syncing = true;
+                top.scrollLeft = tc.scrollLeft;
+                requestAnimationFrame(() => { syncing = false; });
+            });
+            top.addEventListener('scroll', () => {
+                if (syncing) return;
+                syncing = true;
+                tc.scrollLeft = top.scrollLeft;
+                requestAnimationFrame(() => { syncing = false; });
+            });
+            window.addEventListener('resize', syncTopHscrollWidth);
+        })();
+
+        function sortTable(key) {
+            if (currentSort.key === key) {
+                currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.key = key;
+                currentSort.dir = 'asc';
+            }
+            renderTable();
+        }
+
+        // Period filter chart buttons
+        let signupChart = null;
+        let currentChartPeriod = 'all';
+
+        function buildChartData(days) {
+            // created_at 없는 유저는 가입일 알 수 없으므로 제외
+            const usersWithDate = allUsers.filter(u => u.created_at && /^\d{4}-\d{2}/.test(u.created_at));
+
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            let startDate = null;
+            if (days !== 'all') {
+                startDate = new Date(today);
+                startDate.setDate(today.getDate() - parseInt(days) + 1);
+            }
+
+            // 기간 이전 가입자 수 (누적 기준값)
+            let baseline = 0;
+            if (startDate) {
+                baseline = usersWithDate.filter(u => new Date(u.created_at.slice(0, 10)) < startDate).length;
+            }
+
+            // 기간 내 날짜별 신규 가입 집계
+            const dateCounts = {};
+            usersWithDate.forEach(u => {
+                const d = u.created_at.slice(0, 10);
+                const dt = new Date(d);
+                if (!startDate || dt >= startDate) {
+                    dateCounts[d] = (dateCounts[d] || 0) + 1;
+                }
+            });
+
+            if (Object.keys(dateCounts).length === 0 && baseline === 0) return { labels: [], daily: [], cumulative: [] };
+
+            // 날짜 범위 생성
+            const allDates = Object.keys(dateCounts).sort();
+            const minDate = startDate ? startDate : new Date(allDates[0]);
+            const maxDate = today;
+
+            const labels = [];
+            const dailyCounts = [];
+            const cumulativeCounts = [];
+            let cum = baseline;
+            let cur = new Date(minDate);
+            while (cur <= maxDate) {
+                const key = cur.toISOString().slice(0, 10);
+                labels.push(key);
+                const count = dateCounts[key] || 0;
+                cum += count;
+                dailyCounts.push(count);
+                cumulativeCounts.push(cum);
+                cur.setDate(cur.getDate() + 1);
+            }
+            return { labels, daily: dailyCounts, cumulative: cumulativeCounts };
+        }
+
+        function renderChart(days) {
+            const { labels, daily, cumulative } = buildChartData(days);
+            const ctx = document.getElementById('signup-chart').getContext('2d');
+            if (signupChart) signupChart.destroy();
+            signupChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: '일별 신규 가입',
+                            data: daily,
+                            borderColor: '#a78bfa',
+                            backgroundColor: 'rgba(167,139,250,0.12)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: labels.length > 60 ? 0 : 3,
+                            borderWidth: 2,
+                            yAxisID: 'y',
+                        },
+                        {
+                            label: '누적 가입자',
+                            data: cumulative,
+                            borderColor: '#34d399',
+                            backgroundColor: 'rgba(52,211,153,0.06)',
+                            fill: false,
+                            tension: 0.4,
+                            pointRadius: 0,
+                            borderWidth: 2,
+                            borderDash: [5, 3],
+                            yAxisID: 'y1',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#94a3b8', font: { size: 11 }, boxWidth: 14 }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(20,20,40,0.95)',
+                            titleColor: '#e2e8f0',
+                            bodyColor: '#94a3b8',
+                            borderColor: 'rgba(255,255,255,0.08)',
+                            borderWidth: 1,
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#64748b',
+                                font: { size: 10 },
+                                maxTicksLimit: 12,
+                                maxRotation: 30,
+                            },
+                            grid: { color: 'rgba(255,255,255,0.03)' }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            ticks: { color: '#a78bfa', stepSize: 1, precision: 0 },
+                            grid: { color: 'rgba(255,255,255,0.04)' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            ticks: { color: '#34d399', precision: 0 },
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.querySelectorAll('.period-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentChartPeriod = btn.dataset.days;
+                renderChart(currentChartPeriod);
+            });
+        });
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderTable();
+            });
+        });
+
+        // Search
+        document.getElementById('search').addEventListener('input', () => renderTable());
+
+        // 베타 권한 부여 모달
+        function openGrantModal() {
+            document.getElementById('grant-email').value = '';
+            document.getElementById('grant-days').value = '10';
+            document.getElementById('grant-result').style.display = 'none';
+            const modal = document.getElementById('grant-modal');
+            modal.style.display = 'flex';
+        }
+        function closeGrantModal() {
+            document.getElementById('grant-modal').style.display = 'none';
+        }
+        async function submitGrant() {
+            const email = document.getElementById('grant-email').value.trim();
+            const days  = parseInt(document.getElementById('grant-days').value) || 10;
+            const resultEl = document.getElementById('grant-result');
+            const btn = document.getElementById('grant-btn');
+            if (!email) { alert('이메일을 입력하세요'); return; }
+            btn.textContent = '처리 중...';
+            btn.disabled = true;
+            try {
+                const r = await fetch('/api/admin/grant_beta', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({email, days})
+                });
+                const data = await r.json();
+                resultEl.style.display = 'block';
+                if (data.success) {
+                    resultEl.style.background = 'rgba(52,211,153,0.1)';
+                    resultEl.style.border = '1px solid rgba(52,211,153,0.3)';
+                    resultEl.style.color = '#34d399';
+                    resultEl.textContent = `✅ 완료! ${data.email} → 크리에이터 ${data.days}일 (만료: ${data.expires})`;
+                    loadUsers();
+                } else {
+                    resultEl.style.background = 'rgba(239,68,68,0.1)';
+                    resultEl.style.border = '1px solid rgba(239,68,68,0.3)';
+                    resultEl.style.color = '#f87171';
+                    resultEl.textContent = `❌ 실패: ${data.error}`;
+                }
+            } catch(e) {
+                resultEl.style.display = 'block';
+                resultEl.textContent = '❌ 네트워크 오류';
+            }
+            btn.textContent = '권한 부여';
+            btn.disabled = false;
+        }
+        // 모달 외부 클릭 시 닫기
+        document.getElementById('grant-modal').addEventListener('click', e => {
+            if (e.target === document.getElementById('grant-modal')) closeGrantModal();
+            if (e.target === document.getElementById('usage-modal')) closeUsageModal();
+        });
+
+        // ── Gemini 사용내역 모달 ──
+        function closeUsageModal() {
+            document.getElementById('usage-modal').style.display = 'none';
+        }
+
+        function escapeHtml(s) {
+            if (s === null || s === undefined) return '';
+            return String(s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        const FEATURE_LABELS = {
+            'extract_script': '대본 추출',
+            'rewrite_script': '대본 재창작',
+            'recommend_topics': '주제 추천',
+            'analyze_video': '영상 분석',
+            'analyze_transcript': '대본 분석',
+            'translate_transcript': '대본 번역',
+            'local_app_gemini': '로컬앱 Gemini',
+        };
+
+        // [v5.0.5] 탈퇴 마킹 수동 해제
+        async function clearWithdrawn(email) {
+            if (!confirm(`${email}\n탈퇴 마킹을 해제합니다 (재가입 확인된 경우만).\n계속할까요?`)) return;
+            const r = await fetch('/api/admin/clear_withdrawn', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({email})
+            });
+            const d = await r.json();
+            if (d.success) {
+                alert(d.cleared ? `✅ ${email} 탈퇴 마킹 해제 완료` : `${email} — 탈퇴 마킹 없음`);
+                loadUsers(true);
+            } else {
+                alert(`❌ 실패: ${d.error}`);
+            }
+        }
+
+        // [v5.0.1] 결제 잔존 필드 수동 초기화
+        async function resetPayment(email) {
+            if (!confirm(`${email}\n결제 잔존 필드(billing_key, next_billing_date 등)를 초기화합니다.\n계속할까요?`)) return;
+            const r = await fetch('/api/admin/reset_payment', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({email})
+            });
+            const d = await r.json();
+            if (d.success) {
+                alert(d.cleaned ? `✅ ${email} 결제 필드 초기화 완료` : `${email} — 정리할 필드 없음 (이미 정상 상태)`);
+                loadUsers(true);
+            } else {
+                alert(`❌ 실패: ${d.error}`);
+            }
+        }
+
+        async function openUsageModal(email) {
+            const modal = document.getElementById('usage-modal');
+            const meta = document.getElementById('usage-meta');
+            const tbody = document.getElementById('usage-tbody');
+            modal.style.display = 'flex';
+            meta.textContent = `${email} - 불러오는 중...`;
+            tbody.innerHTML = '';
+            try {
+                const r = await fetch(`/api/admin/usage_logs?email=${encodeURIComponent(email)}&limit=500`);
+                const data = await r.json();
+                if (!data.success) {
+                    meta.innerHTML = `<span style="color:#f87171">❌ ${escapeHtml(data.error || '조회 실패')}</span>`;
+                    return;
+                }
+                const logs = data.logs || [];
+                meta.innerHTML = `<strong style="color:#e2e8f0">${escapeHtml(email)}</strong> &nbsp;·&nbsp; 최근 ${logs.length}건 (최대 500건)`;
+                if (logs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:30px;color:#64748b;">사용 내역이 없습니다.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = logs.map(log => {
+                    const ts = log.timestamp || '';
+                    // ISO → 'YYYY-MM-DD HH:MM:SS' (KST는 서버에서 이미 적용됨)
+                    const tsDisplay = ts.replace('T', ' ').slice(0, 19);
+                    const featureLabel = FEATURE_LABELS[log.feature] || log.feature || '-';
+                    // 상세 메타데이터 (email, feature, timestamp 제외)
+                    const metaParts = [];
+                    Object.keys(log).forEach(k => {
+                        if (['email', 'feature', 'timestamp'].includes(k)) return;
+                        const v = log[k];
+                        if (v === null || v === undefined || v === '') return;
+                        metaParts.push(`${escapeHtml(k)}=${escapeHtml(v)}`);
+                    });
+                    return `<tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
+                        <td style="padding:8px 12px;color:#cbd5e1;white-space:nowrap;font-family:monospace;">${escapeHtml(tsDisplay)}</td>
+                        <td style="padding:8px 12px;color:#a78bfa;white-space:nowrap;">${escapeHtml(featureLabel)}</td>
+                        <td style="padding:8px 12px;color:#94a3b8;font-size:11px;word-break:break-all;">${metaParts.join(' &nbsp;·&nbsp; ') || '-'}</td>
+                    </tr>`;
+                }).join('');
+            } catch (e) {
+                meta.innerHTML = `<span style="color:#f87171">❌ 네트워크 오류: ${escapeHtml(e.message)}</span>`;
+            }
+        }
+
+        // Initial load
+        loadUsers();
+    </script>
+</body>
+</html>

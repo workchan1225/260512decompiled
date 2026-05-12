@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+{# [community-v1] 튜브업 광장 메인 페이지 — Claude Design 핸드오프 결과를 TubeUp 사이드바 패턴에 통합 #}
+<html lang="ko">
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>튜브업 광장 | TubeUp 커뮤니티</title>
+    <meta name="description" content="TubeUp 크리에이터들의 커뮤니티. 자랑/슬럼프/제작후기/꿀팁을 나누는 공간.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    {# [community-v1] Quill WYSIWYG 에디터 — 이미지 자유 배치, 드래그드롭, 굵게/크기/형광펜 #}
+    <link href="https://cdn.quilljs.com/2.0.2/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/2.0.2/quill.js"></script>
+
+    <!-- Theme CSS (TubeUp 공통) -->
+    <link rel="stylesheet" href="/static/theme.css">
+    <!-- Theme init: 사용자 설정 없으면 dark 기본 -->
+    <script>if (localStorage.getItem('theme') !== 'light') { document.documentElement.classList.add('dark') }</script>
+
+    <!-- Tailwind CSS (TubeUp 공통 설정) -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#FF0000",
+                        "primary-hover": "#CC0000",
+                        "primary-light": "#FF4444",
+                        "accent": "#FF0000",
+                        "background-light": "var(--bg-main)",
+                        "background-dark": "var(--bg-main)",
+                        "sidebar-dark": "var(--bg-sidebar)",
+                        "card-dark": "var(--bg-card)",
+                        "card-hover": "var(--bg-card-hover)",
+                        "text-main": "var(--text-main)",
+                        "text-muted": "var(--text-muted)",
+                        "border-dark": "var(--border-main)",
+                    },
+                    fontFamily: { "display": ["Inter", "sans-serif"], "body": ["Inter", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        /* [community-v1] Claude Design 핸드오프에서 가져온 컴포넌트 스타일.
+           - 사이드바는 TubeUp 기존 패턴(Tailwind) 사용 → 디자인의 .sidebar/.nav-item 은 미사용
+           - chip / plat / post-card / right-rail / widgets / ai-pill 만 차용 */
+        body {
+            font-family: 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-size: 16px; line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3 { color: var(--text-heading); letter-spacing: -0.01em; }
+        h1 { font-size: 28px; font-weight: 700; line-height: 1.25; }
+        h2 { font-size: 22px; font-weight: 700; line-height: 1.3; }
+        h3 { font-size: 18px; font-weight: 600; line-height: 1.4; }
+
+        /* [community-v1] 광장 타이틀 — TubeUp 브랜드 로고 스타일 (빨간 라운드 박스 + forum 아이콘) */
+        .lounge-title {
+            font-size: 30px !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-heading);
+        }
+        @media (max-width: 720px) { .lounge-title { font-size: 24px !important; gap: 10px; } }
+        .lounge-icon {
+            display: inline-grid; place-items: center;
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #FF0000 0%, #CC0000 100%);
+            box-shadow: 0 8px 20px -8px rgba(255,0,0,.55);
+            color: #fff;
+            flex: none;
+        }
+        @media (max-width: 720px) { .lounge-icon { width: 38px; height: 38px; } }
+        .lounge-icon .material-symbols-outlined {
+            font-size: 26px;
+            font-variation-settings: 'FILL' 1, 'wght' 500;
+        }
+        .lounge-text { color: var(--text-heading); }
+        .lounge-subtitle {
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-left: 56px;
+        }
+        @media (max-width: 720px) { .lounge-subtitle { margin-left: 0; } }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+            vertical-align: -3px;
+        }
+
+        /* [community-v1] 칩 컬러 톤 다운 — TubeUp 본 사이트의 New 배지 / 상태 배지 톤에 맞춰 단조롭게.
+           카테고리 구분은 유지하되 채도/명도 낮춰서 도구 페이지와 이질감 줄임. */
+        :root {
+            --chip-brag-bg:   rgba(255,0,0,.10);    --chip-brag-fg:   #b91c1c;
+            --chip-slump-bg:  rgba(59,130,246,.10); --chip-slump-fg:  #1d4ed8;
+            --chip-review-bg: rgba(139,92,246,.10); --chip-review-fg: #6d28d9;
+            --chip-tip-bg:    rgba(16,185,129,.10); --chip-tip-fg:    #047857;
+
+            --plat-yt-bg:     rgba(255,0,0,.10);    --plat-yt-fg:     #b91c1c;
+            --plat-shorts-bg: rgba(244,114,182,.10);--plat-shorts-fg: #be185d;
+            --plat-reels-bg:  rgba(217,70,239,.10); --plat-reels-fg:  #a21caf;
+            --plat-tiktok-bg: rgba(20,184,166,.10); --plat-tiktok-fg: #0d9488;
+            --plat-all-bg:    rgba(100,116,139,.12);--plat-all-fg:    #475569;
+
+            --primary-soft: rgba(255,0,0,0.08);
+            --shadow-card-hover: 0 1px 4px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .dark {
+            --chip-brag-bg:   rgba(255,82,82,.14);  --chip-brag-fg:   #ff8080;
+            --chip-slump-bg:  rgba(96,140,255,.14); --chip-slump-fg:  #8aaaff;
+            --chip-review-bg: rgba(180,120,255,.14);--chip-review-fg: #c7a4ff;
+            --chip-tip-bg:    rgba(52,211,153,.14); --chip-tip-fg:    #6ee7b7;
+
+            --plat-yt-bg:     rgba(255,82,82,.14);  --plat-yt-fg:     #ff8080;
+            --plat-shorts-bg: rgba(244,114,182,.14);--plat-shorts-fg: #ff7eb3;
+            --plat-reels-bg:  rgba(217,70,239,.14); --plat-reels-fg:  #e879f9;
+            --plat-tiktok-bg: rgba(20,184,166,.14); --plat-tiktok-fg: #5eead4;
+            --plat-all-bg:    rgba(148,163,184,.14);--plat-all-fg:    #94a3b8;
+
+            --primary-soft: rgba(255,0,0,0.12);
+            --shadow-card-hover: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        /* === Buttons (community 전용 — TubeUp 기존 .btn 과 충돌 방지) === */
+        .cbtn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 16px; border-radius: 8px;
+            font-weight: 600; font-size: 13.5px; cursor: pointer;
+            transition: all .15s ease;
+            border: 1px solid transparent; white-space: nowrap;
+            line-height: 1.5;
+        }
+        .cbtn:active { transform: scale(0.98); }
+        .cbtn-primary { background: #FF0000; color: #fff; }
+        .cbtn-primary:hover { background: #CC0000; }
+        .cbtn-secondary {
+            background: var(--bg-elevated); color: var(--text-main);
+            border-color: var(--border-main);
+        }
+        .cbtn-secondary:hover { background: var(--bg-card-hover); }
+        /* [community-v1] 비활성 상태 — 필수 필드 미입력 시 게시 버튼 회색화 */
+        .cbtn:disabled, .cbtn[disabled] {
+            background: var(--bg-elevated) !important;
+            color: var(--text-muted) !important;
+            cursor: not-allowed !important;
+            opacity: 0.7;
+        }
+        .cbtn:disabled:hover, .cbtn[disabled]:hover {
+            background: var(--bg-elevated) !important;
+            transform: none !important;
+            filter: none !important;
+        }
+
+        /* [community-v1] === Cards (TubeUp 본 톤 통일 — bg-card-dark 와 동일한 톤) === */
+        .ccard {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 12px; padding: 18px;
+            box-shadow: var(--shadow-card);
+            transition: background .15s ease, border-color .15s ease;
+        }
+        .ccard-clickable { cursor: pointer; }
+        .ccard-clickable:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255,0,0,0.25);
+        }
+
+        /* === Badges (system 4) === */
+        .badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 12px;
+            line-height: 1.5;
+        }
+        .badge-update    { background: rgba(29,78,216,.14);  color: #1d4ed8; }
+        .dark .badge-update    { background: rgba(96,140,255,.16); color: #8aaaff; }
+        .badge-event     { background: rgba(6,95,70,.14);    color: #065f46; }
+        .dark .badge-event     { background: rgba(34,197,143,.18); color: #68d8a4; }
+        .badge-notice    { background: rgba(146,64,14,.14);  color: #92400e; }
+        .dark .badge-notice    { background: rgba(255,180,80,.18); color: #ffc168; }
+        .badge-important { background: rgba(185,28,28,.14);  color: #b91c1c; }
+        .dark .badge-important { background: rgba(255,82,82,.18);  color: #ff7575; }
+
+        /* === Board chip === */
+        .chip {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 12px;
+            line-height: 1.5; white-space: nowrap;
+        }
+        /* [community-v1] toolbar 게시판 chip 은 클릭 가능 — 커서 + hover 효과 */
+        .chip-toggle {
+            cursor: pointer;
+            transition: filter .15s ease, transform .12s ease;
+        }
+        .chip-toggle:hover { filter: brightness(1.12); transform: translateY(-1px); }
+        .chip-toggle.active { outline: 2px solid #FF0000; outline-offset: 1px; }
+        .chip.brag   { background: var(--chip-brag-bg);   color: var(--chip-brag-fg); }
+        .chip.slump  { background: var(--chip-slump-bg);  color: var(--chip-slump-fg); }
+        .chip.review { background: var(--chip-review-bg); color: var(--chip-review-fg); }
+        .chip.tip    { background: var(--chip-tip-bg);    color: var(--chip-tip-fg); }
+
+        /* === Platform tag === */
+        .plat {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px;
+            line-height: 1.6;
+        }
+        .plat.yt     { background: var(--plat-yt-bg);     color: var(--plat-yt-fg); }
+        .plat.shorts { background: var(--plat-shorts-bg); color: var(--plat-shorts-fg); }
+        .plat.reels  { background: var(--plat-reels-bg);  color: var(--plat-reels-fg); }
+        .plat.tiktok { background: var(--plat-tiktok-bg); color: var(--plat-tiktok-fg); }
+        .plat.all    { background: var(--plat-all-bg);    color: var(--plat-all-fg); }
+        .plat.etc    { background: var(--plat-all-bg);    color: var(--plat-all-fg); }
+
+        /* === AI 시그니처 그라데이션 pill === */
+        @keyframes ai-pan {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes ai-sweep {
+            0%   { transform: translateX(-100%); }
+            100% { transform: translateX(220%); }
+        }
+        .ai-pill {
+            position: relative; overflow: hidden;
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 12px; border-radius: 999px; cursor: pointer;
+            color: #fff; font-weight: 600; font-size: 12px;
+            background: linear-gradient(135deg,#6366f1 0%, #a855f7 50%, #ec4899 100%);
+            background-size: 200% 200%;
+            animation: ai-pan 4s ease-in-out infinite;
+            box-shadow: 0 0 18px rgba(168,85,247,.45);
+            transition: transform .15s ease, filter .15s ease;
+            border: none;
+        }
+        .ai-pill:hover { transform: scale(1.02); filter: brightness(1.08); }
+        .ai-pill::after {
+            content: ""; position: absolute; top: 0; bottom: 0; width: 50%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+            animation: ai-sweep 3.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .ai-pill .material-symbols-outlined { font-size: 14px; }
+
+        /* === Tabs (platform filter) === */
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tab {
+            padding: 5px 13px; border-radius: 999px;
+            background: var(--bg-card); border: 1px solid var(--border-main);
+            color: var(--text-muted);
+            font-size: 13.5px; font-weight: 500;
+            cursor: pointer; transition: all .15s ease;
+            display: inline-flex; align-items: center; gap: 6px;
+            white-space: nowrap;
+            line-height: 1.5;
+        }
+        .tab:hover { background: var(--bg-card-hover); color: var(--text-main); }
+        /* [community-v1] 활성 탭 — TubeUp 시그니처 빨강으로 통일 (도구 페이지의 .bg-primary 패턴) */
+        .tab.active {
+            background: #FF0000; color: #fff;
+            border-color: #FF0000; font-weight: 600;
+        }
+        .tab .count { font-size: 12px; opacity: .7; font-weight: 500; }
+        @media (max-width: 720px) {
+            .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+            .tabs::-webkit-scrollbar { display: none; }
+        }
+
+        /* === Sort dropdown === */
+        .sort-wrap { position: relative; }
+        .sort-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 12px; border-radius: 8px;
+            background: transparent; color: var(--text-muted);
+            font-size: 14px; font-weight: 500; cursor: pointer;
+            transition: all .15s ease; border: 1px solid transparent;
+        }
+        .sort-btn:hover { background: var(--bg-card-hover); color: var(--text-main); }
+        .sort-menu {
+            position: absolute; right: 0; top: calc(100% + 6px);
+            background: var(--bg-modal); border: 1px solid var(--border-main);
+            border-radius: 12px; padding: 6px; min-width: 160px;
+            box-shadow: var(--shadow-modal); display: none; z-index: 30;
+        }
+        .sort-menu.open { display: block; }
+        .sort-menu .opt {
+            padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 14px;
+            color: var(--text-muted);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .sort-menu .opt:hover { background: var(--bg-card-hover); color: var(--text-main); }
+        .sort-menu .opt.active { color: var(--text-heading); font-weight: 600; }
+        .sort-menu .opt .material-symbols-outlined { font-size: 18px; opacity: 0; }
+        .sort-menu .opt.active .material-symbols-outlined { opacity: 1; color: #FF0000; }
+
+        /* === Post Card === */
+        .post-list { display: flex; flex-direction: column; gap: 12px; }
+        .post-card { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        .post-card.has-thumb { grid-template-columns: 1fr 168px; }
+        @media (max-width: 600px) {
+            .post-card.has-thumb { grid-template-columns: 1fr; }
+            .post-card .thumb { order: -1; height: 180px !important; width: 100% !important; }
+        }
+        .post-title {
+            font-size: 18px; font-weight: 600; line-height: 1.45;
+            color: var(--text-heading); text-wrap: pretty;
+        }
+        .post-card-clickable:hover .post-title { color: #FF0000; }
+        .post-preview {
+            font-size: 14.5px; color: var(--text-muted); line-height: 1.6;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .post-meta {
+            display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+            color: var(--text-muted); font-size: 13px;
+        }
+        .author { display: inline-flex; align-items: center; gap: 7px; color: var(--text-main); font-weight: 500; }
+        .avatar {
+            width: 24px; height: 24px; border-radius: 999px;
+            display: grid; place-items: center;
+            font-size: 11px; font-weight: 700; color: #fff; flex: none;
+        }
+        .grad-badge {
+            display: inline-flex; align-items: center; gap: 3px;
+            background: var(--primary-soft); color: #FF0000;
+            font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+        }
+        .meta-stat { display: inline-flex; align-items: center; gap: 4px; }
+        .meta-stat .material-symbols-outlined { font-size: 17px; color: var(--text-muted); }
+        .post-card-clickable:hover .meta-stat .material-symbols-outlined.heart { color: #FF0000; }
+
+        .thumb {
+            width: 168px; height: 110px; border-radius: 8px;
+            background: var(--bg-elevated); overflow: hidden;
+            position: relative; color: var(--text-muted);
+        }
+        .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .thumb .thumb-tag {
+            position: absolute; left: 8px; bottom: 8px;
+            background: rgba(0,0,0,.7); color: #fff;
+            font-size: 10.5px; font-weight: 600; padding: 2px 6px; border-radius: 5px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* === Right rail widgets === */
+        .right-rail { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px; height: max-content; }
+        .widget-title {
+            font-size: 13px; font-weight: 700; letter-spacing: 0.01em;
+            color: var(--text-heading); margin-bottom: 14px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .widget-title .material-symbols-outlined { font-size: 18px; color: #FF0000; }
+        .top5-row {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 10px 0; border-top: 1px solid var(--border-light);
+            cursor: pointer;
+        }
+        .top5-row:first-of-type { border-top: 0; padding-top: 2px; }
+        .top5-row:hover .top5-title { color: #FF0000; }
+        .top5-num {
+            font-family: 'Outfit', 'Inter', sans-serif;
+            font-weight: 700; font-size: 14px;
+            width: 20px; flex: none; text-align: center; color: var(--text-muted);
+            margin-top: 1px;
+        }
+        .top5-row:nth-of-type(1) .top5-num { color: #FF0000; }
+        .top5-title {
+            font-size: 13.5px; font-weight: 500; line-height: 1.45; color: var(--text-main);
+            transition: color .15s ease;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .top5-meta {
+            font-size: 11.5px; color: var(--text-muted); margin-top: 4px;
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        }
+        .top5-meta .chip { font-size: 10.5px; padding: 1px 7px; }
+
+        .ts-instructor {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 0; border-top: 1px solid var(--border-light);
+            cursor: pointer;
+        }
+        .ts-instructor:first-of-type { border-top: 0; padding-top: 2px; }
+        .ts-avatar {
+            width: 36px; height: 36px; border-radius: 999px;
+            display: grid; place-items: center; color: #fff;
+            font-weight: 700; font-size: 13px; flex: none;
+        }
+        .ts-name {
+            font-size: 13.5px; font-weight: 600; color: var(--text-main);
+            display: flex; align-items: center; gap: 5px;
+        }
+        .ts-name .grad { font-size: 12px; }
+        .ts-tag { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+        .ts-follow {
+            margin-left: auto; font-size: 11.5px; font-weight: 600;
+            padding: 4px 10px; border-radius: 999px;
+            background: transparent; color: var(--text-muted);
+            border: 1px solid var(--border-main);
+            transition: all .15s ease; cursor: pointer;
+        }
+        .ts-follow:hover { background: #FF0000; color: #fff; border-color: #FF0000; }
+
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .stat { background: var(--bg-elevated); border-radius: 10px; padding: 12px; }
+        .stat-label { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
+        .stat-num {
+            font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px;
+            display: flex; align-items: baseline; gap: 4px;
+            color: var(--text-heading);
+            font-family: 'Outfit', 'Inter', sans-serif;
+        }
+
+        /* === Layout === */
+        .community-main {
+            display: grid;
+            grid-template-columns: minmax(0,1fr) 320px;
+            gap: 28px;
+            max-width: 1320px; margin: 0 auto; width: 100%;
+            padding: 28px 32px 80px;
+        }
+        @media (max-width: 1100px) {
+            .community-main { grid-template-columns: minmax(0,1fr); }
+            .right-rail { display: none !important; }
+        }
+        @media (max-width: 720px) {
+            .community-main { padding: 18px 16px 80px; }
+        }
+
+        /* === Compose FAB (mobile) === */
+        .compose-fab {
+            display: none;
+            position: fixed; right: 20px; bottom: 20px; z-index: 30;
+            width: 54px; height: 54px; border-radius: 999px;
+            background: #FF0000; color: #fff;
+            box-shadow: 0 14px 30px -10px rgba(255,0,0,.6);
+            place-items: center; cursor: pointer; border: none;
+        }
+        @media (max-width: 720px) {
+            .compose-fab { display: grid; }
+            .glow-write { display: none; }
+        }
+
+        .toolbar { display: flex; align-items: center; gap: 10px; margin: 18px 0 14px; flex-wrap: wrap; }
+        .toolbar .spacer { flex: 1; }
+        .header-block { display: flex; flex-direction: column; gap: 18px; }
+
+        .empty-state {
+            text-align: center; padding: 50px 20px; color: var(--text-muted);
+            background: var(--bg-card); border: 1px solid var(--border-main);
+            border-radius: 12px;
+        }
+        .empty-state .material-symbols-outlined { font-size: 48px; color: var(--text-muted); margin-bottom: 12px; }
+
+        /* [community-v1] 공지 / 고정 글 배지 */
+        .post-badge {
+            display: inline-flex; align-items: center; gap: 3px;
+            padding: 2px 9px; font-size: 11px; font-weight: 700;
+            border-radius: 6px;
+        }
+        .announce-badge { background: rgba(255,0,0,.14); color: #b91c1c; border: 1px solid rgba(255,0,0,.3); }
+        .dark .announce-badge { color: #fca5a5; }
+        .pin-badge { background: rgba(245,158,11,.14); color: #d97706; border: 1px solid rgba(245,158,11,.3); }
+        .dark .pin-badge { color: #fbbf24; }
+        .post-card.is-announce { border-left: 3px solid #FF0000; }
+        .post-card.is-pinned:not(.is-announce) { border-left: 3px solid #f59e0b; }
+
+        /* [community-v1] 해시태그 표시 */
+        .post-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+        .post-hashtag {
+            display: inline-flex; align-items: center;
+            padding: 2px 9px; font-size: 11.5px; font-weight: 600;
+            color: #1d4ed8; background: rgba(29,78,216,.1);
+            border-radius: 999px; cursor: pointer;
+            transition: background .15s ease, color .15s ease;
+        }
+        .dark .post-hashtag { color: #8aaaff; background: rgba(96,140,255,.16); }
+        .post-hashtag:hover { background: rgba(29,78,216,.2); }
+        .dark .post-hashtag:hover { background: rgba(96,140,255,.28); }
+        .post-hashtag.active { background: #FF0000; color: #fff; }
+        .dark .post-hashtag.active { background: #FF0000; color: #fff; }
+
+        /* === [community-v1] Quill 에디터 — 다크/라이트 모드 통합 === */
+        .ql-toolbar {
+            background: var(--bg-elevated) !important;
+            border: 1px solid var(--border-main) !important;
+            border-bottom: none !important;
+            border-radius: 8px 8px 0 0 !important;
+        }
+        .ql-toolbar .ql-stroke { stroke: var(--text-main) !important; }
+        .ql-toolbar .ql-fill { fill: var(--text-main) !important; }
+        .ql-toolbar .ql-picker-label { color: var(--text-main) !important; }
+        .ql-toolbar button:hover .ql-stroke,
+        .ql-toolbar .ql-picker-label:hover { color: #FF0000 !important; }
+        .ql-toolbar button:hover .ql-stroke { stroke: #FF0000 !important; }
+        .ql-toolbar button:hover .ql-fill { fill: #FF0000 !important; }
+        .ql-toolbar button.ql-active .ql-stroke { stroke: #FF0000 !important; }
+        .ql-toolbar button.ql-active .ql-fill { fill: #FF0000 !important; }
+        .ql-toolbar .ql-picker-options {
+            background: var(--bg-modal) !important;
+            border: 1px solid var(--border-main) !important;
+        }
+        .ql-toolbar .ql-picker-item { color: var(--text-main) !important; }
+        .ql-container {
+            background: var(--bg-input) !important;
+            border: 1px solid var(--border-main) !important;
+            border-radius: 0 0 8px 8px !important;
+            color: var(--text-main) !important;
+            font-family: 'Inter','Pretendard','Apple SD Gothic Neo',sans-serif !important;
+            font-size: 15px !important;
+            min-height: 340px;
+        }
+        .ql-editor { line-height: 1.7 !important; padding: 16px !important; min-height: 320px; }
+        .ql-editor.ql-blank::before {
+            color: var(--text-muted) !important;
+            font-style: normal !important;
+            font-size: 15px;
+        }
+        /* [community-v1] 한글 IME 조합 중엔 ql-blank 클래스 갱신이 지연돼 placeholder 가 안 사라짐.
+           focus 시점부터 즉시 숨김 → 첫 글자 입력 즉시 깔끔하게. */
+        .ql-editor:focus::before { display: none !important; }
+        .ql-container.ql-snow:focus-within .ql-editor::before { display: none !important; }
+        .ql-editor img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+        .ql-editor iframe {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 8px;
+            border: none;
+            margin: 8px 0;
+        }
+        .ql-editor blockquote {
+            border-left: 3px solid #FF0000;
+            padding: 4px 14px;
+            background: var(--primary-soft);
+            border-radius: 0 6px 6px 0;
+            color: var(--text-main);
+        }
+        .ql-snow .ql-tooltip { background: var(--bg-modal) !important; border: 1px solid var(--border-main) !important; color: var(--text-main) !important; box-shadow: var(--shadow-modal) !important; }
+        .ql-snow .ql-tooltip input[type=text] { background: var(--bg-input) !important; color: var(--text-main) !important; border: 1px solid var(--border-main) !important; }
+
+        /* TubeUp 기존 사이드바 스크롤바 통일 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    </style>
+</head>
+
+<body class="bg-background-dark text-text-main flex">
+
+    {# [community-v1] 사이드바 — 모든 community 페이지 동일 (templates/community/_sidebar.html) #}
+    {% include 'community/_sidebar.html' %}
+
+    <!-- Mobile topbar -->
+    <div class="lg:hidden flex items-center justify-between px-4 py-3 bg-sidebar-dark border-b border-border-dark sticky top-0 z-40 w-full">
+        <button id="mobileMenuBtn" class="p-2 -ml-2" aria-label="메뉴">
+            <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div class="flex items-center gap-2">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-hover text-white">
+                <span class="material-symbols-outlined text-[18px]">trending_up</span>
+            </div>
+            <span class="font-bold">TubeUp</span>
+        </div>
+        <button onclick="toggleTheme()" class="p-2 -mr-2" aria-label="테마">
+            <span class="material-symbols-outlined">dark_mode</span>
+        </button>
+    </div>
+
+    <!-- Main content -->
+    <div class="flex-1 lg:ml-64 min-w-0">
+        <main class="community-main">
+
+            <section style="min-width:0;">
+                <div class="header-block">
+                    <!-- Title row -->
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+                        <div>
+                            <h1 class="lounge-title">
+                                <span class="lounge-icon"><span class="material-symbols-outlined">forum</span></span>
+                                <span class="lounge-text">튜브업 광장</span>
+                            </h1>
+                            <p class="lounge-subtitle">TubeUp 크리에이터들의 모든 이야기</p>
+                        </div>
+                        <button class="cbtn cbtn-primary glow-write" id="writeBtn">
+                            <span class="material-symbols-outlined" style="font-size:18px;">edit_square</span>
+                            글쓰기
+                        </button>
+                    </div>
+
+                    {# [community-v1] 검색 바 — 슬림한 패딩 #}
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg-card);border:1px solid var(--border-main);border-radius:10px;padding:5px 10px;">
+                        <span class="material-symbols-outlined" style="color:var(--text-muted);font-size:18px;flex:none;">search</span>
+                        <input id="searchInput" type="search" placeholder="제목 / 내용 / 닉네임 검색" autocomplete="off"
+                            style="flex:1;min-width:160px;padding:6px 4px;background:transparent;border:none;color:var(--text-main);font-size:14px;outline:none;" />
+                        <select id="searchInSelect" style="padding:5px 8px;border:1px solid var(--border-main);background:var(--bg-input);color:var(--text-main);border-radius:6px;font-size:12.5px;cursor:pointer;">
+                            <option value="all">전체</option>
+                            <option value="title">제목만</option>
+                            <option value="content">내용만</option>
+                            <option value="nickname">닉네임만</option>
+                        </select>
+                        <select id="periodSelect" style="padding:5px 8px;border:1px solid var(--border-main);background:var(--bg-input);color:var(--text-main);border-radius:6px;font-size:12.5px;cursor:pointer;">
+                            <option value="">전체 기간</option>
+                            <option value="day">오늘</option>
+                            <option value="week">1주일</option>
+                            <option value="month">1개월</option>
+                            <option value="3month">3개월</option>
+                            <option value="year">1년</option>
+                        </select>
+                        <button onclick="doSearch()" class="cbtn cbtn-primary" style="padding:6px 14px;font-size:12.5px;">검색</button>
+                        <button onclick="clearSearch()" id="clearSearchBtn" style="display:none;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:12px;padding:4px 6px;">× 검색 해제</button>
+                    </div>
+
+                    <!-- Platform tabs -->
+                    <div class="tabs" id="platTabs">
+                        <div class="tab active" data-plat="all">전체</div>
+                        <div class="tab" data-plat="yt">📺 유튜브</div>
+                        <div class="tab" data-plat="reels">📸 인스타</div>
+                        <div class="tab" data-plat="tiktok">🎵 틱톡</div>
+                    </div>
+                </div>
+
+                <!-- Toolbar (board chips + sort) -->
+                <div class="toolbar">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;" id="boardChips">
+                        <span class="chip brag chip-toggle" data-board="brag">🔥 수익/성과 인증</span>
+                        <span class="chip slump chip-toggle" data-board="slump">🌧 슬럼프방</span>
+                        <span class="chip review chip-toggle" data-board="review">🎬 제작후기</span>
+                        <span class="chip tip chip-toggle" data-board="tip">💡 꿀팁&amp;질문</span>
+                        {# [v5.5.3] 내 북마크 필터 토글 — 로그인 사용자만. 클릭 시 본인 북마크한 글만 모아보기 #}
+                        {% if user_info %}
+                        <span id="bookmarkFilterChip" class="chip-toggle" style="display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--border-main);background:var(--bg-card);color:var(--text-main);user-select:none;" onclick="toggleBookmarkFilter()">
+                            <span class="material-symbols-outlined" style="font-size:14px;">bookmark</span>내 북마크
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="spacer"></div>
+                    <div class="sort-wrap">
+                        <button class="sort-btn" id="sortBtn">
+                            <span id="sortLabel">최신순</span>
+                            <span class="material-symbols-outlined" style="font-size:18px;">expand_more</span>
+                        </button>
+                        <div class="sort-menu" id="sortMenu">
+                            <div class="opt active" data-sort="recent"><span class="material-symbols-outlined">check</span>최신순</div>
+                            <div class="opt" data-sort="popular"><span class="material-symbols-outlined">check</span>인기순</div>
+                            <div class="opt" data-sort="comments"><span class="material-symbols-outlined">check</span>댓글많은순</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- POST LIST -->
+                {# [community-v1] 활성 해시태그 필터 배너 #}
+                <div id="activeTagBanner" style="display:none;align-items:center;gap:8px;padding:10px 14px;background:var(--bg-card);border:1px solid var(--border-main);border-radius:8px;margin-bottom:12px;flex-wrap:wrap;"></div>
+
+                <div class="post-list" id="postList">
+                    <div class="empty-state">
+                        <span class="material-symbols-outlined">forum</span>
+                        <p>불러오는 중...</p>
+                    </div>
+                </div>
+
+                {# [v5.5.1] 더보기 → 페이지 번호 버튼. id 는 paginationWrap. #}
+                <div id="paginationWrap" style="display:none;justify-content:center;align-items:center;gap:6px;margin-top:24px;flex-wrap:wrap;"></div>
+            </section>
+
+            <!-- ============================== RIGHT RAIL ============================== -->
+            <aside class="right-rail">
+
+                <!-- Widget 1: 이번 주 인기 글 -->
+                <div class="ccard">
+                    <div class="widget-title">
+                        <span class="material-symbols-outlined">local_fire_department</span>
+                        이번 주 인기 글 TOP 5
+                    </div>
+                    <div id="weeklyTop5">
+                        <div style="color:var(--text-muted);font-size:13px;text-align:center;padding:12px 0;">
+                            아직 인기 글이 없어요
+                        </div>
+                    </div>
+                </div>
+
+                {# [v5.5.5] 위젯 순서 변경 — 오늘의 통계가 추천 강사보다 위로 (사용자 요청) #}
+                <!-- Widget 2: 오늘의 통계 -->
+                <div class="ccard">
+                    <div class="widget-title">
+                        <span class="material-symbols-outlined">monitoring</span>
+                        오늘의 통계
+                    </div>
+                    <div class="stat-grid" id="todayStats">
+                        <div class="stat">
+                            <div class="stat-label">오늘 새 글</div>
+                            <div class="stat-num">-</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">전체 글</div>
+                            <div class="stat-num">-</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">전체 댓글</div>
+                            <div class="stat-num">-</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">전체 좋아요</div>
+                            <div class="stat-num">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Widget 3: 추천 강사 (AI 시그니처) -->
+                <div class="ccard">
+                    <div class="widget-title" style="display:flex;align-items:center;gap:8px;">
+                        <span class="material-symbols-outlined">school</span>
+                        <span>추천 강사 TOP 3</span>
+                        <button class="ai-pill" style="margin-left:auto;">
+                            <span class="material-symbols-outlined">auto_awesome</span>AI 추천
+                        </button>
+                    </div>
+                    <div style="color:var(--text-muted);font-size:13px;text-align:center;padding:12px 0;">
+                        강사 모집 곧 시작 예정 🎓
+                    </div>
+                </div>
+
+                {# [v5.5.5] 푸터 (이용약관/개인정보) 제거 — 메인 푸터에 이미 있음 #}
+            </aside>
+        </main>
+    </div>
+
+    <!-- 모바일 글쓰기 FAB -->
+    <button class="compose-fab" aria-label="글쓰기" onclick="document.getElementById('writeBtn').click()">
+        <span class="material-symbols-outlined">edit_square</span>
+    </button>
+
+    {# [community-v1] 글쓰기 모달 — 페이지 4(글 작성) 전용 디자인 도착 전 임시 모달 #}
+    <div id="writeModal" class="fixed inset-0 hidden z-[100] items-center justify-center" style="background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:20px;">
+        <div class="ccard" style="max-width:960px;width:100%;max-height:90vh;overflow-y:auto;padding:32px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+                <h2 style="margin:0;">✍ 글쓰기</h2>
+                <button class="cbtn cbtn-secondary" onclick="closeWriteModal()" style="padding:6px 12px;">닫기</button>
+            </div>
+
+            <div id="nicknameSetup" hidden style="background:var(--bg-elevated);border-radius:8px;padding:14px;margin-bottom:16px;">
+                <div style="font-size:13.5px;font-weight:600;margin-bottom:8px;">먼저 닉네임을 설정하세요</div>
+                <div style="display:flex;gap:8px;">
+                    <input id="nicknameInput" type="text" maxlength="15" placeholder="닉네임 (한글 2~10자 / 영문 3~15자)"
+                        style="flex:1;padding:10px 14px;border-radius:8px;border:1px solid var(--border-main);background:var(--bg-input);color:var(--text-main);" />
+                    <button class="cbtn cbtn-primary" onclick="claimNickname()">사용</button>
+                </div>
+                <div id="nicknameMsg" style="font-size:12px;color:var(--text-muted);margin-top:6px;"></div>
+                {# [community-v1] 닉네임 정책 안내 (자유 변경) #}
+                <div style="margin-top:10px;padding:10px 12px;background:var(--bg-card);border:1px solid var(--border-main);border-radius:6px;font-size:11.5px;color:var(--text-muted);line-height:1.55;">
+                    💡 닉네임은 언제든 사이드바 ✏ 버튼으로 자유롭게 변경할 수 있어요. 옛 글의 작성자 이름은 그 시점 닉네임으로 유지됩니다.
+                </div>
+            </div>
+
+            <div id="writeForm">
+                <div style="margin-bottom:14px;">
+                    <label style="font-size:13.5px;font-weight:600;display:block;margin-bottom:8px;">게시판 *</label>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="boardSelect">
+                        <label class="board-radio"><input type="radio" name="board" value="brag" hidden> <span class="chip brag" style="cursor:pointer;justify-content:center;padding:8px;">🔥 수익/성과 인증</span></label>
+                        <label class="board-radio"><input type="radio" name="board" value="slump" hidden> <span class="chip slump" style="cursor:pointer;justify-content:center;padding:8px;">🌧 슬럼프방</span></label>
+                        <label class="board-radio"><input type="radio" name="board" value="review" hidden> <span class="chip review" style="cursor:pointer;justify-content:center;padding:8px;">🎬 제작후기</span></label>
+                        <label class="board-radio"><input type="radio" name="board" value="tip" hidden> <span class="chip tip" style="cursor:pointer;justify-content:center;padding:8px;">💡 꿀팁&amp;질문</span></label>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <label style="font-size:13.5px;font-weight:600;display:block;margin-bottom:8px;">플랫폼 * (1개 필수)</label>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;" id="platSelect">
+                        <label class="plat-radio"><input type="radio" name="platform" value="yt" hidden> <span class="plat yt" style="cursor:pointer;padding:6px 12px;">📺 유튜브</span></label>
+                        <label class="plat-radio"><input type="radio" name="platform" value="reels" hidden> <span class="plat reels" style="cursor:pointer;padding:6px 12px;">📸 인스타</span></label>
+                        <label class="plat-radio"><input type="radio" name="platform" value="tiktok" hidden> <span class="plat tiktok" style="cursor:pointer;padding:6px 12px;">🎵 틱톡</span></label>
+                        {# [community-v1] '🌐 통합' 옵션 제거 — '📌 기타' 와 의미 합쳐 단순화 #}
+                        <label class="plat-radio"><input type="radio" name="platform" value="etc" hidden> <span class="plat etc" style="cursor:pointer;padding:6px 12px;">📌 기타</span></label>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <label style="font-size:13.5px;font-weight:600;display:block;margin-bottom:8px;">제목 * (최대 80자)</label>
+                    <input id="titleInput" type="text" maxlength="80" placeholder="제목을 입력하세요"
+                        style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--border-main);background:var(--bg-input);color:var(--text-main);font-size:15px;" />
+                </div>
+
+                {# [community-v1] 시리즈 (선택) — 연재형 글 묶기 #}
+                <div style="margin-bottom:14px;">
+                    <label style="font-size:13.5px;font-weight:600;display:block;margin-bottom:8px;">📚 시리즈에 추가 (선택)</label>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <select id="seriesSelect" style="flex:1;min-width:200px;padding:10px 14px;border-radius:8px;border:1px solid var(--border-main);background:var(--bg-input);color:var(--text-main);font-size:14px;">
+                            <option value="">시리즈 없음 (단발 글)</option>
+                        </select>
+                        <button type="button" onclick="openCreateSeriesModal()" class="cbtn cbtn-secondary" style="padding:8px 14px;font-size:13px;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">add</span> 새 시리즈
+                        </button>
+                    </div>
+                    <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;line-height:1.5;">
+                        같은 주제로 연재할 때 묶어두면 독자가 1편 → 2편 → 3편 순서로 볼 수 있어요
+                    </div>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <label style="font-size:13.5px;font-weight:600;display:block;margin-bottom:8px;">본문 *</label>
+                    {# [community-v1] Quill 에디터 컨테이너 — JS 가 toolbar + editor 자동 생성 #}
+                    <div id="quillToolbar"></div>
+                    <div id="quillEditor" style="min-height:340px;"></div>
+                    <input type="file" id="imageUploadInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden onchange="uploadImage(this)">
+                </div>
+
+                <div id="writeError" style="color:#ef4444;font-size:13px;margin-bottom:10px;display:none;"></div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                    <div style="display:flex;flex-direction:column;gap:2px;">
+                        <span style="font-size:11.5px;color:var(--text-muted);">1시간에 게시글 3개까지 작성 가능합니다</span>
+                        <span id="draftIndicator" style="font-size:11.5px;color:var(--text-muted);min-height:14px;"></span>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="cbtn cbtn-secondary" onclick="loadDraftBtn()" type="button" id="loadDraftBtnEl" title="임시저장된 글 불러오기" style="display:none;">
+                            <span class="material-symbols-outlined" style="font-size:17px;">download</span>
+                            불러오기
+                        </button>
+                        {# [v5.6.3] 임시저장 삭제 버튼 — 게시한 글이 draft 로 잘못 남아있을 때 사용자가 직접 지울 수 있게 #}
+                        <button class="cbtn cbtn-secondary" onclick="deleteDraftBtn()" type="button" id="deleteDraftBtnEl" title="임시저장 삭제" style="display:none;color:#ef4444;">
+                            <span class="material-symbols-outlined" style="font-size:17px;">delete</span>
+                            임시저장 삭제
+                        </button>
+                        <button class="cbtn cbtn-secondary" onclick="saveDraft()" type="button" title="임시저장">
+                            <span class="material-symbols-outlined" style="font-size:17px;">save</span>
+                            임시저장
+                        </button>
+                        <button class="cbtn cbtn-secondary" onclick="openPreview()" type="button" title="미리보기">
+                            <span class="material-symbols-outlined" style="font-size:17px;">visibility</span>
+                            미리보기
+                        </button>
+                        {# [v5.4.8] 게시 버튼 옆에 "왜 비활성인지" 라이브 hint 표시 — 보이지 않는 title 속성만으론 사용자가 인지 못 함 #}
+                        <span id="submitMissingHint" style="font-size:11.5px;color:#ef4444;align-self:center;display:none;"></span>
+                        <button class="cbtn cbtn-primary" onclick="submitPost()" id="submitPostBtn" disabled title="필수 항목을 모두 입력하세요">
+                            <span class="material-symbols-outlined" style="font-size:18px;">send</span>
+                            게시
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# [community-v1] 새 시리즈 생성 모달 #}
+    <div id="newSeriesModal" class="fixed inset-0 hidden z-[160] items-center justify-center" style="background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:20px;">
+        <div style="background:var(--bg-modal);border:1px solid var(--border-main);border-radius:12px;padding:24px;max-width:480px;width:100%;box-shadow:var(--shadow-modal);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+                <span style="font-size:22px;">📚</span>
+                <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--text-heading);">새 시리즈 만들기</h3>
+                <button onclick="closeCreateSeriesModal()" style="margin-left:auto;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:22px;padding:2px 8px;">×</button>
+            </div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;line-height:1.55;">
+                연재형 글을 묶을 시리즈를 만들어보세요. 만든 후 글 작성 시 시리즈에 추가할 수 있어요.
+            </div>
+            <label style="font-size:12.5px;font-weight:600;color:var(--text-heading);">시리즈 제목 (2~60자) *</label>
+            <input id="newSeriesTitle" type="text" maxlength="60" placeholder="예) 구독자 10만 도전기"
+                style="width:100%;padding:10px 14px;border:1px solid var(--border-main);background:var(--bg-input);color:var(--text-main);border-radius:8px;font-size:14px;outline:none;margin-top:6px;margin-bottom:14px;" />
+            <label style="font-size:12.5px;font-weight:600;color:var(--text-heading);">설명 (선택)</label>
+            <textarea id="newSeriesDesc" rows="3" maxlength="500" placeholder="시리즈에 대한 간단한 설명"
+                style="width:100%;padding:10px 14px;border:1px solid var(--border-main);background:var(--bg-input);color:var(--text-main);border-radius:8px;font-size:14px;outline:none;margin-top:6px;resize:vertical;font-family:inherit;"></textarea>
+            <div id="newSeriesMsg" style="font-size:12.5px;margin-top:8px;color:var(--text-muted);min-height:18px;"></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px;">
+                <button onclick="closeCreateSeriesModal()" class="cbtn cbtn-secondary">취소</button>
+                <button onclick="createSeries()" class="cbtn cbtn-primary">시리즈 만들기</button>
+            </div>
+        </div>
+    </div>
+
+    {# [community-v1] 글 미리보기 모달 — 게시 전 어떻게 보일지 #}
+    <div id="previewModal" class="fixed inset-0 hidden z-[160] items-center justify-center" style="background:rgba(0,0,0,.75);backdrop-filter:blur(4px);padding:20px;">
+        <div style="background:var(--bg-modal);border:1px solid var(--border-main);border-radius:12px;max-width:880px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-modal);">
+            <div style="display:flex;align-items:center;gap:8px;padding:16px 22px;border-bottom:1px solid var(--border-light);position:sticky;top:0;background:var(--bg-modal);z-index:1;">
+                <span class="material-symbols-outlined" style="font-size:20px;color:#FF0000;">visibility</span>
+                <h3 style="margin:0;font-size:16px;font-weight:700;color:var(--text-heading);">미리보기 — 실제로 이렇게 보입니다</h3>
+                <button onclick="closePreview()" style="margin-left:auto;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:22px;line-height:1;padding:2px 8px;">×</button>
+            </div>
+            <div id="previewBody" style="padding:24px 28px;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;" id="previewChips"></div>
+                <h1 id="previewTitle" style="font-size:28px;font-weight:800;line-height:1.3;color:var(--text-heading);margin-bottom:14px;"></h1>
+                <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--bg-card);border:1px solid var(--border-main);border-radius:12px;margin-bottom:18px;">
+                    <div id="previewAvatar" style="width:38px;height:38px;border-radius:999px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none;"></div>
+                    <div>
+                        <div style="font-size:14px;font-weight:700;color:var(--text-heading);" id="previewAuthor"></div>
+                        <div style="font-size:12px;color:var(--text-muted);">방금 · 미리보기</div>
+                    </div>
+                </div>
+                <div id="previewContent" class="ql-editor" style="padding:0;border:none;background:transparent;font-size:16.5px;line-height:1.78;color:var(--text-main);"></div>
+            </div>
+            <div style="padding:14px 22px;border-top:1px solid var(--border-light);display:flex;gap:8px;justify-content:flex-end;background:var(--bg-modal);position:sticky;bottom:0;">
+                <button class="cbtn cbtn-secondary" onclick="closePreview()">계속 편집</button>
+                {# [v5.4.6] 미리보기 → submitPost 직접 호출 (preview 는 submitPost 내부에서 닫음). 성공/실패는 결과 모달로 명확히. #}
+                <button class="cbtn cbtn-primary" id="previewSubmitBtn" onclick="submitPost();">
+                    <span class="material-symbols-outlined" style="font-size:17px;">send</span>이대로 게시
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {# [community-v1] 유튜브 링크 입력 모달 — prompt() 대신 깔끔한 UI #}
+    <div id="ytLinkModal" class="fixed inset-0 hidden z-[150] items-center justify-center" style="background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:20px;">
+        <div style="background:var(--bg-modal);border:1px solid var(--border-main);border-radius:12px;padding:24px;max-width:480px;width:100%;box-shadow:var(--shadow-modal);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+                <span class="material-symbols-outlined" style="font-size:22px;color:#FF0000;">smart_display</span>
+                <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--text-heading);">유튜브 영상 첨부</h3>
+                <button onclick="closeYoutubeLinkModal()" style="margin-left:auto;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:22px;line-height:1;padding:2px 8px;">×</button>
+            </div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.55;">
+                유튜브 영상 URL 을 붙여넣으세요. 본문에 자동으로 영상 플레이어가 임베드됩니다.
+            </div>
+            <input id="ytLinkInput" type="text" placeholder="https://youtu.be/xxxxxxxxxxx"
+                style="width:100%;padding:11px 14px;border:1px solid var(--border-main);background:var(--bg-input);color:var(--text-main);border-radius:8px;font-size:14px;outline:none;" />
+            <div id="ytLinkMsg" style="font-size:12.5px;margin-top:8px;color:var(--text-muted);min-height:18px;"></div>
+            <div style="margin-top:8px;font-size:11.5px;color:var(--text-muted);line-height:1.5;">
+                예시 → https://www.youtube.com/watch?v=xxx · https://youtu.be/xxx
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px;">
+                <button onclick="closeYoutubeLinkModal()" class="cbtn cbtn-secondary" style="padding:9px 16px;">취소</button>
+                <button onclick="confirmYoutubeLink()" class="cbtn cbtn-primary" style="padding:9px 18px;">첨부</button>
+            </div>
+        </div>
+    </div>
+
+    {# [community-v1] 이미지 업로드 진행 모달 — 파일 선택 후 진행상태/완료/오류 표시 #}
+    <div id="imgUploadModal" class="fixed inset-0 hidden z-[150] items-center justify-center" style="background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:20px;">
+        <div style="background:var(--bg-modal);border:1px solid var(--border-main);border-radius:12px;padding:24px;max-width:480px;width:100%;box-shadow:var(--shadow-modal);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+                <span class="material-symbols-outlined" style="font-size:22px;color:#FF0000;">image</span>
+                <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--text-heading);" id="imgModalTitle">이미지 업로드</h3>
+                <button onclick="closeImageModal()" style="margin-left:auto;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:22px;line-height:1;padding:2px 8px;">×</button>
+            </div>
+            <div id="imgModalBody" style="font-size:14px;color:var(--text-main);text-align:center;padding:20px 0;">
+                <div id="imgModalSpinner" class="spinner" style="margin:0 auto 14px;border:3px solid var(--border-main);border-left-color:#FF0000;border-radius:50%;width:32px;height:32px;animation:spin 1s linear infinite;"></div>
+                <div id="imgModalMsg" style="color:var(--text-muted);font-size:13.5px;">파일 업로드 중...</div>
+            </div>
+            <div id="imgModalFooter" style="font-size:11.5px;color:var(--text-muted);text-align:center;line-height:1.5;border-top:1px solid var(--border-light);padding-top:12px;margin-top:8px;">
+                지원: PNG · JPG · GIF · WebP / 최대 5MB
+            </div>
+        </div>
+    </div>
+    <style>@keyframes spin {0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}</style>
+
+    <script>
+        /* ============================================================
+           [community-v1] 광장 인터랙션 — 백엔드 API 연동
+           ============================================================ */
+
+        const IS_LOGGED_IN = {{ 'true' if user_info else 'false' }};
+        const CURRENT_NICKNAME = {{ (community_nickname or '') | tojson }};
+
+        /* ---------- Theme toggle (TubeUp 표준) ---------- */
+        function toggleTheme() {
+            const html = document.documentElement;
+            const goingDark = !html.classList.contains('dark');
+            html.classList.toggle('dark', goingDark);
+            localStorage.setItem('theme', goingDark ? 'dark' : 'light');
+            const label = document.getElementById('theme-label');
+            if (label) label.textContent = goingDark ? '다크 모드' : '라이트 모드';
+        }
+
+        /* ---------- Mobile sidebar (toggle aside via show/hide) ---------- */
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        if (mobileBtn) {
+            mobileBtn.addEventListener('click', () => {
+                const aside = document.querySelector('aside');
+                if (aside.classList.contains('hidden')) {
+                    aside.classList.remove('hidden');
+                    aside.classList.add('flex', 'fixed');
+                    aside.style.zIndex = '99';
+                } else {
+                    aside.classList.add('hidden');
+                    aside.classList.remove('flex', 'fixed');
+                }
+            });
+        }
+
+        /* ---------- Filter state ---------- */
+        const state = {
+            platform: 'all',
+            board: null,
+            sort: 'recent',
+            tag: null,
+            // [v5.5.1] 페이지 번호 페이징
+            page: 1,
+            // [v5.5.1] 북마크 모드 (?bookmarked=1 진입 시 true)
+            bookmarked: false,
+            // [community-v1] 검색 상태
+            q: '', search_in: 'all', period: '',
+        };
+        // [v5.5.1] URL ?bookmarked=1 → 북마크 모드 진입
+        if (new URLSearchParams(location.search).get('bookmarked') === '1') state.bookmarked = true;
+        // URL ?tag=쇼츠 로 진입 시 자동 적용
+        const __initTag = new URLSearchParams(location.search).get('tag');
+        if (__initTag) {
+            state.tag = __initTag.toLowerCase();
+            // 배너는 페이지 렌더 후 표시
+            setTimeout(() => {
+                const banner = document.getElementById('activeTagBanner');
+                if (banner) {
+                    banner.innerHTML = `<span style="font-size:13px;color:var(--text-muted);">필터:</span> <span class="post-hashtag active">#${state.tag}</span> <button onclick="clearTagFilter()" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;padding:2px 6px;">× 해제</button>`;
+                    banner.style.display = 'flex';
+                }
+            }, 0);
+        }
+
+        /* ---------- Platform tabs ---------- */
+        document.querySelectorAll('#platTabs .tab').forEach(t => {
+            t.addEventListener('click', () => {
+                document.querySelectorAll('#platTabs .tab').forEach(x => x.classList.remove('active'));
+                t.classList.add('active');
+                state.platform = t.dataset.plat;
+                loadPosts(true);
+            });
+        });
+
+        /* ---------- Board chips toggle ---------- */
+        document.querySelectorAll('#boardChips .chip-toggle').forEach(c => {
+            c.addEventListener('click', () => {
+                const board = c.dataset.board;
+                if (state.board === board) {
+                    state.board = null;
+                    c.style.outline = '';
+                } else {
+                    document.querySelectorAll('#boardChips .chip-toggle').forEach(x => x.style.outline = '');
+                    state.board = board;
+                    c.style.outline = '2px solid #FF0000';
+                }
+                loadPosts(true);
+            });
+        });
+
+        /* ---------- Sort dropdown ---------- */
+        const sortBtn = document.getElementById('sortBtn');
+        const sortMenu = document.getElementById('sortMenu');
+        const sortLabel = document.getElementById('sortLabel');
+        sortBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sortMenu.classList.toggle('open');
+        });
+        document.addEventListener('click', () => sortMenu.classList.remove('open'));
+        sortMenu.querySelectorAll('.opt').forEach(o => {
+            o.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sortMenu.querySelectorAll('.opt').forEach(x => x.classList.remove('active'));
+                o.classList.add('active');
+                sortLabel.textContent = o.textContent.trim();
+                state.sort = o.dataset.sort;
+                sortMenu.classList.remove('open');
+                loadPosts(true);
+            });
+        });
+
+        /* ---------- Posts rendering ---------- */
+        function avatarColor(name) {
+            // 닉네임 기반 안정적 컬러 (해시)
+            const colors = ['#ff7a00','#1f7a4d','#3658c4','#c8205a','#7a3fb7','#0a8c8c','#b07b00','#5641a9'];
+            let h = 0;
+            for (let i = 0; i < (name||'').length; i++) h = (h*31 + name.charCodeAt(i)) & 0xffff;
+            return colors[h % colors.length];
+        }
+        function postCardHtml(p) {
+            const boardLabels = {brag:'🔥 수익/성과 인증', slump:'🌧 슬럼프방', review:'🎬 제작후기', tip:'💡 꿀팁&질문'};
+            const platLabels = {yt:'📺 유튜브', reels:'📸 인스타', tiktok:'🎵 틱톡', all:'🌐 통합', etc:'📌 기타'};
+            const verifiedBadge = p.is_instructor ? '<span class="grad-badge">🎓 강사</span>' : '';
+            const thumbBlock = p.thumbnail_url
+                ? `<div class="thumb"><img src="${p.thumbnail_url}" alt=""></div>`
+                : '';
+            const cls = (p.thumbnail_url ? 'post-card has-thumb' : 'post-card') + ' ccard ccard-clickable post-card-clickable';
+            const av = (p.author_nickname || '?').slice(0, 1);
+            const avColor = avatarColor(p.author_nickname || '');
+            // [community-v1] 해시태그 표시 (최대 4개) — 클릭 시 해당 태그로 필터
+            const tags = (p.hashtags || []).slice(0, 4).map(t =>
+                `<span class="post-hashtag" onclick="event.stopPropagation();filterByTag('${escapeHtml(t)}')">#${escapeHtml(t)}</span>`
+            ).join('');
+            const tagsBlock = tags ? `<div class="post-tags">${tags}</div>` : '';
+            // [community-v1] 공지 / 고정 배지
+            const announceBadge = p.is_announcement ? '<span class="post-badge announce-badge">📢 공지</span>' : '';
+            const pinBadge = (p.pinned && !p.is_announcement) ? '<span class="post-badge pin-badge">📌 고정</span>' : '';
+            return `
+                <article class="${cls} ${p.is_announcement ? 'is-announce' : ''} ${p.pinned ? 'is-pinned' : ''}" data-id="${p.id}" onclick="location.href='/community/post/${escapeHtml(p.id)}'">
+                    <div style="min-width:0;display:flex;flex-direction:column;gap:10px;">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                            ${announceBadge}${pinBadge}
+                            <span class="chip ${p.board}">${boardLabels[p.board] || p.board}</span>
+                            <span class="plat ${p.platform}">${platLabels[p.platform] || p.platform}</span>
+                        </div>
+                        <h3 class="post-title">${escapeHtml(p.title)}</h3>
+                        <p class="post-preview">${escapeHtml(p.preview || '')}</p>
+                        ${tagsBlock}
+                        <div class="post-meta">
+                            <span class="author">
+                                <span class="avatar" style="background:${avColor};">${escapeHtml(av)}</span>
+                                ${escapeHtml(p.author_nickname || '익명')} ${verifiedBadge}
+                            </span>
+                            <span class="meta-stat"><span class="material-symbols-outlined heart">favorite</span> ${(p.likes_count||0).toLocaleString()}</span>
+                            <span class="meta-stat"><span class="material-symbols-outlined">chat_bubble</span> ${p.comments_count||0}</span>
+                            {# [v5.5.2] 글 카드에 조회수 표기 — 항상 표시 (0회도 0으로) #}
+                            <span class="meta-stat"><span class="material-symbols-outlined">visibility</span> ${(p.views_count||0).toLocaleString()}</span>
+                            <span style="margin-left:auto;color:var(--text-muted);">${p.time_ago || ''}</span>
+                        </div>
+                    </div>
+                    ${thumbBlock}
+                </article>
+            `;
+        }
+        /* [community-v1] 검색 */
+        function doSearch() {
+            const q = (document.getElementById('searchInput').value || '').trim();
+            state.q = q;
+            state.search_in = document.getElementById('searchInSelect').value || 'all';
+            state.period = document.getElementById('periodSelect').value || '';
+            document.getElementById('clearSearchBtn').style.display = (q || state.period) ? 'inline-block' : 'none';
+            loadPosts(true);
+        }
+        /* [v5.5.3] 내 북마크 필터 토글 — 활성 시 본인 북마크 글만 표시. URL 도 동기화 (?bookmarked=1) */
+        function toggleBookmarkFilter() {
+            state.bookmarked = !state.bookmarked;
+            updateBookmarkChipUI();
+            const url = new URL(location.href);
+            if (state.bookmarked) url.searchParams.set('bookmarked', '1');
+            else url.searchParams.delete('bookmarked');
+            history.replaceState({}, '', url);
+            loadPosts(true);
+        }
+        function updateBookmarkChipUI() {
+            const chip = document.getElementById('bookmarkFilterChip');
+            if (!chip) return;
+            if (state.bookmarked) {
+                chip.style.background = '#FF0000';
+                chip.style.color = '#fff';
+                chip.style.borderColor = '#FF0000';
+            } else {
+                chip.style.background = 'var(--bg-card)';
+                chip.style.color = 'var(--text-main)';
+                chip.style.borderColor = 'var(--border-main)';
+            }
+        }
+        // URL 진입 시 chip UI 동기화
+        updateBookmarkChipUI();
+        function clearSearch() {
+            state.q = ''; state.search_in = 'all'; state.period = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchInSelect').value = 'all';
+            document.getElementById('periodSelect').value = '';
+            document.getElementById('clearSearchBtn').style.display = 'none';
+            loadPosts(true);
+        }
+        // Enter 로 검색
+        document.getElementById('searchInput')?.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); doSearch(); }
+        });
+
+        function filterByTag(tag) {
+            state.tag = tag;
+            // 활성 태그 표시
+            const banner = document.getElementById('activeTagBanner');
+            if (banner) {
+                banner.innerHTML = `<span style="font-size:13px;color:var(--text-muted);">필터:</span> <span class="post-hashtag active">#${escapeHtml(tag)}</span> <button onclick="clearTagFilter()" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;padding:2px 6px;">× 해제</button>`;
+                banner.style.display = 'flex';
+            }
+            loadPosts(true);
+            window.scrollTo({top:0, behavior:'smooth'});
+        }
+        function clearTagFilter() {
+            state.tag = null;
+            const banner = document.getElementById('activeTagBanner');
+            if (banner) banner.style.display = 'none';
+            loadPosts(true);
+        }
+        function escapeHtml(s) {
+            return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        /* [v5.5.1] 페이지네이션 렌더러 — 광장 글 + 댓글 공용. ◀ 1 2 ... N ▶ */
+        function renderPagination(wrapEl, currentPage, totalPages, onClick) {
+            if (!wrapEl) return;
+            if (!totalPages || totalPages <= 1) { wrapEl.style.display = 'none'; wrapEl.innerHTML = ''; return; }
+            wrapEl.style.display = 'flex';
+            const btn = (label, page, isActive=false, isDisabled=false) => {
+                const baseStyle = 'min-width:32px;height:32px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border-main);transition:all .12s ease;';
+                const activeStyle = isActive ? 'background:#FF0000;color:#fff;border-color:#FF0000;' : 'background:var(--bg-card);color:var(--text-main);';
+                const disabledStyle = isDisabled ? 'opacity:0.4;cursor:not-allowed;pointer-events:none;' : '';
+                return `<button data-page="${page}" style="${baseStyle}${activeStyle}${disabledStyle}">${label}</button>`;
+            };
+            // 페이지 윈도우 — 현재 ±2
+            const win = 2;
+            let start = Math.max(1, currentPage - win);
+            let end = Math.min(totalPages, currentPage + win);
+            if (currentPage <= win) end = Math.min(totalPages, win * 2 + 1);
+            if (currentPage > totalPages - win) start = Math.max(1, totalPages - win * 2);
+            let html = '';
+            html += btn('◀', currentPage - 1, false, currentPage <= 1);
+            if (start > 1) {
+                html += btn('1', 1, currentPage === 1);
+                if (start > 2) html += `<span style="color:var(--text-muted);padding:0 4px;">…</span>`;
+            }
+            for (let p = start; p <= end; p++) html += btn(String(p), p, p === currentPage);
+            if (end < totalPages) {
+                if (end < totalPages - 1) html += `<span style="color:var(--text-muted);padding:0 4px;">…</span>`;
+                html += btn(String(totalPages), totalPages, currentPage === totalPages);
+            }
+            html += btn('▶', currentPage + 1, false, currentPage >= totalPages);
+            wrapEl.innerHTML = html;
+            wrapEl.querySelectorAll('button[data-page]').forEach(b => {
+                b.addEventListener('click', () => onClick(parseInt(b.dataset.page, 10)));
+            });
+        }
+
+        async function loadPosts(pageOrReset) {
+            // [v5.5.1] reset 호출 호환 — true/undefined 면 1페이지로, 숫자면 그 페이지로
+            let page;
+            if (pageOrReset === true || pageOrReset === undefined || pageOrReset === null) page = 1;
+            else if (pageOrReset === false) page = state.page || 1;  // 같은 페이지 새로고침
+            else page = Math.max(1, parseInt(pageOrReset, 10) || 1);
+            state.page = page;
+
+            const params = new URLSearchParams();
+            params.set('platform', state.platform);
+            if (state.board) params.set('board', state.board);
+            if (state.tag) params.set('tag', state.tag);
+            if (state.q) params.set('q', state.q);
+            if (state.search_in && state.search_in !== 'all') params.set('search_in', state.search_in);
+            if (state.period) params.set('period', state.period);
+            if (state.bookmarked) params.set('bookmarked', '1');
+            params.set('sort', state.sort);
+            params.set('page', String(page));
+
+            try {
+                const res = await fetch('/api/community/posts?' + params.toString());
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'load failed');
+
+                const list = document.getElementById('postList');
+                list.innerHTML = '';
+
+                if (!data.posts || data.posts.length === 0) {
+                    list.innerHTML = `
+                        <div class="empty-state">
+                            <span class="material-symbols-outlined">forum</span>
+                            <p>${state.bookmarked ? '북마크한 글이 없어요.' : '아직 글이 없어요. 첫 글을 작성해보세요!'}</p>
+                        </div>`;
+                } else {
+                    list.insertAdjacentHTML('beforeend', data.posts.map(postCardHtml).join(''));
+                }
+
+                renderPagination(
+                    document.getElementById('paginationWrap'),
+                    data.page || 1,
+                    data.total_pages || 1,
+                    (p) => { loadPosts(p); window.scrollTo({top: 0, behavior: 'smooth'}); },
+                );
+            } catch (e) {
+                console.error(e);
+                document.getElementById('postList').innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-symbols-outlined">error</span>
+                        <p>글을 불러오지 못했어요. 새로고침 해주세요.</p>
+                    </div>`;
+                document.getElementById('paginationWrap').style.display = 'none';
+            }
+        }
+
+        /* ---------- Today stats ---------- */
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/community/stats');
+                const data = await res.json();
+                if (!data.success) return;
+                const grid = document.getElementById('todayStats');
+                grid.innerHTML = `
+                    <div class="stat"><div class="stat-label">오늘 새 글</div><div class="stat-num">${data.today_posts || 0}</div></div>
+                    <div class="stat"><div class="stat-label">전체 글</div><div class="stat-num">${(data.total_posts||0).toLocaleString()}</div></div>
+                    <div class="stat"><div class="stat-label">전체 댓글</div><div class="stat-num">${(data.total_comments||0).toLocaleString()}</div></div>
+                    <div class="stat"><div class="stat-label">전체 좋아요</div><div class="stat-num">${(data.total_likes||0).toLocaleString()}</div></div>
+                `;
+            } catch (e) { /* 통계 실패는 조용히 무시 */ }
+        }
+
+        /* ---------- Weekly Top 5 ---------- */
+        async function loadWeeklyTop5() {
+            try {
+                const res = await fetch('/api/community/posts?sort=popular&limit=5&period=week');
+                const data = await res.json();
+                if (!data.success || !data.posts.length) return;
+                const boardLabels = {brag:'수익/성과인증', slump:'슬럼프', review:'제작후기', tip:'꿀팁'};
+                const html = data.posts.slice(0, 5).map((p, i) => `
+                    <div class="top5-row" onclick="location.href='/community/post/${p.id}'">
+                        <span class="top5-num">${i+1}</span>
+                        <div style="min-width:0;">
+                            <div class="top5-title">${escapeHtml(p.title)}</div>
+                            {# [v5.5.5] 좋아요/댓글/조회수 아이콘을 post-card 와 동일하게 통일 + 조회수 추가 #}
+                            <div class="top5-meta"><span class="chip ${p.board}">${boardLabels[p.board]||p.board}</span> <span class="material-symbols-outlined heart" style="font-size:13px;vertical-align:-2px;">favorite</span> ${p.likes_count||0} · <span class="material-symbols-outlined" style="font-size:13px;vertical-align:-2px;">chat_bubble</span> ${p.comments_count||0} · <span class="material-symbols-outlined" style="font-size:13px;vertical-align:-2px;">visibility</span> ${(p.views_count||0).toLocaleString()}</div>
+                        </div>
+                    </div>
+                `).join('');
+                document.getElementById('weeklyTop5').innerHTML = html;
+            } catch (e) { /* 조용히 무시 */ }
+        }
+
+        /* ---------- Write modal ---------- */
+        const writeModal = document.getElementById('writeModal');
+        document.getElementById('writeBtn').addEventListener('click', () => openWriteModal());
+        function openWriteModal(opts) {
+            opts = opts || {};
+            if (!IS_LOGGED_IN) {
+                if (confirm('글쓰기는 로그인이 필요해요. 로그인 페이지로 이동할까요?')) {
+                    location.href = '/login?next=/community';
+                }
+                return;
+            }
+            writeModal.classList.remove('hidden');
+            writeModal.style.display = 'flex';
+
+            if (!CURRENT_NICKNAME) {
+                document.getElementById('nicknameSetup').hidden = false;
+                document.getElementById('writeForm').style.opacity = '0.5';
+                document.getElementById('writeForm').style.pointerEvents = 'none';
+                return;
+            }
+
+            // [community-v1] Quill 에디터 초기화 (1회) + 임시저장 불러오기 프롬프트
+            initQuillIfNeeded();
+            window.__editingPostId = opts.editPostId || null;
+            loadUserSeries();
+            // [community-v1] 게시 버튼 활성/비활성 검증을 위한 input listener 바인딩 (1회)
+            // [v5.4.8] 직접 listener + writeForm 전체에 event delegation — 어떤 경로로 입력해도 검증 동작 보장
+            if (!window.__validationBound) {
+                window.__validationBound = true;
+                document.querySelectorAll('#boardSelect input[name="board"], #platSelect input[name="platform"]')
+                    .forEach(r => r.addEventListener('change', updateSubmitButton));
+                document.getElementById('titleInput')?.addEventListener('input', updateSubmitButton);
+                const wf = document.getElementById('writeForm');
+                if (wf) {
+                    wf.addEventListener('input', updateSubmitButton);
+                    wf.addEventListener('change', updateSubmitButton);
+                    wf.addEventListener('click', () => setTimeout(updateSubmitButton, 0));
+                }
+            }
+            // 임시저장 불러오기 버튼 표시 여부
+            updateLoadDraftButton();
+            // 게시 버튼 초기 상태 검증 (수정 모드면 prefill 후 자동 활성화 가능)
+            setTimeout(updateSubmitButton, 50);
+
+            if (opts.prefillPost) {
+                // 수정 모드 — 기존 글 데이터로 채움
+                applyDraft({
+                    title: opts.prefillPost.title,
+                    board: opts.prefillPost.board,
+                    platform: opts.prefillPost.platform,
+                    html: opts.prefillPost.content || '',
+                });
+                document.querySelector('#writeModal h2').textContent = '✏ 글 수정';
+                document.getElementById('submitPostBtn').innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">save</span>저장';
+            } else {
+                document.querySelector('#writeModal h2').textContent = '✍ 글쓰기';
+                document.getElementById('submitPostBtn').innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">send</span>게시';
+                // 임시저장 자동 불러오기 안내 — 거절해도 draft 는 유지 (불러오기 버튼으로 나중에 가능)
+                const draft = loadDraft();
+                if (draft) {
+                    const ageMin = Math.floor((Date.now() - draft.savedAt) / 60000);
+                    const when = ageMin < 60 ? ageMin + '분 전' : (ageMin < 1440 ? Math.floor(ageMin/60) + '시간 전' : Math.floor(ageMin/1440) + '일 전');
+                    if (confirm(`이전에 작성하던 임시저장 글이 있어요 (${when} 저장)\n\n지금 불러올까요?\n('아니오' 선택해도 나중에 [불러오기] 버튼으로 다시 부를 수 있어요)`)) {
+                        applyDraft(draft);
+                    }
+                }
+            }
+        }
+        function closeWriteModal() {
+            // 게시 안 한 상태로 닫으면 임시저장
+            if (quill && quill.getText().trim().length > 5 && !window.__editingPostId) {
+                saveDraft();
+            }
+            writeModal.classList.add('hidden');
+            writeModal.style.display = 'none';
+            window.__editingPostId = null;
+        }
+
+        async function claimNickname() {
+            const input = document.getElementById('nicknameInput');
+            const msg = document.getElementById('nicknameMsg');
+            const nick = input.value.trim();
+            if (!nick) { msg.textContent = '닉네임을 입력하세요'; return; }
+            try {
+                const res = await fetch('/api/community/nickname', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({nickname: nick}),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    msg.textContent = '✅ 닉네임 등록 완료! 이제 글을 작성할 수 있어요.';
+                    msg.style.color = '#16a34a';
+                    document.getElementById('writeForm').style.opacity = '1';
+                    document.getElementById('writeForm').style.pointerEvents = 'auto';
+                    document.getElementById('nicknameSetup').hidden = true;
+                    // page-level CURRENT_NICKNAME 갱신은 새로고침 시 반영 — 여기서는 후속 글쓰기에 사용
+                    window.__nickname = nick;
+                } else {
+                    msg.textContent = '❌ ' + (data.error || '닉네임 등록 실패');
+                    msg.style.color = '#ef4444';
+                }
+            } catch (e) {
+                msg.textContent = '❌ 서버 오류';
+                msg.style.color = '#ef4444';
+            }
+        }
+
+        // 라디오 시각화 (board / platform)
+        function bindRadioVisual(containerSel) {
+            document.querySelectorAll(containerSel + ' input[type="radio"]').forEach(r => {
+                r.addEventListener('change', () => {
+                    document.querySelectorAll(containerSel + ' span').forEach(s => s.style.outline = '');
+                    if (r.checked) {
+                        const span = r.closest('label').querySelector('span');
+                        if (span) span.style.outline = '2px solid #FF0000';
+                    }
+                });
+            });
+            // 라벨 클릭 = 라디오 체크 (hidden 이라 자동 작동 안 할 수도 있음)
+            // [v5.4.8] bubbles: true — writeForm 의 event delegation 까지 전파되도록 (게시 버튼 활성화 검증)
+            document.querySelectorAll(containerSel + ' label').forEach(l => {
+                l.addEventListener('click', (e) => {
+                    const r = l.querySelector('input[type="radio"]');
+                    if (r) { r.checked = true; r.dispatchEvent(new Event('change', {bubbles: true})); }
+                });
+            });
+        }
+        bindRadioVisual('#boardSelect');
+        bindRadioVisual('#platSelect');
+
+        /* ============================================================
+           [community-v1] Quill WYSIWYG 에디터
+           - 이미지/영상 자유 배치 (drag-drop)
+           - 굵게/크기/색상/형광펜
+           - 임시저장 (localStorage)
+           ============================================================ */
+        let quill = null;
+        const DRAFT_KEY = 'tubeup_draft_post_' + (CURRENT_NICKNAME || 'guest');
+
+        function initQuillIfNeeded() {
+            if (quill) return;
+            quill = new Quill('#quillEditor', {
+                theme: 'snow',
+                placeholder: '내용을 자유롭게 작성해주세요. 이미지·영상은 툴바에서 첨부하거나 드래그-드롭 할 수 있어요.',
+                modules: {
+                    toolbar: {
+                        container: [
+                            [{ 'header': [1, 2, 3, false] }],
+                            ['bold', 'italic', 'underline', 'strike'],
+                            [{ 'size': ['small', false, 'large', 'huge'] }],
+                            [{ 'color': [] }, { 'background': [] }],
+                            [{ 'align': [] }],
+                            [{ 'list': 'ordered' }, { 'list': 'bullet' }, 'blockquote'],
+                            ['link', 'image', 'video'],
+                            ['clean'],
+                        ],
+                        handlers: {
+                            image: () => document.getElementById('imageUploadInput').click(),
+                            video: () => openYoutubeLinkModal(),
+                        },
+                    },
+                },
+            });
+            // 자동 임시저장 — 30초마다
+            setInterval(saveDraft, 30000);
+            // [community-v1] 본문 변경 시 게시 버튼 활성/비활성 토글
+            quill.on('text-change', updateSubmitButton);
+
+            /* [v5.4.10] Quill 2.0 의 native 드래그-드롭/붙여넣기는 이미지를 base64 data URL 로 인라인 임베드함.
+               그러면 사진 한 장에 본문 HTML 이 50k 자 초과 → 게시 거부.
+               drop/paste 를 capture 단계에서 가로채 강제로 /api/community/upload 경유 후 URL 로 삽입. */
+            const root = quill.root;
+            root.addEventListener('drop', (e) => {
+                const files = Array.from(e.dataTransfer?.files || []).filter(f => f.type.startsWith('image/'));
+                if (files.length === 0) return;
+                e.preventDefault(); e.stopPropagation();
+                const fakeInput = { files: files, value: '' };
+                uploadImage(fakeInput);
+            }, true);
+            root.addEventListener('paste', (e) => {
+                const items = Array.from(e.clipboardData?.items || []);
+                const imageFiles = items.filter(it => it.kind === 'file' && it.type.startsWith('image/'))
+                                        .map(it => it.getAsFile()).filter(Boolean);
+                if (imageFiles.length === 0) return;
+                e.preventDefault(); e.stopPropagation();
+                const fakeInput = { files: imageFiles, value: '' };
+                uploadImage(fakeInput);
+            }, true);
+
+            /* [v5.4.10] 안전망 — 어떤 경로로든 base64 data URL 이미지가 들어오면 즉시 업로드 경로로 변환.
+               (예: 다른 페이지에서 복사해온 HTML, 이전 임시저장 데이터 등) */
+            quill.on('text-change', () => {
+                const imgs = root.querySelectorAll('img[src^="data:image/"]');
+                if (imgs.length === 0) return;
+                imgs.forEach(async (imgEl) => {
+                    if (imgEl.dataset.uploading) return;
+                    imgEl.dataset.uploading = '1';
+                    try {
+                        const dataUrl = imgEl.src;
+                        const blob = await (await fetch(dataUrl)).blob();
+                        const ext = (blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+                        const file = new File([blob], 'pasted.' + ext, { type: blob.type });
+                        const resized = await resizeImageIfNeeded(file);
+                        const fd = new FormData(); fd.append('file', resized);
+                        const res = await fetch('/api/community/upload', { method: 'POST', body: fd });
+                        const data = await res.json();
+                        if (data.success && data.url) imgEl.src = data.url;
+                        else imgEl.remove();
+                    } catch (e) { imgEl.remove(); }
+                });
+            });
+        }
+
+        /* [community-v1] 게시 버튼 활성화 검증 — 게시판/플랫폼/제목/본문 모두 채워졌는지
+           [v5.4.8] 보이지 않는 title 속성 대신 화면에 "왜 비활성인지" 라이브 표시 */
+        function updateSubmitButton() {
+            const btn = document.getElementById('submitPostBtn');
+            if (!btn) return;
+            const board = document.querySelector('#boardSelect input[name="board"]:checked');
+            const platform = document.querySelector('#platSelect input[name="platform"]:checked');
+            const title = (document.getElementById('titleInput')?.value || '').trim();
+            const textOnly = quill ? quill.getText().trim() : '';
+            const ok = !!board && !!platform && title.length >= 2 && textOnly.length >= 20;
+            btn.disabled = !ok;
+            const missing = [];
+            if (!board) missing.push('게시판');
+            if (!platform) missing.push('플랫폼');
+            if (title.length < 2) missing.push('제목');
+            if (textOnly.length < 20) missing.push('본문 ' + textOnly.length + '/20자');
+            btn.title = ok ? '' : ('⚠ 필수: ' + missing.join(' / '));
+            const hint = document.getElementById('submitMissingHint');
+            if (hint) {
+                if (ok) { hint.style.display = 'none'; hint.textContent = ''; }
+                else { hint.style.display = 'inline'; hint.textContent = '⚠ 필요: ' + missing.join(' · '); }
+            }
+        }
+
+        /* === 이미지 업로드 모달 === */
+        function showImageModal(state) {
+            const m = document.getElementById('imgUploadModal');
+            const sp = document.getElementById('imgModalSpinner');
+            const msg = document.getElementById('imgModalMsg');
+            const title = document.getElementById('imgModalTitle');
+            m.classList.remove('hidden'); m.style.display = 'flex';
+            if (state.uploading) {
+                title.textContent = '이미지 업로드';
+                sp.style.display = 'block';
+                msg.style.color = 'var(--text-muted)';
+                msg.textContent = state.message || '파일 업로드 중...';
+            } else if (state.success) {
+                title.textContent = '✅ 업로드 완료';
+                sp.style.display = 'none';
+                msg.style.color = '#16a34a';
+                msg.textContent = '본문에 이미지가 첨부됐어요.';
+                setTimeout(closeImageModal, 1000);
+            } else {
+                title.textContent = '❌ 업로드 실패';
+                sp.style.display = 'none';
+                msg.style.color = '#ef4444';
+                msg.textContent = state.error || '업로드 중 오류가 발생했어요.';
+            }
+        }
+        function closeImageModal() {
+            const m = document.getElementById('imgUploadModal');
+            m.classList.add('hidden'); m.style.display = 'none';
+        }
+        /* [community-v1] 클라이언트 사이드 이미지 리사이즈 — 업로드 전 max 1920px + JPEG 0.85
+           Why: 사용자가 핸드폰으로 찍은 4MB+ 사진을 그대로 올리면 Cloud Storage 비용/대역폭 폭발.
+                브라우저에서 미리 리사이즈하면 평균 200~400KB 로 줄어듦 (10~20배 절약). */
+        async function resizeImageIfNeeded(file) {
+            // 5MB 미만이고 1920px 이하면 그대로 사용
+            if (file.size < 1024 * 1024 && file.type !== 'image/png') return file;  // 1MB 미만은 그냥 통과
+            const MAX_DIM = 1920;
+            return new Promise((resolve) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    let { width, height } = img;
+                    if (width <= MAX_DIM && height <= MAX_DIM && file.size < 1.5 * 1024 * 1024) {
+                        resolve(file); return;
+                    }
+                    // 큰 쪽을 MAX_DIM 로 줄이고 비율 유지
+                    if (width > height) {
+                        if (width > MAX_DIM) { height = Math.round(height * MAX_DIM / width); width = MAX_DIM; }
+                    } else {
+                        if (height > MAX_DIM) { width = Math.round(width * MAX_DIM / height); height = MAX_DIM; }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width; canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    // PNG → JPEG 변환 (투명도 무시 — 대신 흰 배경)
+                    const isPng = file.type === 'image/png';
+                    const outType = isPng ? 'image/png' : 'image/jpeg';
+                    const quality = outType === 'image/jpeg' ? 0.85 : undefined;
+                    canvas.toBlob((blob) => {
+                        if (!blob) { resolve(file); return; }
+                        const ext = isPng ? 'png' : 'jpg';
+                        const newFile = new File([blob], (file.name || 'image').replace(/\.[^.]+$/, '') + '.' + ext, { type: outType });
+                        resolve(newFile);
+                    }, outType, quality);
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+                img.src = url;
+            });
+        }
+
+        async function uploadImage(input) {
+            const files = Array.from(input.files || []);
+            if (files.length === 0) return;
+            for (const rawFile of files) {
+                showImageModal({uploading: true, message: rawFile.name + ' 처리 중...'});
+                const file = await resizeImageIfNeeded(rawFile);
+                if (file.size > 5 * 1024 * 1024) {
+                    showImageModal({uploading: false, success: false, error: rawFile.name + ' — 5MB 초과 (리사이즈 후에도)'});
+                    continue;
+                }
+                showImageModal({uploading: true, message: file.name + ' 업로드 중... (' + Math.round(file.size/1024) + 'KB)'});
+                const fd = new FormData();
+                fd.append('file', file);
+                try {
+                    const res = await fetch('/api/community/upload', { method: 'POST', body: fd });
+                    const data = await res.json();
+                    if (data.success) {
+                        const range = quill.getSelection(true);
+                        quill.insertEmbed(range.index, 'image', data.url, 'user');
+                        quill.setSelection(range.index + 1);
+                        showImageModal({uploading: false, success: true});
+                    } else {
+                        showImageModal({uploading: false, success: false, error: data.error || '업로드 실패'});
+                    }
+                } catch (e) {
+                    showImageModal({uploading: false, success: false, error: '서버 오류'});
+                }
+            }
+            input.value = '';
+        }
+
+        /* === 유튜브 링크 모달 === */
+        function openYoutubeLinkModal() {
+            const m = document.getElementById('ytLinkModal');
+            m.classList.remove('hidden'); m.style.display = 'flex';
+            const input = document.getElementById('ytLinkInput');
+            input.value = '';
+            input.focus();
+            document.getElementById('ytLinkMsg').textContent = '';
+        }
+        function closeYoutubeLinkModal() {
+            const m = document.getElementById('ytLinkModal');
+            m.classList.add('hidden'); m.style.display = 'none';
+        }
+        function youtubeIdFromUrl(url) {
+            const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|v\/)|youtu\.be\/)([\w-]{11})/);
+            return m ? m[1] : null;
+        }
+        function confirmYoutubeLink() {
+            const input = document.getElementById('ytLinkInput');
+            const msg = document.getElementById('ytLinkMsg');
+            const url = (input.value || '').trim();
+            if (!url) {
+                msg.textContent = 'URL 을 입력해주세요.';
+                msg.style.color = '#ef4444';
+                return;
+            }
+            const vid = youtubeIdFromUrl(url);
+            if (!vid) {
+                msg.textContent = '유튜브 링크만 첨부 가능합니다 (youtube.com / youtu.be).';
+                msg.style.color = '#ef4444';
+                return;
+            }
+            // Quill video embed — Quill 의 video format 은 iframe 으로 임베드됨
+            const embedUrl = 'https://www.youtube.com/embed/' + vid;
+            const range = quill.getSelection(true);
+            quill.insertEmbed(range.index, 'video', embedUrl, 'user');
+            quill.setSelection(range.index + 1);
+            closeYoutubeLinkModal();
+        }
+        document.addEventListener('keydown', e => {
+            const m = document.getElementById('ytLinkModal');
+            if (m && !m.classList.contains('hidden') && e.key === 'Enter') {
+                e.preventDefault();
+                confirmYoutubeLink();
+            }
+        });
+
+        /* === 임시저장 (localStorage) === */
+        function saveDraft() {
+            if (!quill) return;
+            const html = quill.root.innerHTML;
+            const title = document.getElementById('titleInput').value;
+            const board = document.querySelector('#boardSelect input[name="board"]:checked')?.value || '';
+            const platform = document.querySelector('#platSelect input[name="platform"]:checked')?.value || '';
+            // 본문이 비었으면 저장 안 함
+            const text = quill.getText().trim();
+            if (text.length < 5 && !title) return;
+            const draft = {title, board, platform, html, savedAt: Date.now()};
+            try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch(e){}
+            const ind = document.getElementById('draftIndicator');
+            if (ind) {
+                ind.textContent = '✅ 임시저장됨 ' + new Date().toLocaleTimeString('ko-KR', {hour:'2-digit',minute:'2-digit'});
+                ind.style.color = '#16a34a';
+                setTimeout(() => { ind.textContent = ''; }, 3000);
+            }
+            updateLoadDraftButton();
+        }
+        function loadDraft() {
+            try {
+                const raw = localStorage.getItem(DRAFT_KEY);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch(e) { return null; }
+        }
+        function clearDraft() {
+            try { localStorage.removeItem(DRAFT_KEY); } catch(e){}
+            updateLoadDraftButton();
+        }
+        function applyDraft(d) {
+            if (!d) return;
+            document.getElementById('titleInput').value = d.title || '';
+            document.getElementById('titleCounter') && (document.getElementById('titleCounter').textContent = (d.title||'').length + ' / 80');
+            if (d.board) {
+                const r = document.querySelector(`#boardSelect input[value="${d.board}"]`);
+                if (r) { r.checked = true; r.dispatchEvent(new Event('change', {bubbles: true})); }
+            }
+            if (d.platform) {
+                const r = document.querySelector(`#platSelect input[value="${d.platform}"]`);
+                if (r) { r.checked = true; r.dispatchEvent(new Event('change', {bubbles: true})); }
+            }
+            if (d.html && quill) {
+                quill.root.innerHTML = d.html;
+            }
+            updateSubmitButton();
+        }
+        /* [v5.6.3] 임시저장 삭제 버튼 핸들러 — 게시한 글이 draft 로 잘못 남았을 때 직접 지우기 */
+        function deleteDraftBtn() {
+            if (!confirm('임시저장된 글을 삭제할까요?\n복구할 수 없어요.')) return;
+            clearDraft();
+            const ind = document.getElementById('draftIndicator');
+            if (ind) {
+                ind.textContent = '🗑 임시저장 삭제됨';
+                ind.style.color = '#ef4444';
+                setTimeout(() => { ind.textContent = ''; }, 2500);
+            }
+        }
+        /* [community-v1] 임시저장 불러오기 버튼 — 저장된 draft 있을 때만 노출 */
+        function updateLoadDraftButton() {
+            const btn = document.getElementById('loadDraftBtnEl');
+            const delBtn = document.getElementById('deleteDraftBtnEl');
+            // 수정 모드에선 임시저장 불러오기 비활성 (다른 글 수정 중인데 작성 임시저장 덮어쓰기 방지)
+            const inEditMode = !!window.__editingPostId;
+            const has = !!loadDraft() && !inEditMode;
+            if (btn) btn.style.display = has ? 'inline-flex' : 'none';
+            // [v5.6.3] 삭제 버튼도 같은 조건으로 동기 표시
+            if (delBtn) delBtn.style.display = has ? 'inline-flex' : 'none';
+        }
+        function loadDraftBtn() {
+            const d = loadDraft();
+            if (!d) { alert('저장된 임시저장이 없어요.'); return; }
+            const ageMin = Math.floor((Date.now() - d.savedAt) / 60000);
+            const when = ageMin < 60 ? ageMin + '분 전' : (ageMin < 1440 ? Math.floor(ageMin/60) + '시간 전' : Math.floor(ageMin/1440) + '일 전');
+            if (!confirm(`${when} 저장된 임시저장 글을 불러올까요?\n\n현재 작성 중인 내용은 덮어쓰여집니다.`)) return;
+            applyDraft(d);
+        }
+
+        /* [community-v1] 시리즈 드롭다운 + 신규 생성 */
+        async function loadUserSeries() {
+            const sel = document.getElementById('seriesSelect');
+            if (!sel) return;
+            try {
+                const res = await fetch('/api/community/series');
+                const data = await res.json();
+                if (!data.success) return;
+                const cur = sel.value;
+                sel.innerHTML = '<option value="">시리즈 없음 (단발 글)</option>' +
+                    (data.series || []).map(s => `<option value="${s.id}">${escapeHtml(s.title)} (${s.post_count||0}편)</option>`).join('');
+                if (cur) sel.value = cur;
+            } catch(e) { /* 무시 */ }
+        }
+        function openCreateSeriesModal() {
+            const m = document.getElementById('newSeriesModal');
+            m.classList.remove('hidden'); m.style.display = 'flex';
+            document.getElementById('newSeriesTitle').value = '';
+            document.getElementById('newSeriesDesc').value = '';
+            document.getElementById('newSeriesMsg').textContent = '';
+            setTimeout(() => document.getElementById('newSeriesTitle').focus(), 50);
+        }
+        function closeCreateSeriesModal() {
+            const m = document.getElementById('newSeriesModal');
+            m.classList.add('hidden'); m.style.display = 'none';
+        }
+        async function createSeries() {
+            const title = document.getElementById('newSeriesTitle').value.trim();
+            const desc = document.getElementById('newSeriesDesc').value.trim();
+            const msg = document.getElementById('newSeriesMsg');
+            if (title.length < 2 || title.length > 60) {
+                msg.textContent = '제목은 2~60자 사이여야 해요.';
+                msg.style.color = '#ef4444';
+                return;
+            }
+            try {
+                const res = await fetch('/api/community/series', {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({title, description: desc}),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    msg.textContent = '✅ 시리즈가 생성됐어요. 자동 선택됩니다.';
+                    msg.style.color = '#16a34a';
+                    await loadUserSeries();
+                    document.getElementById('seriesSelect').value = data.id;
+                    setTimeout(closeCreateSeriesModal, 800);
+                } else {
+                    msg.textContent = '❌ ' + (data.error || '생성 실패');
+                    msg.style.color = '#ef4444';
+                }
+            } catch(e) {
+                msg.textContent = '❌ 서버 오류';
+                msg.style.color = '#ef4444';
+            }
+        }
+
+        /* [community-v1] 미리보기 모달 — 게시 전 실제 글 상세처럼 표시 */
+        function openPreview() {
+            if (!quill) return;
+            const board = document.querySelector('#boardSelect input[name="board"]:checked')?.value || '';
+            const platform = document.querySelector('#platSelect input[name="platform"]:checked')?.value || '';
+            const title = document.getElementById('titleInput').value.trim() || '(제목 없음)';
+            const html = quill.root.innerHTML;
+
+            const boardLabels = {brag:'🔥 수익/성과 인증', slump:'🌧 슬럼프방', review:'🎬 제작후기', tip:'💡 꿀팁&질문'};
+            const platLabels = {yt:'📺 유튜브', reels:'📸 인스타', tiktok:'🎵 틱톡', etc:'📌 기타'};
+
+            const chips = document.getElementById('previewChips');
+            chips.innerHTML = '';
+            if (board) chips.insertAdjacentHTML('beforeend', `<span class="chip ${board}">${boardLabels[board]||board}</span>`);
+            if (platform) chips.insertAdjacentHTML('beforeend', `<span class="plat ${platform}">${platLabels[platform]||platform}</span>`);
+
+            document.getElementById('previewTitle').textContent = title;
+            document.getElementById('previewAuthor').textContent = CURRENT_NICKNAME || '익명';
+            const av = document.getElementById('previewAvatar');
+            av.textContent = (CURRENT_NICKNAME || '?').slice(0,1);
+            const colors = ['#ff7a00','#1f7a4d','#3658c4','#c8205a','#7a3fb7','#0a8c8c','#b07b00','#5641a9'];
+            let h = 0; for (let i=0;i<(CURRENT_NICKNAME||'').length;i++) h=(h*31+(CURRENT_NICKNAME||'').charCodeAt(i))&0xffff;
+            av.style.background = colors[h % colors.length];
+
+            document.getElementById('previewContent').innerHTML = html;
+
+            const m = document.getElementById('previewModal');
+            m.classList.remove('hidden'); m.style.display = 'flex';
+        }
+        function closePreview() {
+            const m = document.getElementById('previewModal');
+            m.classList.add('hidden'); m.style.display = 'none';
+        }
+
+        /* [v5.4.6] 게시 결과 모달 — 성공/실패 둘 다 명확한 피드백.
+           Why: 미리보기 → "이대로 게시" 클릭 시 인라인 에러만 떠서 사용자가 "편집기로 돌아갔다" 고 인지함.
+                결과 모달로 분기하고, 성공 시엔 글쓰기 편집기까지 함께 닫고 자동 redirect. */
+        let __postResultRedirect = null;
+        function showPostResult(success, title, message, redirectUrl) {
+            const m = document.getElementById('postResultModal');
+            document.getElementById('postResultIcon').textContent = success ? '✅' : '⚠️';
+            document.getElementById('postResultTitle').textContent = title;
+            document.getElementById('postResultMsg').textContent = message;
+            const btn = document.getElementById('postResultBtn');
+            btn.classList.toggle('cbtn-primary', success);
+            btn.classList.toggle('cbtn-danger', !success);
+            __postResultRedirect = redirectUrl || null;
+            m.classList.remove('hidden'); m.style.display = 'flex';
+            // 성공이면 1.2초 뒤 자동 redirect (사용자가 즉시 확인 누르고 싶으면 그걸로 즉시 이동)
+            if (success && redirectUrl) {
+                setTimeout(() => {
+                    if (__postResultRedirect === redirectUrl) {
+                        location.href = redirectUrl;
+                    }
+                }, 1200);
+            }
+        }
+        function closePostResult() {
+            const m = document.getElementById('postResultModal');
+            m.classList.add('hidden'); m.style.display = 'none';
+            if (__postResultRedirect) {
+                const url = __postResultRedirect;
+                __postResultRedirect = null;
+                location.href = url;
+            }
+        }
+
+        async function submitPost() {
+            const board = document.querySelector('#boardSelect input[name="board"]:checked')?.value;
+            const platform = document.querySelector('#platSelect input[name="platform"]:checked')?.value;
+            const title = document.getElementById('titleInput').value.trim();
+            const content = quill ? quill.root.innerHTML : '';
+            const textOnly = quill ? quill.getText().trim() : '';
+            const errEl = document.getElementById('writeError');
+            errEl.style.display = 'none';
+
+            if (!board) { errEl.textContent = '게시판을 선택하세요.'; errEl.style.display = 'block'; return; }
+            if (!platform) { errEl.textContent = '플랫폼을 선택하세요.'; errEl.style.display = 'block'; return; }
+            if (!title || title.length < 2) { errEl.textContent = '제목이 너무 짧아요.'; errEl.style.display = 'block'; return; }
+            if (textOnly.length < 20) { errEl.textContent = '본문은 20자 이상 작성해주세요.'; errEl.style.display = 'block'; return; }
+
+            const btn = document.getElementById('submitPostBtn');
+            const previewBtn = document.getElementById('previewSubmitBtn');
+            if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+            if (previewBtn) { previewBtn.disabled = true; previewBtn.style.opacity = '0.6'; }
+
+            const isEdit = !!window.__editingPostId;
+            const url = isEdit ? '/api/community/posts/' + window.__editingPostId : '/api/community/posts';
+            const method = isEdit ? 'PATCH' : 'POST';
+
+            const seriesId = document.getElementById('seriesSelect')?.value || '';
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({board, platform, title, content, series_id: seriesId || null}),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    // [v5.6.3] 성공 시 — 순서 중요: clearDraft → quill/title 비우기 → closeWriteModal.
+                    // closeWriteModal 안에 "quill 에 글 있으면 자동 임시저장" 로직이 있어서,
+                    // 비우기 전에 닫으면 방금 게시한 글이 다시 draft 로 저장되는 버그가 있었음.
+                    clearDraft();
+                    closePreview();
+                    document.getElementById('titleInput').value = '';
+                    if (quill) quill.setContents([]);
+                    closeWriteModal();
+                    const targetId = isEdit ? window.__editingPostId : data.id;
+                    const targetUrl = targetId ? ('/community/post/' + targetId) : null;
+                    showPostResult(true, '✅ 정상적으로 게시되었습니다',
+                        isEdit ? '수정한 글로 이동합니다.' : '작성한 글 페이지로 이동합니다.',
+                        targetUrl);
+                    if (!targetUrl) {
+                        loadPosts(true);
+                        loadStats();
+                    }
+                } else {
+                    // [v5.4.6] 실패 시 — 미리보기/글쓰기 모달 닫고 에러 모달.
+                    closePreview();
+                    closeWriteModal();
+                    showPostResult(false, '⚠️ 게시 실패',
+                        (data.error || '서버에서 게시를 거부했어요.') + '\n다시 글쓰기에서 시도해주세요.',
+                        null);
+                }
+            } catch (e) {
+                closePreview();
+                closeWriteModal();
+                showPostResult(false, '⚠️ 서버 오류',
+                    '네트워크 또는 서버 오류로 게시에 실패했어요. 잠시 후 다시 시도해주세요.', null);
+            } finally {
+                if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+                if (previewBtn) { previewBtn.disabled = false; previewBtn.style.opacity = '1'; }
+            }
+        }
+
+        /* ---------- Initial load ---------- */
+        loadPosts(true);
+        loadStats();
+        loadWeeklyTop5();
+
+        /* [community-v1] URL 쿼리스트링 ?edit=<id> 또는 ?write=brag 처리 — 글 상세 페이지에서 수정 진입 */
+        (async function handleQueryActions() {
+            const params = new URLSearchParams(location.search);
+            const editId = params.get('edit');
+            const writeBoard = params.get('write');
+            if (editId && IS_LOGGED_IN) {
+                try {
+                    const res = await fetch('/api/community/posts?limit=1');
+                    // 단일 글은 별도 API 가 없어서 게시글 상세에서 가져와 prefill
+                    // 사실 /community/post/<id> 페이지에 POST 데이터 있는데, 그걸 다시 fetch.
+                    // 단순화: 기존 글의 id 만 갖고 작성자 본인이라는 검증은 PATCH 시 백엔드에서 자동 검증.
+                    // 일단 빈 모달 띄우고 작성자가 새로 채우게 두면 UX 별로 → 차라리 글 상세 데이터 직접 fetch
+                    // (별도 API 없으므로 임시로 community_posts 컬렉션 fetch — 비효율적이지만 작동)
+                    // 정식 해결: GET /api/community/posts/<id> 엔드포인트 추가 (TODO 차후 라운드)
+                    // 임시 폴백: 글 상세 페이지에서 prefill 데이터를 sessionStorage 에 미리 넣어두는 방식 사용
+                    const prefillRaw = sessionStorage.getItem('tubeup_edit_prefill_' + editId);
+                    if (prefillRaw) {
+                        const prefill = JSON.parse(prefillRaw);
+                        sessionStorage.removeItem('tubeup_edit_prefill_' + editId);
+                        openWriteModal({editPostId: editId, prefillPost: prefill});
+                    } else {
+                        // 직접 진입한 경우 — 글 상세로 보내고 거기서 다시 클릭하게
+                        location.href = '/community/post/' + editId;
+                    }
+                } catch(e) {
+                    console.error(e);
+                }
+                history.replaceState({}, '', '/community');
+            } else if (writeBoard) {
+                openWriteModal();
+                setTimeout(() => {
+                    const r = document.querySelector(`#boardSelect input[value="${writeBoard}"]`);
+                    if (r) { r.checked = true; r.dispatchEvent(new Event('change')); }
+                }, 200);
+                history.replaceState({}, '', '/community');
+            }
+        })();
+    </script>
+
+    {# [v5.4.6] 게시 결과 모달 — 성공/실패 분기 (둘 다 명확한 시각 피드백) #}
+    <div id="postResultModal" class="fixed inset-0 hidden z-[170] items-center justify-center" style="background:rgba(0,0,0,.75);backdrop-filter:blur(4px);padding:20px;">
+        <div style="background:var(--bg-modal);border:1px solid var(--border-main);border-radius:12px;padding:28px 26px;max-width:420px;width:100%;box-shadow:var(--shadow-modal);text-align:center;">
+            <div id="postResultIcon" style="font-size:56px;line-height:1;margin-bottom:10px;"></div>
+            <h3 id="postResultTitle" style="margin:0 0 8px;font-size:18px;font-weight:700;color:var(--text-heading);"></h3>
+            <p id="postResultMsg" style="margin:0 0 18px;font-size:13.5px;color:var(--text-muted);line-height:1.55;"></p>
+            <div style="display:flex;gap:8px;justify-content:center;">
+                <button id="postResultBtn" class="cbtn cbtn-primary" onclick="closePostResult()" style="padding:9px 20px;">확인</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인 - 튜브업 | 유튜브 떡상영상 발굴 & AI 영상 자동 생성</title>
+    <meta name="description" content="튜브업에 로그인하세요. 유튜브 떡상 영상 발굴, AI 심층 분석, 자동 영상 생성 도구를 이용할 수 있습니다.">
+    <link rel="canonical" href="https://tubeup.kr/">
+    <meta name="naver-site-verification" content="c42262fca0a7e034fa30629ecd21daeabbd41e56" />
+    <meta property="og:title" content="Tube-Up | 유튜브 떡상영상 발굴 &amp; AI 영상 자동 생성">
+    <meta property="og:description" content="유튜브 떡상영상 발굴 프로 분석 도구 &amp; AI 영상 자동 생성 플랫폼">
+    <meta property="og:image" content="https://tubeup.kr/static/og_thumbnail.png?v=2">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://tubeup.kr/">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8b5cf6', // purple-500
+                        secondary: '#3b82f6', // blue-500
+                        'background-dark': '#09090b',
+                        'text-muted': '#a1a1aa',
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090b;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Abstract Neon Background */
+        .bg-grid {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .015) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 0;
+            pointer-events: none;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+            -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+            animation: float 15s ease-in-out infinite alternate;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .orb-1 { width: 50vw; height: 50vw; max-width: 600px; max-height: 600px; background: radial-gradient(circle, #8b5cf6, transparent 70%); top: -10%; left: -10%; }
+        .orb-2 { width: 60vw; height: 60vw; max-width: 700px; max-height: 700px; background: radial-gradient(circle, #3b82f6, transparent 70%); bottom: -20%; right: -10%; animation-delay: -5s; }
+        .orb-3 { width: 40vw; height: 40vw; max-width: 500px; max-height: 500px; background: radial-gradient(circle, #ec4899, transparent 70%); top: 40%; left: 30%; animation-delay: -10s; opacity: 0.2; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, -40px) scale(1.1); }
+            100% { transform: translate(-40px, 40px) scale(0.9); }
+        }
+
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(40px) }
+            to { opacity: 1; transform: translateY(0) }
+        }
+        
+        .animate-fade-up { animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-fade-up-delay-1 { animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; opacity: 0; }
+        .animate-fade-up-delay-2 { animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards; opacity: 0; }
+        .animate-fade-up-delay-3 { animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
+
+        /* Feature Cards (Bento Box) */
+        .feature-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,0.06), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+        .feature-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
+        }
+        .feature-card:hover::before { opacity: 1; }
+
+        /* Login Form Glass Panel */
+        .glass-panel {
+            background: rgba(18, 18, 20, 0.6);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 60px -12px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.05);
+            position: relative;
+        }
+
+        .tab-btn {
+            transition: all 0.3s ease;
+            color: #a1a1aa;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 12px;
+            position: relative;
+        }
+        .tab-btn:hover { color: #e4e4e7; }
+        .tab-btn.active { color: #ffffff; }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+            box-shadow: 0 -2px 10px rgba(139, 92, 246, 0.6);
+        }
+
+        .email-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border-radius: 0.75rem;
+            padding: 0.875rem 1rem;
+            font-size: 0.875rem;
+            width: 100%;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .email-input:focus {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
+        }
+        .email-input::placeholder { color: #52525b; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            color: #fff;
+            border-radius: 0.75rem;
+            padding: 0.875rem 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px -6px rgba(139, 92, 246, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transition: all 0.6s ease;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -6px rgba(139, 92, 246, 0.7); }
+        .btn-primary:hover::before { left: 100%; }
+        .btn-primary:disabled { background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.4); box-shadow: none; cursor: not-allowed; transform: none; }
+
+        .btn-google {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e4e4e7;
+            transition: all 0.3s ease;
+        }
+        .btn-google:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px -6px rgba(0,0,0,0.5);
+        }
+
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* For the glow effect on hover */
+        .hover-glow-purple:hover { box-shadow: 0 0 40px -10px rgba(168, 85, 247, 0.4); }
+        .hover-glow-blue:hover { box-shadow: 0 0 40px -10px rgba(59, 130, 246, 0.4); }
+        .hover-glow-pink:hover { box-shadow: 0 0 40px -10px rgba(236, 72, 153, 0.4); }
+        .hover-glow-emerald:hover { box-shadow: 0 0 40px -10px rgba(16, 185, 129, 0.4); }
+    </style>
+</head>
+
+<body class="flex flex-col lg:flex-row min-h-screen relative">
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Left Side: Features Showcase -->
+    <div class="w-full lg:w-[55%] xl:w-[60%] flex flex-col justify-center px-8 py-16 lg:px-16 xl:px-24 relative z-10">
+        
+        <div class="mb-12 animate-fade-up">
+            <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6 backdrop-blur-md">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-semibold tracking-wider text-white">TUBE-UP AI ENGINE V7</span>
+            </div>
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+                유튜브 성장의 <br>
+                <span class="text-gradient bg-gradient-to-r from-purple-400 via-blue-400 to-emerald-400">새로운 패러다임</span>
+            </h1>
+            <p class="text-lg text-text-muted max-w-xl leading-relaxed">
+                채널 규모 대비 조회수가 폭발하는 진흙 속 진주 같은 떡상 영상을 찾아내고, 클릭 한 번으로 대본을 작성하여 고퀄리티 AI 쇼츠를 렌더링하세요.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 animate-fade-up-delay-1">
+            <!-- Feature 1 -->
+            <div class="feature-card hover-glow-emerald p-6 rounded-2xl group">
+                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-500">
+                    <span class="material-symbols-outlined text-emerald-400 text-2xl">bolt</span>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">초정밀 떡상 발굴</h3>
+                <p class="text-sm text-text-muted leading-relaxed">구독자 대비 조회수가 비정상적으로 높은 '진짜 떡상 영상'만 AI가 필터링하여 찾아드립니다.</p>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="feature-card hover-glow-blue p-6 rounded-2xl group">
+                <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-500">
+                    <span class="material-symbols-outlined text-blue-400 text-2xl">analytics</span>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">급상승률 분석</h3>
+                <p class="text-sm text-text-muted leading-relaxed">영상별 조회수 상승 추이와 퍼포먼스 지표를 데이터 기반으로 심층 분석합니다.</p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="feature-card hover-glow-pink p-6 rounded-2xl group">
+                <div class="w-12 h-12 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-500">
+                    <span class="material-symbols-outlined text-pink-400 text-2xl">translate</span>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">글로벌 영상 탐색</h3>
+                <p class="text-sm text-text-muted leading-relaxed">키워드 자동 번역 기능을 통해 해외의 블루오션 트렌드를 누구보다 빠르게 선점하세요.</p>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="feature-card hover-glow-purple p-6 rounded-2xl group">
+                <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-500">
+                    <span class="material-symbols-outlined text-purple-400 text-2xl">movie_creation</span>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">AI 자동 영상 생성</h3>
+                <p class="text-sm text-text-muted leading-relaxed">대본만 입력하면 TTS, 자막, 영상 렌더링까지 전 과정을 AI가 한 번에 완성합니다.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side: Login Form -->
+    <div class="w-full lg:w-[45%] xl:w-[40%] flex items-center justify-center p-6 lg:p-12 relative z-20 border-t lg:border-t-0 lg:border-l border-white/5 bg-black/40 backdrop-blur-3xl lg:bg-transparent lg:backdrop-blur-none shadow-[-30px_0_60px_-15px_rgba(0,0,0,0.5)]">
+        
+        <!-- Login Card -->
+        <div class="glass-panel w-full max-w-md rounded-[1.5rem] p-8 sm:p-10 animate-fade-up-delay-2">
+            
+            <div class="flex items-center justify-center mb-8">
+                <div class="inline-flex items-center justify-center w-14 h-14 bg-white/5 border border-white/10 rounded-xl relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-blue-500/20"></div>
+                    <span class="material-symbols-outlined text-white text-3xl relative z-10">trending_up</span>
+                </div>
+            </div>
+
+            <!-- Session Expired Alert -->
+            <div id="session-alert" class="hidden mb-6">
+                <div class="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 flex items-center gap-3">
+                    <span class="material-symbols-outlined text-red-400 text-[18px]">devices</span>
+                    <span class="text-sm text-red-200 font-medium">다른 기기에서 로그인되어 세션이 종료되었습니다.</span>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-white/10 mb-8">
+                <button id="tab-google" onclick="showTab('google')" class="tab-btn active flex-1 py-2 text-sm font-semibold text-center">소셜 시작</button>
+                <button id="tab-email-login" onclick="showTab('email-login')" class="tab-btn flex-1 py-2 text-sm font-semibold text-center">로그인</button>
+                <button id="tab-email-signup" onclick="showTab('email-signup')" class="tab-btn flex-1 py-2 text-sm font-semibold text-center">회원가입</button>
+            </div>
+
+            <!-- [Tab 1] Google -->
+            <div id="panel-google">
+                <!-- 인앱 브라우저 경고 배너 -->
+                <div id="inapp-warning" class="hidden mb-6 bg-amber-500/10 border border-amber-500/20 rounded-xl px-4 py-4 backdrop-blur-sm">
+                    <p class="text-sm text-amber-300 font-medium text-center leading-relaxed">
+                        ⚠️ <strong>앱 내 브라우저에서는 로그인이 차단됩니다.</strong><br>
+                        <span class="text-amber-200/70 text-xs mt-1.5 block">Safari 또는 Chrome에서 <strong>tubeup.kr</strong> 을 열어주세요.</span>
+                    </p>
+                    <div class="mt-4 flex gap-2">
+                        <button onclick="copyAndOpenBrowser()" class="w-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-semibold rounded-lg py-2.5 transition-colors border border-amber-500/30">📋 링크 복사 후 브라우저 열기</button>
+                    </div>
+                </div>
+                
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-white mb-2 tracking-tight">환영합니다</h2>
+                    <p class="text-text-muted text-sm">소셜 계정으로 빠르게 시작하세요</p>
+                </div>
+                
+                <a href="/login" class="btn-google flex items-center justify-center gap-3 w-full py-3.5 px-6 rounded-xl font-semibold text-sm group">
+                    <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path>
+                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path>
+                    </svg>
+                    <span>Google 계정으로 계속하기</span>
+                    <span class="material-symbols-outlined text-[18px] text-gray-500 group-hover:text-white group-hover:translate-x-1 transition-all ml-auto">arrow_forward</span>
+                </a>
+            </div>
+
+            <!-- [Tab 2] 이메일 로그인 -->
+            <div id="panel-email-login" class="hidden">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-white mb-2 tracking-tight">이메일 로그인</h2>
+                    <p class="text-text-muted text-sm">등록된 이메일 계정으로 접속하세요</p>
+                </div>
+                <div class="space-y-4">
+                    <input id="login-email" type="email" class="email-input" placeholder="이메일 주소">
+                    <input id="login-pw" type="password" class="email-input" placeholder="비밀번호">
+                </div>
+                <div id="login-msg" class="min-h-[1.5rem] mt-3"></div>
+                <button id="login-btn" onclick="doEmailLogin()" class="btn-primary mt-6">로그인</button>
+            </div>
+
+            <!-- [Tab 3] 회원가입 -->
+            <div id="panel-email-signup" class="hidden">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-white mb-2 tracking-tight">새 계정 만들기</h2>
+                    <p class="text-text-muted text-sm">간단한 정보만 입력하면 끝입니다</p>
+                </div>
+                
+                <!-- Step 1: 정보 입력 -->
+                <div id="signup-step-1" class="space-y-4">
+                    <input id="signup-name" type="text" class="email-input" placeholder="이름 (선택)">
+                    <input id="signup-email" type="email" class="email-input" placeholder="이메일 주소">
+                    <input id="signup-pw" type="password" class="email-input" placeholder="비밀번호 (6자 이상)">
+                    <input id="signup-pw2" type="password" class="email-input" placeholder="비밀번호 확인">
+                    
+                    <div id="signup-msg" class="min-h-[1.5rem] mt-3"></div>
+                    <button id="signup-btn" onclick="doEmailSignup()" class="btn-primary mt-6">가입하기</button>
+                </div>
+
+                <!-- Step 2: 인증 코드 입력 -->
+                <div id="signup-step-2" class="hidden space-y-4 animate-fade-up">
+                    <div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-5 text-center mb-6">
+                        <span class="material-symbols-outlined text-blue-400 mb-2">mark_email_unread</span>
+                        <p class="text-sm text-blue-100/80 leading-relaxed">
+                            <strong id="verify-email-display" class="text-white block mb-1"></strong>
+                            이메일로 6자리 인증 코드를 발송했습니다.
+                        </p>
+                    </div>
+                    <input id="signup-code" type="text" class="email-input text-center text-2xl tracking-[0.5em] font-mono" placeholder="000000" maxlength="6">
+                    
+                    <div id="verify-msg" class="min-h-[1.5rem] mt-3"></div>
+                    <button id="verify-btn" onclick="doEmailVerify()" class="btn-primary mt-6">인증 완료</button>
+                    <button onclick="resetSignup()" class="w-full text-center text-xs text-text-muted mt-5 hover:text-white transition-colors">처음부터 다시하기</button>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="text-center mt-10">
+                <p class="text-[11px] text-text-muted/50 leading-relaxed">
+                    시작 시 <a href="/terms" class="text-text-muted/80 hover:text-white transition-colors underline decoration-white/20 underline-offset-2">이용약관</a> 및 
+                    <a href="/privacy" class="text-text-muted/80 hover:text-white transition-colors underline decoration-white/20 underline-offset-2">개인정보방침</a>에 동의하게 됩니다.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Script Logic (Unchanged from original) -->
+    <script>
+        const TABS = ['google', 'email-login', 'email-signup'];
+        function showTab(name) {
+            TABS.forEach(t => {
+                document.getElementById('tab-' + t).classList.remove('active');
+                document.getElementById('panel-' + t).classList.add('hidden');
+            });
+            document.getElementById('tab-' + name).classList.add('active');
+            document.getElementById('panel-' + name).classList.remove('hidden');
+        }
+
+        function resetSignup() {
+            document.getElementById('signup-step-1').classList.remove('hidden');
+            document.getElementById('signup-step-2').classList.add('hidden');
+            document.getElementById('signup-code').value = '';
+            document.getElementById('verify-msg').innerHTML = '';
+            document.getElementById('signup-msg').innerHTML = '';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('tab') === 'signup') showTab('email-signup');
+            else if (params.get('tab') === 'login') showTab('email-login');
+            if (params.get('reason') === 'session_expired') {
+                const el = document.getElementById('session-alert');
+                if (el) { el.classList.remove('hidden'); window.history.replaceState({}, '', location.pathname); setTimeout(() => el.classList.add('hidden'), 8000); }
+            }
+            detectInAppBrowser();
+            const saved = sessionStorage.getItem('pendingSignupEmail');
+            if (saved) {
+                pendingSignupEmail = saved;
+                document.getElementById('verify-email-display').textContent = saved;
+                document.getElementById('signup-step-1').classList.add('hidden');
+                document.getElementById('signup-step-2').classList.remove('hidden');
+                showTab('email-signup');
+            }
+            
+            // Mouse move effect for feature cards
+            document.querySelectorAll('.feature-card').forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+                });
+            });
+        });
+
+        function detectInAppBrowser() {
+            const ua = navigator.userAgent || '';
+            const isInApp = /FBAN|FBAV|Instagram|Line\/|TwitterAndroid|Snapchat|Pinterest|TikTok|Musical|Threads|wv\)|FB_IAB|FBIOS/.test(ua)
+                        || /kakaotalk|naver|daum|band\//.test(ua.toLowerCase())
+                        || (ua.includes('iPhone') && !ua.includes('Safari'));
+            if (isInApp) {
+                const banner = document.getElementById('inapp-warning');
+                if (banner) banner.classList.remove('hidden');
+            }
+        }
+
+        function copyAndOpenBrowser() {
+            const url = window.location.href;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => alert('링크가 복사되었습니다.\nSafari 또는 Chrome 주소창에 붙여넣어 주세요.'));
+            } else {
+                const input = document.createElement('input');
+                input.value = url;
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand('copy');
+                document.body.removeChild(input);
+                alert('링크가 복사되었습니다.\nSafari 또는 Chrome 주소창에 붙여넣어 주세요.');
+            }
+        }
+
+        async function doEmailLogin() {
+            const email = document.getElementById('login-email').value.trim();
+            const pw = document.getElementById('login-pw').value.trim();
+            const msgEl = document.getElementById('login-msg');
+            const btn = document.getElementById('login-btn');
+            msgEl.innerHTML = ''; btn.disabled = true; btn.textContent = '로그인 중...';
+            try {
+                const res = await fetch('/email_login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw }) });
+                const data = await res.json();
+                if (data.success) { msgEl.innerHTML = '<span class="msg-success">✓ 로그인 성공! 이동 중...</span>'; window.location.href = data.redirect || '/'; }
+                else { msgEl.innerHTML = `<span class="msg-error">⚠️ ${data.error}</span>`; btn.disabled = false; btn.textContent = '로그인'; }
+            } catch (e) { msgEl.innerHTML = '<span class="msg-error">⚠️ 네트워크 오류가 발생했습니다.</span>'; btn.disabled = false; btn.textContent = '로그인'; }
+        }
+
+        let pendingSignupEmail = '';
+
+        async function doEmailSignup() {
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const pw = document.getElementById('signup-pw').value.trim();
+            const pw2 = document.getElementById('signup-pw2').value.trim();
+            const msgEl = document.getElementById('signup-msg');
+            const btn = document.getElementById('signup-btn');
+            msgEl.innerHTML = '';
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email) { msgEl.innerHTML = '<span class="msg-error">⚠️ 이메일을 입력해주세요.</span>'; return; }
+            if (!emailRegex.test(email)) { msgEl.innerHTML = '<span class="msg-error">⚠️ 올바른 이메일 형식이 아닙니다.</span>'; return; }
+            if (!pw || pw.length < 6) { msgEl.innerHTML = '<span class="msg-error">⚠️ 비밀번호는 6자 이상이어야 합니다.</span>'; return; }
+            if (pw !== pw2) { msgEl.innerHTML = '<span class="msg-error">⚠️ 비밀번호가 일치하지 않습니다.</span>'; return; }
+            
+            btn.disabled = true; btn.textContent = '코드 발송 중...';
+            try {
+                const res = await fetch('/email_signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pw, name }) });
+                const data = await res.json();
+                
+                if (data.success && data.require_verification) { 
+                    pendingSignupEmail = email;
+                    sessionStorage.setItem('pendingSignupEmail', email);
+                    document.getElementById('verify-email-display').textContent = email;
+                    document.getElementById('signup-step-1').classList.add('hidden');
+                    document.getElementById('signup-step-2').classList.remove('hidden');
+                    btn.disabled = false; btn.textContent = '가입하기'; 
+                }
+                else { 
+                    msgEl.innerHTML = `<span class="msg-error">⚠️ ${data.error}</span>`; 
+                    btn.disabled = false; btn.textContent = '가입하기'; 
+                }
+            } catch (e) { 
+                msgEl.innerHTML = '<span class="msg-error">⚠️ 네트워크 오류가 발생했습니다.</span>'; 
+                btn.disabled = false; btn.textContent = '가입하기'; 
+            }
+        }
+
+        async function doEmailVerify() {
+            const code = document.getElementById('signup-code').value.trim();
+            const msgEl = document.getElementById('verify-msg');
+            const btn = document.getElementById('verify-btn');
+            msgEl.innerHTML = '';
+            
+            if (!code || code.length !== 6) { msgEl.innerHTML = '<span class="msg-error">⚠️ 6자리 인증 코드를 입력해주세요.</span>'; return; }
+            
+            btn.disabled = true; btn.textContent = '인증 확인 중...';
+            try {
+                const res = await fetch('/email_verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: pendingSignupEmail, code }) });
+                const data = await res.json();
+                
+                if (data.success) { 
+                    sessionStorage.removeItem('pendingSignupEmail');
+                    msgEl.innerHTML = '<span class="msg-success">✓ 인증 성공! 메인으로 이동합니다.</span>'; 
+                    setTimeout(() => window.location.href = '/', 1000); 
+                }
+                else { 
+                    msgEl.innerHTML = `<span class="msg-error">⚠️ ${data.error}</span>`; 
+                    btn.disabled = false; btn.textContent = '인증 완료'; 
+                }
+            } catch (e) { 
+                msgEl.innerHTML = '<span class="msg-error">⚠️ 네트워크 오류가 발생했습니다.</span>'; 
+                btn.disabled = false; btn.textContent = '인증 완료'; 
+            }
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Enter') return;
+            if (!document.getElementById('panel-email-login').classList.contains('hidden')) doEmailLogin();
+            if (!document.getElementById('panel-email-signup').classList.contains('hidden')) {
+                if (!document.getElementById('signup-step-1').classList.contains('hidden')) doEmailSignup();
+                else if (!document.getElementById('signup-step-2').classList.contains('hidden')) doEmailVerify();
+            }
+        });
+    </script>
+</body>
+
+</html>

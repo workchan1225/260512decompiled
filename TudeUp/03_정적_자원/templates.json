@@ -1,0 +1,42 @@
+{
+  "templates": [
+    {
+      "id": "sulshorts_basic",
+      "name": "썰쇼츠 기본",
+      "description": "검은 배경 · 흰 제목/출처 (배경색은 편집기에서 자유 설정)",
+      "thumbnail_emoji": "📝",
+      "canvas": { "w": 1080, "h": 1920, "bg": "#000000" },
+      "video_slot": { "x": 0, "y": 420, "w": 1080, "h": 1080 },
+      "texts": [
+        {
+          "id": "title",
+          "label": "제목",
+          "default_text": "제목을 입력하세요",
+          "x": 540,
+          "y": 210,
+          "max_w": 1000,
+          "font_size": 78,
+          "color": "#ffffff",
+          "font_weight": "bold",
+          "align": "center",
+          "line_height": 1.25,
+          "max_lines": 2
+        },
+        {
+          "id": "caption",
+          "label": "하단 출처",
+          "default_text": "출처: 참고 영상",
+          "x": 540,
+          "y": 1720,
+          "max_w": 1000,
+          "font_size": 42,
+          "color": "#ffffff",
+          "font_weight": "bold",
+          "align": "center",
+          "line_height": 1.2,
+          "max_lines": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html class="dark" lang="ko">
+
+<head>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>어학/교육 숏츠 만들기 - TubeUp</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Theme CSS -->
+    <link href="/static/theme.css" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#FF0000",
+                        "primary-hover": "#CC0000",
+                        "primary-light": "#FF4444",
+                        "accent": "#FF0000",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#0f0f13",
+                        "sidebar-dark": "#13131a",
+                        "card-dark": "#1a1a24",
+                        "card-hover": "#22222e",
+                        "text-main": "#f8fafc",
+                        "text-muted": "#94a3b8",
+                        "border-dark": "#2d2d3b",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f0f13; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        .glow-box {
+            background: #1a1a24;
+            border: 1px solid #2d2d3b;
+            border-radius: 12px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .glow-box:focus-within {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+        }
+        
+        /* Table styles */
+        table.edu-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table.edu-table th, table.edu-table td {
+            border: 1px solid #2d2d3b;
+            padding: 8px 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+        table.edu-table th {
+            background-color: #13131a;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+        /* [v7.5.10] :not([type="checkbox"]) 추가 - 체크박스가 width:100% 받아 큰 흰 사각형으로 변신하는 버그 fix */
+        table.edu-table td input:not([type="checkbox"]), table.edu-table td textarea {
+            width: 100%;
+            background: transparent;
+            border: 1px solid transparent;
+            color: #fff;
+            outline: none;
+            resize: vertical;
+        }
+        table.edu-table td input:not([type="checkbox"]):focus, table.edu-table td textarea:focus {
+            border-bottom: 1px solid #f59e0b;
+        }
+        /* [v7.5.11] 단어장 행 이동 드래그 핸들 + 드롭 타겟 시각 효과 */
+        .vocab-drag-handle {
+            cursor: grab;
+            color: #64748b;
+            transition: color 0.15s ease;
+            user-select: none;
+        }
+        .vocab-drag-handle:hover { color: #34d399; }
+        .vocab-drag-handle:active { cursor: grabbing; }
+        td.vocab-col.drop-target {
+            outline: 2px dashed #34d399;
+            outline-offset: -2px;
+            background-color: rgba(52, 211, 153, 0.08);
+        }
+        tr.dragging-source td.vocab-col,
+        tr.dragging-source td.meaning-col {
+            opacity: 0.4;
+        }
+
+        /* [v7.5.10] 단어장 팝업 체크박스 - 네이티브 ✓ 표시 + 에메랄드 색상 */
+        table.edu-table td input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            min-width: 18px;
+            border: 1.5px solid #475569;
+            border-radius: 4px;
+            background-color: #1e1e28;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        table.edu-table td input[type="checkbox"]:hover:not(:disabled) {
+            border-color: #34d399;
+        }
+        table.edu-table td input[type="checkbox"]:checked {
+            background-color: #10b981;
+            border-color: #10b981;
+        }
+        table.edu-table td input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 1px;
+            width: 5px;
+            height: 10px;
+            border: solid #fff;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        table.edu-table td input[type="checkbox"]:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+        .time-col { width: 140px; color: #cbd5e1; font-family: monospace; }
+        .text-col { width: 30%; }
+        .vocab-col { width: 15%; }
+        .meaning-col { width: 20%; }
+        
+        @keyframes gentle-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .gen-pulse { animation: gentle-pulse 1.5s ease-in-out infinite; }
+    </style>
+    <!-- /* [v5.1.8] ai-sidebar-magic */ -->
+    <!-- [v5.1.8] 사이드바 AI 영상 생성 강조 버튼 -->
+    <style>
+    .ai-sidebar-magic {
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+        background-size: 200% 200%;
+        animation: aiSidebarShine 4s ease-in-out infinite;
+        box-shadow: 0 0 18px rgba(168, 85, 247, 0.45), 0 4px 12px rgba(99, 102, 241, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .ai-sidebar-magic:hover {
+        transform: translateY(-1px) scale(1.02);
+        box-shadow: 0 0 28px rgba(236, 72, 153, 0.6), 0 6px 18px rgba(168, 85, 247, 0.4);
+        filter: brightness(1.08);
+    }
+    @keyframes aiSidebarShine {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+    .ai-sidebar-magic::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+        animation: aiSidebarSweep 3.5s ease-in-out infinite;
+    }
+    @keyframes aiSidebarSweep {
+        0%, 100% { left: -100%; }
+        50% { left: 100%; }
+    }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-text-main min-h-screen flex font-display overflow-hidden selection:bg-primary selection:text-white">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-sidebar-dark border-r border-border-dark hidden lg:flex flex-col h-screen fixed left-0 top-0 z-50">
+        <div class="p-6 flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-hover text-white shadow-lg shadow-primary/20">
+                <span class="material-symbols-outlined text-[24px]">trending_up</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white leading-none">Tube-Up</h1>
+                <span class="text-xs text-text-muted font-medium block leading-tight mt-1">유튜브 떡상 영상 발굴<br>프로 분석 도구</span>
+                {% if app_version %}
+                <span class="inline-block mt-1.5 text-[10px] font-mono bg-slate-700/60 text-slate-400 px-1.5 py-0.5 rounded border border-slate-600/50">v{{ app_version }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="px-4 py-2">
+            <!-- User Profile Card -->
+            <div class="bg-card-dark rounded-xl p-3 border border-border-dark flex items-center gap-3 mb-6">
+                <div class="h-10 w-10 rounded-full bg-primary/20 ring-2 ring-primary/20 flex items-center justify-center flex-shrink-0">
+                    <span class="text-sm font-bold text-primary">{{ ((user_info.name or user_info.email or 'U')[0] | upper) if user_info else 'U' }}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-white truncate">{{ user_info.name if user_info else '게스트' }}</p>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <p class="text-xs text-text-muted truncate">
+                            {{ plan_info.label if plan_info and plan_info.label else '크리에이터' }} (D-{{ remaining_days }})
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="space-y-1">
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group" href="/guide">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">menu_book</span>
+                    영상생성기 가이드
+                </a>
+                <a class="ai-sidebar-magic flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-white rounded-lg transition-all group relative overflow-hidden"
+                    href="/video_create">
+                    <span class="material-symbols-outlined text-[22px] text-white drop-shadow">auto_awesome_motion</span>
+                    <span class="relative z-10">AI 영상 생성</span> </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group" href="/grok_standalone">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">slow_motion_video</span>
+                    Grok 영상 뽑기
+                </a>
+                <!-- [v7.4.8] 사이드바 통일: 롱폼→숏폼 자동 변환 링크 추가 (다른 페이지에서도 접근 가능하도록) -->
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group" href="/long_to_shorts">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-brand-purple transition-colors">content_cut</span>
+                    롱폼 숏폼 자동 변환 <span class="ml-auto text-[10px] font-bold bg-brand-purple text-white px-1.5 py-0.5 rounded-full">Beta</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-white bg-primary/10 rounded-lg border border-primary/20 transition-colors" href="/edu_shorts_maker">
+                    <span class="material-symbols-outlined text-[20px] text-amber-400">school</span>
+                    교육용 숏츠 만들기
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group" href="/yt_downloader">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">download</span>
+                    영상 다운로드
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors group" href="/settings">
+                    <span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">key</span>
+                    API 키 변경
+                </a>
+                <!-- [v7.4.2] 다크 모드 토글 버튼 추가 (다른 페이지와 동일하게 통일) -->
+                <div class="pt-4 mt-4 border-t border-border-dark">
+                    <div class="flex items-center gap-3 px-3 py-2.5 mt-2">
+                        <span class="material-symbols-outlined text-[20px] text-text-muted">dark_mode</span>
+                        <span class="text-sm font-medium text-text-muted" id="theme-label">다크 모드</span>
+                        <button class="theme-toggle ml-auto" onclick="toggleTheme()" title="테마 전환" aria-label="테마 전환">
+                            <div class="toggle-thumb">
+                                <span class="icon-sun">☀️</span>
+                                <span class="icon-moon">🌙</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 lg:ml-64 flex flex-col h-screen overflow-hidden">
+        <!-- Header Content -->
+        <div class="px-6 lg:px-8 py-6 shrink-0 relative bg-input-dark/50 border-b border-border-dark overflow-hidden">
+            <div class="absolute -right-40 -top-40 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl opacity-50"></div>
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white mb-1 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-amber-400">school</span>
+                        어학/교육 숏츠 팩토리
+                    </h2>
+                    <p class="text-sm text-text-muted">📥 영상 수입(해외→한국어) / 📤 영상 수출(한국어→외국어) 양방향 지원. 듀얼 자막과 단어장 팝업 데이터가 자동 생성됩니다.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <main class="flex-1 overflow-y-auto overflow-x-hidden p-6 lg:p-8 relative" id="main-content">
+            <div class="max-w-5xl mx-auto space-y-8">
+
+                <!-- STEP 1: Input -->
+                <div class="bg-card-dark rounded-2xl border border-border-dark p-6 space-y-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <span class="material-symbols-outlined text-amber-400 text-[20px]">link</span>
+                        1. 대상 영상 입력
+                    </h3>
+
+                    <!-- [v7.4.4] 번역 방향 선택 — 영상 수입(해외→한국어) / 영상 수출(한국어→외국어) -->
+                    <div class="bg-background-dark/50 border border-border-dark rounded-xl p-4 space-y-3">
+                        <p class="text-xs font-semibold text-text-muted flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px] text-amber-400">translate</span>
+                            번역 방향
+                        </p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="dir-btn-foreign-to-ko" onclick="setDirection('foreign_to_ko')"
+                                class="dir-btn px-4 py-3 rounded-lg border text-sm font-semibold transition-all flex flex-col items-center gap-1
+                                       border-amber-500 bg-amber-500/10 text-amber-300">
+                                <span class="text-base">📥 영상 수입</span>
+                                <span class="text-xs opacity-80">해외영상 → 한국어 자막</span>
+                            </button>
+                            <button type="button" id="dir-btn-ko-to-foreign" onclick="setDirection('ko_to_foreign')"
+                                class="dir-btn px-4 py-3 rounded-lg border text-sm font-semibold transition-all flex flex-col items-center gap-1
+                                       border-border-dark bg-transparent text-text-muted hover:text-white hover:border-border-dark/80">
+                                <span class="text-base">📤 영상 수출</span>
+                                <span class="text-xs opacity-80">한국영상 → 외국어 자막</span>
+                            </button>
+                        </div>
+                        <!-- 외국어 대상 언어 — 한국영상→외국어 모드에서만 노출 -->
+                        <div id="target-lang-wrap" class="hidden">
+                            <label class="block text-xs text-text-muted mb-1.5">외국어 대상 언어</label>
+                            <select id="target-lang-select"
+                                class="w-full bg-background-dark border border-border-dark text-white rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                                <option value="en">영어 (English)</option>
+                                <option value="ja">일본어 (日本語)</option>
+                                <option value="zh">중국어 간체 (简体中文)</option>
+                                <option value="es">스페인어 (Español)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- [v7.4.2] 입력 방식 탭 (URL / 파일 첨부) -->
+                    <div class="flex gap-2 border-b border-border-dark">
+                        <button id="tab-url" onclick="switchInputMode('url')"
+                            class="px-4 py-2 text-sm font-semibold text-amber-400 border-b-2 border-amber-500 -mb-px transition-colors flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[18px]">link</span>
+                            URL 입력
+                        </button>
+                        <button id="tab-file" onclick="switchInputMode('file')"
+                            class="px-4 py-2 text-sm font-semibold text-text-muted hover:text-white border-b-2 border-transparent -mb-px transition-colors flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[18px]">attach_file</span>
+                            영상 파일 첨부
+                        </button>
+                    </div>
+
+                    <!-- URL 입력 패널 -->
+                    <div id="panel-url" class="space-y-3">
+                        <p class="text-xs text-text-muted">유튜브 쇼츠/일반 영상, 틱톡, 인스타그램 릴스 URL 모두 지원합니다. (Gemini 멀티모달이 음성을 직접 받아씁니다)</p>
+                        <div class="flex items-center gap-3">
+                            <input type="text" id="video-url" placeholder="https://youtube.com/shorts/... | https://tiktok.com/... | https://instagram.com/reel/..."
+                                class="flex-1 bg-background-dark border border-border-dark text-white rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none transition-colors">
+                            <button onclick="startExtraction()" id="btn-extract"
+                                class="py-3 px-6 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[20px]">bolt</span>
+                                자막 추출 및 분석
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 파일 첨부 패널 -->
+                    <div id="panel-file" class="hidden space-y-3">
+                        <p class="text-xs text-text-muted">로컬 영상 파일을 직접 첨부할 수 있습니다. (mp4, mov, webm, mkv, avi · 최대 200MB)</p>
+                        <input type="file" id="video-file" accept=".mp4,.mov,.webm,.mkv,.avi,video/*" class="hidden" onchange="onFilePicked(event)">
+                        <div id="file-dropzone" onclick="document.getElementById('video-file').click()"
+                            class="border-2 border-dashed border-border-dark hover:border-amber-500/50 rounded-xl px-6 py-8 text-center cursor-pointer transition-colors bg-background-dark/40">
+                            <span class="material-symbols-outlined text-[40px] text-text-muted block" id="dropzone-icon">cloud_upload</span>
+                            <p class="text-sm text-text-main mt-2" id="dropzone-text">파일을 끌어다 놓거나 클릭해서 선택하세요</p>
+                            <p class="text-xs text-text-muted mt-1">mp4 · mov · webm · mkv · avi · 최대 200MB</p>
+                        </div>
+                        <div id="file-info" class="hidden bg-background-dark border border-border-dark rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="material-symbols-outlined text-amber-400 text-[24px]">video_file</span>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-white truncate" id="file-info-name"></p>
+                                <p class="text-xs text-text-muted" id="file-info-size"></p>
+                            </div>
+                            <button onclick="clearPickedFile()" class="text-text-muted hover:text-red-400 transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <button onclick="startUploadAndExtraction()" id="btn-upload-extract" disabled
+                            class="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 disabled:opacity-40 disabled:cursor-not-allowed">
+                            <span class="material-symbols-outlined text-[20px]">bolt</span>
+                            업로드 및 자막 추출·분석
+                        </button>
+                    </div>
+
+                    <!-- 진행 상태 박스 — URL/파일 두 흐름 모두 공용 -->
+                    <div id="loading-box" class="hidden glow-box p-4 mt-4">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="material-symbols-outlined text-amber-400 gen-pulse">sync</span>
+                            <span id="loading-stage" class="text-sm font-semibold text-white">준비 중...</span>
+                        </div>
+                        <!-- 업로드 단계에서만 노출되는 진행률 바 -->
+                        <div id="upload-progress-wrap" class="hidden">
+                            <div class="w-full bg-background-dark rounded-full h-2 overflow-hidden">
+                                <div id="upload-progress-bar" class="h-2 bg-gradient-to-r from-amber-500 to-orange-500 transition-all" style="width: 0%"></div>
+                            </div>
+                            <p class="text-xs text-text-muted mt-1.5 text-right" id="upload-progress-text">0%</p>
+                        </div>
+                        <p class="text-xs text-text-muted" id="loading-hint">잠시만 기다려 주세요.</p>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Preview -->
+                <div id="result-panel" class="hidden bg-card-dark rounded-2xl border border-border-dark p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-blue-400 text-[20px]">checklist</span>
+                            2. 타이밍 및 자막 확인
+                        </h3>
+                        <span class="text-xs text-amber-400 bg-amber-500/10 px-2 py-1 rounded">자유롭게 수정 가능합니다</span>
+                    </div>
+                    <!-- [v7.5.10/11] 단어장 팝업 사용법 안내 - 체크박스 + 드래그로 행 간 이동 -->
+                    <div class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded px-3 py-2 leading-relaxed space-y-1">
+                        <div>
+                            <span class="material-symbols-outlined text-[14px] align-middle">tips_and_updates</span>
+                            <strong>단어장 팝업</strong> 컬럼은 모든 항목에 후보가 채워져 있습니다.
+                            각 셀 왼쪽 <strong>체크박스</strong>로 캡컷에 포함할 항목만 선택하세요.
+                            (빈 셀이거나 체크 해제된 항목은 캡컷 export 에서 제외됩니다)
+                        </div>
+                        <div>
+                            <span class="material-symbols-outlined text-[14px] align-middle">drag_indicator</span>
+                            단어장이 다른 행에 박혀있으면 <strong>왼쪽 드래그 핸들 (⋮⋮)</strong> 을 잡아 올바른 행 단어장 셀에 놓으면 두 행의 단어장이 <strong>위치가 바뀝니다</strong>.
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto max-h-[500px] border border-border-dark rounded-xl relative">
+                        <table class="edu-table" id="subs-table">
+                            <thead class="sticky top-0 z-10">
+                                <tr>
+                                    <th class="time-col">구간 (초)</th>
+                                    <th class="text-col" id="th-source">원문 (EN/JA)</th>
+                                    <th class="text-col" id="th-target">번역 (KO)</th>
+                                    <th class="vocab-col">단어장 팝업</th>
+                                    <th class="meaning-col" id="th-meaning">뜻</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subs-tbody">
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pt-4 mt-2 border-t border-border-dark">
+                        <button onclick="exportCapcut()" id="btn-export"
+                            class="w-full py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold rounded-xl text-[15px] transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+                            <span class="material-symbols-outlined text-[22px]">movie_edit</span>
+                            캡컷(CapCut) 프로젝트 초안 내보내기 (텍스트 3트랙)
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // [v7.4.2] 테마 토글 (다른 페이지와 동일 — 사이드바 통일)
+        function loadTheme() {
+            const saved = localStorage.getItem('theme');
+            const isDark = saved !== 'light';
+            document.documentElement.classList.toggle('dark', isDark);
+            const label = document.getElementById('theme-label');
+            if (label) label.textContent = isDark ? '다크 모드' : '라이트 모드';
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            const label = document.getElementById('theme-label');
+            if (label) label.textContent = isDark ? '다크 모드' : '라이트 모드';
+        }
+        loadTheme();
+
+        let currentVideoId = null;
+        let currentVideoUrl = null;
+        let currentTimeline = [];
+        // [v7.4.2] 파일 첨부 흐름 상태
+        let pickedFile = null;
+        let inputMode = 'url';  // 'url' | 'file'
+        // [v7.4.4] 번역 방향 상태 — 'foreign_to_ko' | 'ko_to_foreign'
+        //  · foreign_to_ko: 해외 음성 → 한국어 번역 + 단어장(원문→한국어 뜻)
+        //  · ko_to_foreign: 한국어 음성 → target_lang 번역 + 단어장(한국어→외국어 뜻)
+        let currentDirection = 'foreign_to_ko';
+        // 한국어→외국어 모드에서 선택된 대상 언어 (en/ja/zh/es)
+        let currentTargetLang = 'en';
+
+        // [v7.4.4] 방향 토글 — UI 활성 상태 + 테이블 헤더 + 외국어 드롭다운 노출 동기화
+        function setDirection(dir) {
+            currentDirection = dir;
+            const btnA = document.getElementById('dir-btn-foreign-to-ko');
+            const btnB = document.getElementById('dir-btn-ko-to-foreign');
+            const targetWrap = document.getElementById('target-lang-wrap');
+
+            const activeCls = ['border-amber-500', 'bg-amber-500/10', 'text-amber-300'];
+            const idleCls = ['border-border-dark', 'bg-transparent', 'text-text-muted'];
+            // 양 버튼 클래스 초기화
+            [btnA, btnB].forEach(b => { activeCls.forEach(c => b.classList.remove(c)); idleCls.forEach(c => b.classList.remove(c)); });
+
+            if (dir === 'foreign_to_ko') {
+                activeCls.forEach(c => btnA.classList.add(c));
+                idleCls.forEach(c => btnB.classList.add(c));
+                targetWrap.classList.add('hidden');
+            } else {
+                activeCls.forEach(c => btnB.classList.add(c));
+                idleCls.forEach(c => btnA.classList.add(c));
+                targetWrap.classList.remove('hidden');
+            }
+            updateTableHeaders();
+        }
+
+        // [v7.4.4] 테이블 헤더 라벨 — 선택된 방향에 맞춰 "원문/번역" 의미를 반영
+        const LANG_LABEL = { en: '영어 (EN)', ja: '일본어 (JA)', zh: '중국어 (ZH)', es: '스페인어 (ES)' };
+        function updateTableHeaders() {
+            const thSource = document.getElementById('th-source');
+            const thTarget = document.getElementById('th-target');
+            const thMeaning = document.getElementById('th-meaning');
+            if (!thSource || !thTarget) return;
+            if (currentDirection === 'foreign_to_ko') {
+                thSource.textContent = '원문 (EN/JA)';
+                thTarget.textContent = '번역 (KO)';
+                if (thMeaning) thMeaning.textContent = '뜻 (한국어)';
+            } else {
+                const lab = LANG_LABEL[currentTargetLang] || '외국어';
+                thSource.textContent = '원문 (KO)';
+                thTarget.textContent = `번역 (${lab})`;
+                if (thMeaning) thMeaning.textContent = `뜻 (${lab})`;
+            }
+        }
+
+        // 대상 언어 변경 시 헤더 라벨도 동기화
+        document.addEventListener('DOMContentLoaded', () => {
+            const sel = document.getElementById('target-lang-select');
+            if (sel) sel.addEventListener('change', (e) => {
+                currentTargetLang = e.target.value || 'en';
+                updateTableHeaders();
+            });
+        });
+
+        // ── 입력 방식 탭 전환 ──────────────────────────────
+        function switchInputMode(mode) {
+            inputMode = mode;
+            const tabUrl = document.getElementById('tab-url');
+            const tabFile = document.getElementById('tab-file');
+            const panelUrl = document.getElementById('panel-url');
+            const panelFile = document.getElementById('panel-file');
+            if(mode === 'url') {
+                tabUrl.classList.add('text-amber-400', 'border-amber-500'); tabUrl.classList.remove('text-text-muted', 'border-transparent');
+                tabFile.classList.add('text-text-muted', 'border-transparent'); tabFile.classList.remove('text-amber-400', 'border-amber-500');
+                panelUrl.classList.remove('hidden'); panelFile.classList.add('hidden');
+            } else {
+                tabFile.classList.add('text-amber-400', 'border-amber-500'); tabFile.classList.remove('text-text-muted', 'border-transparent');
+                tabUrl.classList.add('text-text-muted', 'border-transparent'); tabUrl.classList.remove('text-amber-400', 'border-amber-500');
+                panelFile.classList.remove('hidden'); panelUrl.classList.add('hidden');
+            }
+        }
+
+        // ── 파일 선택 핸들러 ───────────────────────────────
+        function fmtSize(bytes) {
+            if(bytes < 1024) return bytes + ' B';
+            if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+            if(bytes < 1024*1024*1024) return (bytes/1024/1024).toFixed(1) + ' MB';
+            return (bytes/1024/1024/1024).toFixed(2) + ' GB';
+        }
+
+        // [v7.4.2] 파일 검증 + state 업데이트 — input change/drop 양쪽에서 재사용
+        function acceptPickedFile(f) {
+            if(!f) return false;
+            const MAX = 200 * 1024 * 1024;
+            if(f.size > MAX) {
+                alert('파일이 너무 큽니다 (200MB 초과). 더 짧거나 압축된 영상을 선택해 주세요.');
+                return false;
+            }
+            const okExt = /\.(mp4|mov|webm|mkv|avi)$/i;
+            if(!okExt.test(f.name)) {
+                alert('지원하지 않는 포맷입니다. (mp4, mov, webm, mkv, avi)');
+                return false;
+            }
+            pickedFile = f;
+            document.getElementById('file-info').classList.remove('hidden');
+            document.getElementById('file-info-name').textContent = f.name;
+            document.getElementById('file-info-size').textContent = fmtSize(f.size);
+            document.getElementById('btn-upload-extract').disabled = false;
+            return true;
+        }
+
+        function onFilePicked(ev) {
+            const f = ev.target.files && ev.target.files[0];
+            if(!acceptPickedFile(f)) ev.target.value = '';
+        }
+
+        // [v7.4.2] 드래그 앤 드롭 — 파일 첨부 패널이 보이는 동안만 활성
+        function setupDropzone() {
+            const dz = document.getElementById('file-dropzone');
+            if(!dz) return;
+            const icon = document.getElementById('dropzone-icon');
+            const text = document.getElementById('dropzone-text');
+
+            const activate = () => {
+                dz.classList.add('border-amber-500', 'bg-amber-500/10');
+                dz.classList.remove('border-border-dark', 'bg-background-dark/40');
+                if(icon) icon.classList.add('text-amber-400');
+                if(text) text.textContent = '여기에 놓으세요';
+            };
+            const deactivate = () => {
+                dz.classList.remove('border-amber-500', 'bg-amber-500/10');
+                dz.classList.add('border-border-dark', 'bg-background-dark/40');
+                if(icon) icon.classList.remove('text-amber-400');
+                if(text) text.textContent = '파일을 끌어다 놓거나 클릭해서 선택하세요';
+            };
+
+            // dragenter/over: 기본 동작(브라우저가 파일 열어버림) 막기 + 시각 피드백
+            ['dragenter', 'dragover'].forEach(ev => {
+                dz.addEventListener(ev, (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    if(e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+                    activate();
+                });
+            });
+            ['dragleave', 'dragend'].forEach(ev => {
+                dz.addEventListener(ev, (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    // dropzone 자식 위로 이동 시 dragleave 가 false-positive — relatedTarget 체크
+                    if(ev === 'dragleave' && e.relatedTarget && dz.contains(e.relatedTarget)) return;
+                    deactivate();
+                });
+            });
+            dz.addEventListener('drop', (e) => {
+                e.preventDefault(); e.stopPropagation();
+                deactivate();
+                const files = e.dataTransfer && e.dataTransfer.files;
+                if(!files || files.length === 0) return;
+                if(files.length > 1) {
+                    alert('한 번에 한 개의 영상만 첨부할 수 있습니다.');
+                    return;
+                }
+                acceptPickedFile(files[0]);
+            });
+
+            // 윈도우 전역: dropzone 밖에서 파일 떨어뜨려도 브라우저가 영상을 새 탭에서 열어버리는 사고 방지
+            ['dragover', 'drop'].forEach(ev => {
+                window.addEventListener(ev, (e) => {
+                    if(!dz.contains(e.target)) e.preventDefault();
+                });
+            });
+        }
+        document.addEventListener('DOMContentLoaded', setupDropzone);
+
+        function clearPickedFile() {
+            pickedFile = null;
+            document.getElementById('video-file').value = '';
+            document.getElementById('file-info').classList.add('hidden');
+            document.getElementById('btn-upload-extract').disabled = true;
+        }
+
+        // ── 진행 상태 UI 헬퍼 ──────────────────────────────
+        function showLoading(stage, hint, showProgress) {
+            document.getElementById('loading-box').classList.remove('hidden');
+            document.getElementById('loading-stage').textContent = stage;
+            document.getElementById('loading-hint').textContent = hint || '';
+            const wrap = document.getElementById('upload-progress-wrap');
+            if(showProgress) {
+                wrap.classList.remove('hidden');
+                setProgress(0);
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+        function setProgress(pct) {
+            const p = Math.max(0, Math.min(100, pct));
+            document.getElementById('upload-progress-bar').style.width = p + '%';
+            document.getElementById('upload-progress-text').textContent = p.toFixed(0) + '%';
+        }
+        function hideLoading() {
+            document.getElementById('loading-box').classList.add('hidden');
+        }
+
+        function disableMainButtons(yes) {
+            ['btn-extract', 'btn-upload-extract'].forEach(id => {
+                const b = document.getElementById(id);
+                if(!b) return;
+                b.disabled = yes;
+                if(yes) b.classList.add('opacity-50', 'cursor-not-allowed');
+                else b.classList.remove('opacity-50', 'cursor-not-allowed');
+            });
+        }
+
+        // ── URL 입력 흐름 ──────────────────────────────────
+        async function startExtraction() {
+            const url = document.getElementById('video-url').value.trim();
+            if(!url) {
+                alert('영상 URL을 입력하세요. (유튜브/틱톡/인스타그램 릴스)');
+                return;
+            }
+
+            disableMainButtons(true);
+            showLoading('영상 다운로드 및 AI 분석 중...', '1~2분 소요될 수 있습니다.', false);
+            document.getElementById('result-panel').classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/edu_shorts/extract', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    // [v7.4.4] 방향/대상언어 전달 — 백엔드가 Gemini 프롬프트 분기
+                    body: JSON.stringify({
+                        url: url,
+                        direction: currentDirection,
+                        target_lang: currentTargetLang,
+                    })
+                });
+
+                const data = await res.json();
+                if(data.success) {
+                    currentVideoId = data.video_id;
+                    currentVideoUrl = data.video_url || url;
+                    currentTimeline = data.timeline;
+                    _initVocabExportFlags();
+                    renderTable();
+                    document.getElementById('result-panel').classList.remove('hidden');
+                } else {
+                    alert('추출 실패: ' + data.error);
+                }
+            } catch(e) {
+                alert('서버 오류: ' + e.message);
+            } finally {
+                disableMainButtons(false);
+                hideLoading();
+            }
+        }
+
+        // ── 파일 첨부 흐름 (업로드 → 추출) ──────────────────
+        function uploadFileWithProgress(file) {
+            // XHR 사용 — fetch는 업로드 진행률 콜백 미지원
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                const fd = new FormData();
+                fd.append('video', file, file.name);
+                xhr.open('POST', '/api/edu_shorts/upload');
+                xhr.upload.onprogress = (e) => {
+                    if(e.lengthComputable) setProgress((e.loaded / e.total) * 100);
+                };
+                xhr.onload = () => {
+                    try {
+                        const data = JSON.parse(xhr.responseText || '{}');
+                        if(xhr.status >= 200 && xhr.status < 300 && data.success) resolve(data);
+                        else reject(new Error(data.error || ('HTTP ' + xhr.status)));
+                    } catch(err) { reject(err); }
+                };
+                xhr.onerror = () => reject(new Error('네트워크 오류'));
+                xhr.send(fd);
+            });
+        }
+
+        async function startUploadAndExtraction() {
+            if(!pickedFile) { alert('영상 파일을 먼저 선택하세요.'); return; }
+
+            disableMainButtons(true);
+            document.getElementById('result-panel').classList.add('hidden');
+
+            try {
+                // 1단계: 업로드 (진행률 표시)
+                showLoading('영상 업로드 중...', '브라우저 → 로컬앱 전송 중입니다.', true);
+                const uploadRes = await uploadFileWithProgress(pickedFile);
+                setProgress(100);
+
+                // 2단계: 오디오 추출 + Gemini 분석 (서버에서 진행)
+                showLoading('자막 추출 및 AI 분석 중...', '오디오 분리 후 Gemini 멀티모달이 분석합니다. (30초~1분)', false);
+                const res = await fetch('/api/edu_shorts/extract', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    // [v7.4.4] 방향/대상언어 — 업로드 흐름도 동일하게 전달
+                    body: JSON.stringify({
+                        cache_key: uploadRes.cache_key,
+                        direction: currentDirection,
+                        target_lang: currentTargetLang,
+                    })
+                });
+                const data = await res.json();
+                if(data.success) {
+                    currentVideoId = data.video_id;
+                    currentVideoUrl = '';  // 업로드 흐름은 URL 없음 — export 시 캐시 영상 사용
+                    currentTimeline = data.timeline;
+                    _initVocabExportFlags();
+                    renderTable();
+                    document.getElementById('result-panel').classList.remove('hidden');
+                } else {
+                    alert('분석 실패: ' + data.error);
+                }
+            } catch(e) {
+                alert('오류: ' + e.message);
+            } finally {
+                disableMainButtons(false);
+                hideLoading();
+            }
+        }
+        
+        // [v7.5.10] 단어장 후보가 모두 채워진 상태로 도착 → vocab_export 플래그 초기화.
+        // 기본값: edu_vocab/edu_meaning 둘 다 비어있으면 false, 하나라도 있으면 true.
+        // 사용자가 체크박스로 ON/OFF 토글 → 캡컷 export 시 vocab_export=true 인 행만 popup 생성.
+        function _initVocabExportFlags() {
+            currentTimeline.forEach(item => {
+                if (typeof item.vocab_export === 'undefined') {
+                    item.vocab_export = !!((item.edu_vocab && item.edu_vocab.trim()) ||
+                                           (item.edu_meaning && item.edu_meaning.trim()));
+                }
+            });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('subs-tbody');
+            tbody.innerHTML = '';
+
+            currentTimeline.forEach((item, index) => {
+                const tr = document.createElement('tr');
+
+                const startEnd = `${item.start.toFixed(2)}s - ${(item.start + item.duration).toFixed(2)}s`;
+                // [v7.5.10] vocab/meaning 셀 앞에 체크박스 - 캡컷에 보낼 항목 선택용.
+                // disabled 조건: 둘 다 비어있으면 export 의미 없음 → 체크 불가.
+                const _vocabHasContent = !!((item.edu_vocab && item.edu_vocab.trim()) ||
+                                            (item.edu_meaning && item.edu_meaning.trim()));
+                const _checked = (item.vocab_export && _vocabHasContent) ? 'checked' : '';
+                const _disabled = _vocabHasContent ? '' : 'disabled';
+
+                // [v7.5.11] 드래그 핸들 + 드롭 타겟 - vocab+meaning 한 쌍 단위로 다른 행과 swap.
+                tr.innerHTML = `
+                    <td class="time-col">${startEnd}</td>
+                    <td class="text-col"><textarea rows="2" onchange="updateData(${index}, 'en', this.value)">${item.en}</textarea></td>
+                    <td class="text-col"><textarea rows="2" onchange="updateData(${index}, 'ko', this.value)">${item.ko}</textarea></td>
+                    <td class="vocab-col"
+                        ondragover="onVocabDragOver(event, ${index})"
+                        ondragleave="onVocabDragLeave(event, ${index})"
+                        ondrop="onVocabDrop(event, ${index})">
+                        <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined vocab-drag-handle text-[16px] shrink-0"
+                                  draggable="true"
+                                  title="드래그해서 다른 행과 단어장 위치 바꾸기"
+                                  ondragstart="onVocabDragStart(event, ${index})"
+                                  ondragend="onVocabDragEnd(event, ${index})">drag_indicator</span>
+                            <input type="checkbox" class="vocab-export-cb shrink-0 w-4 h-4 accent-emerald-400 cursor-pointer"
+                                   ${_checked} ${_disabled}
+                                   title="캡컷 단어장 트랙에 포함"
+                                   onchange="toggleVocabExport(${index}, this.checked)">
+                            <input type="text" class="flex-1 min-w-0" value="${item.edu_vocab}"
+                                   onchange="updateVocabField(${index}, 'edu_vocab', this.value)">
+                        </div>
+                    </td>
+                    <td class="meaning-col">
+                        <input type="text" value="${item.edu_meaning}"
+                               onchange="updateVocabField(${index}, 'edu_meaning', this.value)">
+                    </td>
+                `;
+                tr.dataset.rowIndex = index;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateData(index, field, value) {
+            currentTimeline[index][field] = value;
+        }
+
+        // [v7.5.10] 체크박스 토글 - vocab_export 플래그만 업데이트 (텍스트는 그대로).
+        function toggleVocabExport(index, checked) {
+            currentTimeline[index].vocab_export = !!checked;
+        }
+
+        // [v7.5.11] 드래그로 vocab+meaning 한 쌍을 다른 행과 swap.
+        // Why: Gemini 가 다른 행 단어를 끼워넣는 케이스에서 사용자가 직접 올바른 위치로 이동.
+        //      vocab 만 swap 하면 meaning 이 어긋나므로 (vocab, meaning, vocab_export) 세트로 묶음.
+        // 동작: 핸들 드래그 → 다른 행 vocab 셀에 드롭 → 두 행의 vocab/meaning/vocab_export 교환.
+        let _vocabDragSourceIndex = null;
+        function onVocabDragStart(event, index) {
+            _vocabDragSourceIndex = index;
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', String(index));  // Firefox 호환
+            const tr = document.querySelectorAll('#subs-tbody tr')[index];
+            if (tr) tr.classList.add('dragging-source');
+        }
+        function onVocabDragEnd(event, index) {
+            _vocabDragSourceIndex = null;
+            document.querySelectorAll('#subs-tbody tr.dragging-source').forEach(tr =>
+                tr.classList.remove('dragging-source'));
+            document.querySelectorAll('#subs-tbody td.vocab-col.drop-target').forEach(td =>
+                td.classList.remove('drop-target'));
+        }
+        function onVocabDragOver(event, index) {
+            // 자기 자신엔 드롭 금지
+            if (_vocabDragSourceIndex === null || _vocabDragSourceIndex === index) return;
+            event.preventDefault();  // drop 허용
+            event.dataTransfer.dropEffect = 'move';
+            event.currentTarget.classList.add('drop-target');
+        }
+        function onVocabDragLeave(event, index) {
+            event.currentTarget.classList.remove('drop-target');
+        }
+        function onVocabDrop(event, targetIndex) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('drop-target');
+            const srcIdx = _vocabDragSourceIndex;
+            if (srcIdx === null || srcIdx === targetIndex) return;
+            // (vocab, meaning, vocab_export) 세트 swap
+            const a = currentTimeline[srcIdx];
+            const b = currentTimeline[targetIndex];
+            const tmpVocab = a.edu_vocab; a.edu_vocab = b.edu_vocab; b.edu_vocab = tmpVocab;
+            const tmpMean = a.edu_meaning; a.edu_meaning = b.edu_meaning; b.edu_meaning = tmpMean;
+            const tmpExp = a.vocab_export; a.vocab_export = b.vocab_export; b.vocab_export = tmpExp;
+            // 두 행 다시 그리기 (체크박스 disabled 상태도 자동으로 정확히 재계산됨)
+            renderTable();
+        }
+
+        // [v7.5.10] 단어장/뜻 셀 입력 변경 - 빈 칸이 되면 체크박스 자동 해제, 비어있다가 채우면 자동 체크.
+        // Why: 사용자가 셀을 비우는 것 = "이 행은 단어장에 안 보냄" 의도이므로 체크박스도 같이 따라가야 일관됨.
+        function updateVocabField(index, field, value) {
+            currentTimeline[index][field] = value;
+            const item = currentTimeline[index];
+            const _hasContent = !!((item.edu_vocab && item.edu_vocab.trim()) ||
+                                   (item.edu_meaning && item.edu_meaning.trim()));
+            // 비어있던 행에 처음 텍스트가 들어옴 → 자동 체크. 모두 비워짐 → 자동 해제.
+            // 체크박스 DOM 도 같이 동기화 (renderTable 다시 안 부르고 직접 갱신)
+            const _row = document.querySelectorAll('#subs-tbody tr')[index];
+            const _cb = _row ? _row.querySelector('.vocab-export-cb') : null;
+            if (_hasContent) {
+                item.vocab_export = true;
+                if (_cb) { _cb.checked = true; _cb.disabled = false; }
+            } else {
+                item.vocab_export = false;
+                if (_cb) { _cb.checked = false; _cb.disabled = true; }
+            }
+        }
+        
+        async function exportCapcut() {
+            if(!currentVideoId || currentTimeline.length === 0) {
+                alert('데이터가 없습니다.');
+                return;
+            }
+            
+            const btn = document.getElementById('btn-export');
+            btn.innerHTML = `<span class="material-symbols-outlined gen-pulse">sync</span> 내보내는 중...`;
+            btn.disabled = true;
+            
+            try {
+                const res = await fetch('/api/edu_shorts/export_capcut', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        video_id: currentVideoId,
+                        video_url: currentVideoUrl,
+                        timeline: currentTimeline
+                    })
+                });
+                
+                const data = await res.json();
+                if(data.success) {
+                    alert('성공적으로 캡컷 프로젝트 초안을 내보냈습니다!');
+                } else {
+                    alert('내보내기 실패: ' + data.error);
+                }
+            } catch(e) {
+                alert('서버 오류: ' + e.message);
+            } finally {
+                btn.innerHTML = `<span class="material-symbols-outlined text-[22px]">movie_edit</span> 캡컷(CapCut) 프로젝트 초안 내보내기 (텍스트 3트랙)`;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
